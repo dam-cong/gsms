@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Seed mặc định cho nội dung 2 trang Portal "Về chúng tôi" +
+         "Bản quyền" (Giai đoạn 6'). noupdate="1" để không ghi đè giá trị
+         admin đã sửa qua wizard (gsms_core/views/gsms_website_config_views.xml).
+         Controller fallback về default này nếu param chưa tồn tại. -->
+    <data noupdate="1">
+
+        <record id="gsms_website_about_intro" model="ir.config_parameter">
+            <field name="key">gsms.website.about_intro</field>
+            <field name="value">Galilee – Catechism School Management System (GSMS): a platform built for parish catechism schools — managing students, teachers and classes by level, weekly session attendance, grades, conduct, report cards, notifications and reports for parish leadership. Multi-tenant from the ground up — one system serving many parishes, with data isolated per parish.</field>
+        </record>
+
+        <record id="gsms_website_about_slogan" model="ir.config_parameter">
+            <field name="key">gsms.website.about_slogan</field>
+            <field name="value">Galilee – where faith begins to be discovered and to grow.</field>
+        </record>
+
+        <!-- TODO: tên đơn vị phát triển là placeholder — người dùng sẽ đổi
+             bằng giá trị thật trong wizard trước khi go-live
+             (docs/giai-doan-6-ve-chung-toi-ban-quyen.md DoD). -->
+        <record id="gsms_website_about_developer" model="ir.config_parameter">
+            <field name="key">gsms.website.about_developer</field>
+            <field name="value">Developed by Galilee Business.</field>
+        </record>
+
+        <record id="gsms_website_legal_copyright_owner" model="ir.config_parameter">
+            <field name="key">gsms.website.legal_copyright_owner</field>
+            <field name="value">Galilee GSMS</field>
+        </record>
+
+        <!-- Rỗng -> controller fallback về version gsms_core hiện tại. -->
+        <record id="gsms_website_legal_version" model="ir.config_parameter">
+            <field name="key">gsms.website.legal_version</field>
+            <field name="value"/>
+        </record>
+
+        <!-- TODO: email/hotline là placeholder — bắt buộc thay bằng giá trị
+             thật trong wizard trước khi go-live. -->
+        <record id="gsms_website_legal_support_email" model="ir.config_parameter">
+            <field name="key">gsms.website.legal_support_email</field>
+            <field name="value">support@example.com</field>
+        </record>
+
+        <record id="gsms_website_legal_hotline" model="ir.config_parameter">
+            <field name="key">gsms.website.legal_hotline</field>
+            <field name="value">+84 xxx xxx xxx</field>
+        </record>
+
+    </data>
+</odoo>

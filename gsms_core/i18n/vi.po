@@ -1,0 +1,2271 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* gsms_core
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260803\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-12 15:07+0000\n"
+"PO-Revision-Date: 2026-08-12 15:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+msgid "<strong>Academic Year:</strong>"
+msgstr "<strong>Năm học:</strong>"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+msgid "<strong>Average Score:</strong>"
+msgstr "<strong>Điểm trung bình:</strong>"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+msgid "<strong>Class:</strong>"
+msgstr "<strong>Lớp:</strong>"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+msgid "<strong>Conclusion:</strong>"
+msgstr "<strong>Kết luận:</strong>"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+msgid "<strong>Status:</strong>"
+msgstr "<strong>Trạng thái:</strong>"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+msgid "<strong>Student:</strong>"
+msgstr "<strong>Học sinh:</strong>"
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_session_instance_session_date_uniq
+msgid "A session instance already exists for this session on this date."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/res_users.py:0
+msgid "A user cannot be linked to both a Student and a Teacher profile."
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_attendance__state__absent
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+msgid "Absent"
+msgstr "Vắng"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_academic_year
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__academic_year_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__academic_year_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__academic_year_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__academic_year_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__academic_year_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__academic_year_id
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+msgid "Academic Year"
+msgstr "Năm học"
+
+#. module: gsms_core
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_academic_year
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_academic_years
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_tree
+msgid "Academic Years"
+msgstr "Năm học"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_needaction
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_needaction
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_needaction
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_needaction
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_needaction
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_needaction
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_needaction
+msgid "Action Needed"
+msgstr "Cần xử lý"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__active
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__state__active
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_teacher__state__active
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_search
+msgid "Active"
+msgstr "Đang hoạt động"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_ids
+msgid "Activities"
+msgstr "Hoạt động"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Hoạt động ngoại lệ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_state
+msgid "Activity State"
+msgstr "Trạng thái hoạt động"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Biểu tượng loại hoạt động"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__address
+msgid "Address"
+msgstr "Địa chỉ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_res_partner__type
+#: model:ir.model.fields,field_description:gsms_core.field_res_users__type
+msgid "Address Type"
+msgstr "Kiểu Địa chỉ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__origin_address
+msgid "Address of Origin"
+msgstr "Địa chỉ giáo xứ gốc"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_form
+msgid "Approve"
+msgstr "Duyệt"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_report_card.py:0
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__state__approved
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_conduct_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_level_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_subject_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_search
+msgid "Archived"
+msgstr "Đã lưu trữ"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_class_teacher__role__assistant
+msgid "Assistant Teacher"
+msgstr "Giáo lý viên phụ trách"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_attachment_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_attachment_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_attachment_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_attachment_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_attachment_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_attachment_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_attachment_count
+msgid "Attachment Count"
+msgstr "Số tệp đính kèm"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_session_instance.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_attendance
+#: model:ir.model,name:gsms_core.model_gsms_attendance
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__attendance_ids
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_attendance
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_attendance_root
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_tree
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+msgid "Attendance"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__attendance_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__attendance_count
+msgid "Attendance Count"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student.py:0
+msgid "Attendance History"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_conduct__state__average
+msgid "Average"
+msgstr "Trung bình"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__average_score
+msgid "Average Score"
+msgstr "Điểm trung bình"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_sacrament__sacrament_type__baptism
+msgid "Baptism"
+msgstr "Rửa tội"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__identity_number
+msgid "Birth Certificate / ID No."
+msgstr "Số giấy khai sinh / CCCD"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__body
+msgid "Body"
+msgstr "Nội dung"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session_instance__state__cancelled
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/res_partner.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_partner_form
+msgid "Children"
+msgstr "Con em"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_class
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__class_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__class_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__class_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__class_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__class_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__class_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__class_id
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_conduct_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_search
+msgid "Class"
+msgstr "Lớp"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "Class is required when the scope is Class."
+msgstr "Bắt buộc chọn lớp khi phạm vi là Lớp."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_session_instance.py:0
+msgid "Class %s has no academic term configured. Please contact your Admin."
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__class_teacher_ids
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_form
+msgid "Class Assignments"
+msgstr "Phân công lớp"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__ms_lop
+msgid "Class Code"
+msgstr "Mã lớp học"
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_class__ms_lop
+msgid "Auto-generated: <Company Code><Level Code><Year><Seq> (e.g. GX01KT2601)."
+msgstr "Tự sinh: <Mã công ty>.<Mã khối>.<Năm>.<STT> (vd. GX01.KT.26.01)."
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__class_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__class_count
+msgid "Class Count"
+msgstr "Số lớp"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+msgid "Class Name"
+msgstr "Tên lớp"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_class_teacher
+msgid "Class Teacher Assignment"
+msgstr "Phân công giáo lý viên - lớp"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_academic_year.py:0
+#: code:addons/gsms_core/models/gsms_teacher.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_class
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__class_ids
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_classes
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_tree
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_form
+msgid "Classes"
+msgstr "Lớp học"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_res_company__code
+msgid "Company Code"
+msgstr "Mã công ty"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student.py:0
+msgid "Company Code is not set for \"%s\". Please set it before creating students."
+msgstr "Chưa nhập Mã công ty cho \"%s\". Vui lòng nhập Mã công ty trước khi tạo thiếu nhi."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+msgid "Company Code is not set for \"%s\". Please set it before creating classes."
+msgstr "Chưa nhập Mã công ty cho \"%s\". Vui lòng nhập Mã công ty trước khi tạo lớp."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+msgid "Level Code is not set for \"%s\". Please set it before creating classes."
+msgstr "Chưa nhập Mã khối cho \"%s\". Vui lòng nhập Mã khối trước khi tạo lớp."
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__conclusion
+msgid "Conclusion"
+msgstr "Kết luận"
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_conduct
+#: model:ir.model,name:gsms_core.model_gsms_conduct
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__state
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_conduct
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_conduct_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_conduct_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_conduct_tree
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_form
+msgid "Conduct"
+msgstr "Hạnh kiểm"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__conduct_count
+msgid "Conduct Count"
+msgstr "Số hạnh kiểm"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__conduct_ids
+msgid "Conducts"
+msgstr "Hạnh kiểm"
+
+#. module: gsms_core
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_configuration
+msgid "Configuration"
+msgstr "Cấu hình"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_sacrament__sacrament_type__confirmation
+msgid "Confirmation"
+msgstr "Thêm sức"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_res_partner
+msgid "Contact"
+msgstr "Liên hệ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_search
+msgid "Current Academic Year"
+msgstr "Năm học hiện tại"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__is_current
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_search
+msgid "Current Year"
+msgstr "Năm đang áp dụng"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__date
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
+msgid "Date"
+msgstr "Ngày"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__date_end
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__date_end
+msgid "Date End"
+msgstr "Ngày kết thúc"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__date_start
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__date_start
+msgid "Date Start"
+msgstr "Ngày bắt đầu"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__date_of_birth
+msgid "Date of Birth"
+msgstr "Ngày sinh"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__diocese
+msgid "Diocese"
+msgstr "Giáo phận"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__origin_diocese
+msgid "Diocese of Origin"
+msgstr "Giáo phận gốc"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_res_partner__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_res_users__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session_instance__state__done
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_sacrament__state__done
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
+msgid "Done"
+msgstr "Hoàn thành"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__state__draft
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__state__dropped
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Dropped Out"
+msgstr "Bỏ - Nghỉ giữa chừng"
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_academic_year__name
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_form
+msgid "E.g. 2026-2027"
+msgstr "Vd: 2026-2027"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_attendance__state__early_leave
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+msgid "Early Leave"
+msgstr "Về sớm"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__date_start
+msgid "Effective Start Date"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__email
+msgid "Email"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_res_partner__is_emergency_contact
+#: model:ir.model.fields,field_description:gsms_core.field_res_users__is_emergency_contact
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_partner_search
+msgid "Emergency Contact"
+msgstr "Liên hệ khẩn cấp"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__time_end
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__time_end
+msgid "End Time"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_enrollment
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+msgid "Enrollment"
+msgstr "Ghi danh"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__enrollment_count
+msgid "Enrollment Count"
+msgstr "Số lượt ghi danh"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_enrollment
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__enrollment_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__enrollment_ids
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_enrollments
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_tree
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+msgid "Enrollments"
+msgstr "Ghi danh"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_attendance__state__excused
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+msgid "Excused"
+msgstr "Có phép"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_conduct__state__fair
+msgid "Fair"
+msgstr "Khá"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__res_partner__relationship__father
+msgid "Father"
+msgstr "Cha"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__gender__female
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Female"
+msgstr "Nữ"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_sacrament__sacrament_type__communion
+msgid "First Communion"
+msgstr "Rước lễ lần đầu"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_follower_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_follower_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_follower_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_follower_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_follower_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_follower_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_follower_ids
+msgid "Followers"
+msgstr "Người theo dõi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_partner_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_partner_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_partner_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_partner_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_partner_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_partner_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Người theo dõi (Liên hệ)"
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_report_card__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Font biểu tượng, ví dụ: fa-tasks"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session__weekday__fri
+msgid "Friday"
+msgstr "Thứ Sáu"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_partner_form
+msgid "GSMS"
+msgstr "GSMS"
+
+#. module: gsms_core
+#: model:ir.module.category,name:gsms_core.module_category_galilee
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_root
+msgid "Galilee"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.module.category,description:gsms_core.module_category_galilee
+msgid "Galilee - Catechism School Management System"
+msgstr "Galilee - Hệ thống Quản lý Trường Giáo lý"
+
+#. module: gsms_core
+#: model:res.groups.privilege,name:gsms_core.privilege_galilee
+msgid "Galilee Access"
+msgstr "Quyền truy cập Galilee"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__gender
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Gender"
+msgstr "Giới tính"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_form
+msgid "Generate Instances"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_conduct__state__good
+msgid "Good"
+msgstr "Tốt"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_grade
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_form
+msgid "Grade"
+msgstr "Điểm"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__grade_count
+msgid "Grade Count"
+msgstr "Số điểm"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_grade
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__grade_ids
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_grades
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_tree
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_form
+msgid "Grades"
+msgstr "Điểm"
+
+#. module: gsms_core
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_grades_root
+msgid "Grades & Report Cards"
+msgstr "Điểm & Học bạ"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__state__graduated
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Graduated"
+msgstr "Đã tốt nghiệp"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__guardian_count
+msgid "Guardian Count"
+msgstr "Số phụ huynh/giám hộ"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student.py:0
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__guardian_ids
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+msgid "Guardians"
+msgstr "Phụ huynh/Giám hộ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__has_message
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__has_message
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__has_message
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__has_message
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__has_message
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__has_message
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__has_message
+msgid "Has Message"
+msgstr "Có tin nhắn"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__health_note
+msgid "Health Notes"
+msgstr "Thông tin sức khỏe"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__conclusion__held_back
+msgid "Held Back"
+msgstr "Ở lại"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_class_teacher__role__homeroom
+msgid "Homeroom Teacher"
+msgstr "Giáo lý viên chủ nhiệm"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__id
+#: model:ir.model.fields,field_description:gsms_core.field_res_partner__id
+#: model:ir.model.fields,field_description:gsms_core.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_exception_icon
+msgid "Icon"
+msgstr "Biểu tượng"
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_report_card__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Biểu tượng cho thấy một hoạt động ngoại lệ."
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_academic_year__message_needaction
+#: model:ir.model.fields,help:gsms_core.field_gsms_class__message_needaction
+#: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__message_needaction
+#: model:ir.model.fields,help:gsms_core.field_gsms_report_card__message_needaction
+#: model:ir.model.fields,help:gsms_core.field_gsms_session__message_needaction
+#: model:ir.model.fields,help:gsms_core.field_gsms_student__message_needaction
+#: model:ir.model.fields,help:gsms_core.field_gsms_teacher__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Nếu chọn, có tin nhắn mới cần bạn chú ý."
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_academic_year__message_has_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_class__message_has_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__message_has_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_report_card__message_has_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_session__message_has_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_student__message_has_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_teacher__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Nếu chọn, có tin nhắn gửi bị lỗi."
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_notification__notification_type__important
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
+msgid "Important"
+msgstr "Quan trọng"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_teacher__state__inactive
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_search
+msgid "Inactive"
+msgstr "Ngừng hoạt động"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__instance_count
+msgid "Instance Count"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_form
+msgid "Instances"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_is_follower
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_is_follower
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_is_follower
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_is_follower
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_is_follower
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_is_follower
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_is_follower
+msgid "Is Follower"
+msgstr "Đang theo dõi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__write_uid
+msgid "Last Updated by"
+msgstr "Cập nhật lần cuối bởi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối lúc"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_attendance__state__late
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+msgid "Late"
+msgstr "Muộn"
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_level__company_id
+#: model:ir.model.fields,help:gsms_core.field_gsms_subject__company_id
+msgid ""
+"Leave empty to share this level across every school (default template); set "
+"a school to let it define its own levels."
+msgstr ""
+"Để trống để dùng chung khối này cho mọi trường (mẫu chuẩn); chọn 1 trường để"
+" trường đó tự định nghĩa khối riêng."
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__code
+msgid "Level Code"
+msgstr "Mã khối"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_level
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__level_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__level_id
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_level_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_subject_search
+msgid "Level"
+msgstr "Khối"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "Level is required when the scope is Level."
+msgstr "Bắt buộc chọn khối khi phạm vi là Khối."
+
+#. module: gsms_core
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_level
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_levels
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_level_tree
+msgid "Levels"
+msgstr "Khối"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__gender__male
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Male"
+msgstr "Nam"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_has_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_has_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_has_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_has_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_has_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_has_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_has_error
+msgid "Message Delivery error"
+msgstr "Lỗi gửi tin nhắn"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_ids
+msgid "Messages"
+msgstr "Tin nhắn"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session__weekday__mon
+msgid "Monday"
+msgstr "Thứ Hai"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__res_partner__relationship__mother
+msgid "Mother"
+msgstr "Mẹ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Thời hạn hoạt động của tôi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__state__new
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "New"
+msgstr "Mới"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Thời hạn cho hoạt động tiếp theo"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_summary
+msgid "Next Activity Summary"
+msgstr "Tóm tắt hoạt động tiếp theo"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_type_id
+msgid "Next Activity Type"
+msgstr "Loại hoạt động tiếp theo"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_sacrament__state__not_done
+msgid "Not Done"
+msgstr "Chưa"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Not Enrolled"
+msgstr "Chưa ghi danh"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student.py:0
+msgid "No current academic year is set for \"%s\". Please set the current academic year before creating students."
+msgstr "Chưa đặt năm học hiện tại cho \"%s\". Vui lòng đặt năm học hiện tại trước khi tạo thiếu nhi."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "No recipients found for this notification."
+msgstr "Không tìm thấy người nhận nào cho thông báo này."
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_notification__notification_type__normal
+msgid "Normal"
+msgstr "Thường"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+msgid "Notes"
+msgstr "Ghi chú"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_notification
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
+msgid "Notification"
+msgstr "Thông báo"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__notification_type
+msgid "Notification Type"
+msgstr "Loại thông báo"
+
+#. module: gsms_core
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_notification
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_notifications
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_tree
+msgid "Notifications"
+msgstr "Thông báo"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_needaction_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_needaction_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_needaction_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_needaction_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_needaction_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_needaction_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Số hành động"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_has_error_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_has_error_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_has_error_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_has_error_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_has_error_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_has_error_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_has_error_counter
+msgid "Number of errors"
+msgstr "Số lỗi"
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_academic_year__message_needaction_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_class__message_needaction_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__message_needaction_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_report_card__message_needaction_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_session__message_needaction_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_student__message_needaction_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_teacher__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Số tin nhắn cần xử lý"
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_academic_year__message_has_error_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_class__message_has_error_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__message_has_error_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_report_card__message_has_error_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_session__message_has_error_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_student__message_has_error_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_teacher__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Số tin nhắn gửi bị lỗi"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_report_card.py:0
+msgid ""
+"Only Parish Priest or Youth Group Leader can approve or reject report cards."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_report_card.py:0
+msgid "Only draft or rejected report cards can be submitted."
+msgstr "Chỉ học bạ ở trạng thái nháp hoặc bị từ chối mới có thể nộp."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_report_card.py:0
+msgid "Only submitted report cards can be approved."
+msgstr "Chỉ học bạ đã nộp mới có thể được duyệt."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_report_card.py:0
+msgid "Only submitted report cards can be rejected."
+msgstr "Chỉ học bạ đã nộp mới có thể bị từ chối."
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+msgid "Origin Parish"
+msgstr "Giáo xứ gốc"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__gender__other
+msgid "Other"
+msgstr "Khác"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__res_partner__relationship__other
+msgid "Other Guardian"
+msgstr "Người giám hộ khác"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__res_partner__type__parent
+#: model:res.groups,name:gsms_core.group_parent
+msgid "Parent"
+msgstr "Phụ huynh"
+
+#. module: gsms_core
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_parent
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_parents
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_partner_tree
+msgid "Parents"
+msgstr "Phụ huynh"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__parish
+msgid "Parish"
+msgstr "Giáo xứ"
+
+#. module: gsms_core
+#: model:res.groups,name:gsms_core.group_cha_xu
+msgid "Parish Priest"
+msgstr "Cha xứ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__origin_parish
+msgid "Parish of Origin"
+msgstr "Giáo xứ gốc"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
+msgid "Partners who have not read this notification yet"
+msgstr "Những người chưa đọc thông báo này"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
+msgid "Partners who have read this notification"
+msgstr "Những người đã đọc thông báo này"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__phone
+msgid "Phone"
+msgstr "Điện thoại"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__place_of_birth
+msgid "Place of Birth"
+msgstr "Nơi sinh"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session_instance__state__planned
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
+msgid "Planned"
+msgstr "Dự kiến"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_attendance__state__present
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+msgid "Present"
+msgstr "Có mặt"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__conclusion__promoted
+msgid "Promoted"
+msgstr "Lên lớp"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/res_company.py:0
+msgid "Rank thresholds must be in descending order: Excellent (%(excellent).1f) > Good (%(good).1f) > Average (%(average).1f) > 0."
+msgstr "Ngưỡng học lực phải giảm dần: Giỏi (%(excellent).1f) > Khá (%(good).1f) > Trung bình (%(average).1f) > 0."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
+msgid "Read"
+msgstr "Đã đọc"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__read_count
+msgid "Read Count"
+msgstr "Số đã đọc"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__recipient_count
+msgid "Recipient Count"
+msgstr "Số người nhận"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__partner_ids
+msgid "Recipients"
+msgstr "Người nhận"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "Recipients are required when the scope is Specific Group."
+msgstr "Bắt buộc chọn người nhận khi phạm vi là Nhóm cụ thể."
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__conclusion__reconsider
+msgid "Reconsider"
+msgstr "Xét lại"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__referring_priest_name
+msgid "Referring Priest"
+msgstr "Cha giới thiệu"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__referring_priest_phone
+msgid "Referring Priest Phone"
+msgstr "SĐT Cha giới thiệu"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_form
+msgid "Reject"
+msgstr "Từ chối"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_report_card.py:0
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__state__rejected
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+msgid "Rejected"
+msgstr "Bị từ chối"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_res_partner__relationship
+#: model:ir.model.fields,field_description:gsms_core.field_res_users__relationship
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_partner_search
+msgid "Relationship"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.actions.report,name:gsms_core.action_report_gsms_report_card
+#: model:ir.model,name:gsms_core.model_gsms_report_card
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_form
+msgid "Report Card"
+msgstr "Học bạ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__report_card_count
+msgid "Report Card Count"
+msgstr "Số học bạ"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_report_card
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_report_cards
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_tree
+msgid "Report Cards"
+msgstr "Học bạ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_user_id
+msgid "Responsible User"
+msgstr "Người phụ trách"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_report_card.py:0
+msgid "Review report card: %s"
+msgstr "Duyệt học bạ: %s"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__role
+msgid "Role"
+msgstr "Vai trò"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__sacrament_type
+msgid "Sacrament Type"
+msgstr "Loại bí tích"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__sacrament_ids
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+msgid "Sacraments"
+msgstr "Bí tích"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session__weekday__sat
+msgid "Saturday"
+msgstr "Thứ Bảy"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__company_id
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_conduct_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_level_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_partner_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_subject_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_search
+msgid "School"
+msgstr "Trường"
+
+#. module: gsms_core
+#: model:res.groups,name:gsms_core.group_school_admin
+msgid "School Admin"
+msgstr "Quản trị trường"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__scope
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
+msgid "Scope"
+msgstr "Phạm vi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__score
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+msgid "Score"
+msgstr "Điểm"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_search
+msgid "Search Academic Years"
+msgstr "Tìm kiếm Năm học"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+msgid "Search Attendance"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_search
+msgid "Search Classes"
+msgstr "Tìm kiếm Lớp học"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_conduct_search
+msgid "Search Conduct"
+msgstr "Tìm kiếm Hạnh kiểm"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_search
+msgid "Search Enrollments"
+msgstr "Tìm kiếm Ghi danh"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_search
+msgid "Search Grades"
+msgstr "Tìm kiếm Điểm"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_level_search
+msgid "Search Levels"
+msgstr "Tìm kiếm Khối"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_search
+msgid "Search Notifications"
+msgstr "Tìm kiếm Thông báo"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_partner_search
+msgid "Search Parents"
+msgstr "Tìm kiếm Phụ huynh"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+msgid "Search Report Cards"
+msgstr "Tìm kiếm Học bạ"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
+msgid "Search Session Instances"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_search
+msgid "Search Sessions"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Search Students"
+msgstr "Tìm kiếm Thiếu nhi"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_subject_search
+msgid "Search Subjects"
+msgstr "Tìm kiếm Môn học"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_search
+msgid "Search Teachers"
+msgstr "Tìm kiếm Giáo lý viên"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
+msgid "Send"
+msgstr "Gửi"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_notification__state__sent
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_search
+msgid "Sent"
+msgstr "Đã gửi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__sent_date
+msgid "Sent Date"
+msgstr "Ngày gửi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_level__sequence
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_term__sequence
+msgid "Sequence"
+msgstr "Thứ tự"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__session_id
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_form
+msgid "Session"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__session_count
+msgid "Session Count"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_session_instance
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__session_instance_id
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_form
+msgid "Session Instance"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_session.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_session_instance
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__session_instance_ids
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_session_instances
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_tree
+msgid "Session Instances"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__name
+msgid "Session Name"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_session.py:0
+msgid ""
+"Session for class %s must have an effective start date before generating "
+"instances."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_session
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__session_ids
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_sessions
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_tree
+msgid "Sessions"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__special_circumstance_note
+msgid "Special Circumstances"
+msgstr "Hoàn cảnh đặc biệt"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_notification__scope__custom
+msgid "Specific Group"
+msgstr "Nhóm cụ thể"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__time_start
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__time_start
+msgid "Start Time"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__state
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__state
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__state
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__state
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__state
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__state
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_search
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_report_card__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_student
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__student_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__student_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__student_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__student_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__student_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__student_id
+#: model:res.groups,name:gsms_core.group_student
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+msgid "Student"
+msgstr "Thiếu nhi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__student_count
+#: model:ir.model.fields,field_description:gsms_core.field_res_partner__student_count
+#: model:ir.model.fields,field_description:gsms_core.field_res_users__student_count
+msgid "Student Count"
+msgstr "Số thiếu nhi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__mshs
+msgid "Student ID No."
+msgstr "Mã số học sinh (MSHS)"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__name
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+msgid "Student Name"
+msgstr "Tên thiếu nhi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_res_users__student_id
+msgid "Student Profile"
+msgstr "Hồ sơ thiếu nhi"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_student_sacrament
+msgid "Student Sacrament"
+msgstr "Bí tích của thiếu nhi"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_student
+#: model:ir.model.fields,field_description:gsms_core.field_res_partner__gsms_student_ids
+#: model:ir.model.fields,field_description:gsms_core.field_res_users__gsms_student_ids
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_students
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_tree
+msgid "Students"
+msgstr "Thiếu nhi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student__origin_sub_parish
+msgid "Sub-parish of Origin"
+msgstr "Giáo họ gốc"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_subject
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__subject_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__subject_id
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_subject_form
+msgid "Subject"
+msgstr "Môn học"
+
+#. module: gsms_core
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_subject
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_subjects
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_subject_tree
+msgid "Subjects"
+msgstr "Môn học"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_form
+msgid "Submit"
+msgstr "Nộp"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__state__submitted
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+msgid "Submitted"
+msgstr "Đã nộp"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session__weekday__sun
+msgid "Sunday"
+msgstr "Chủ Nhật"
+
+#. module: gsms_core
+#: model:res.groups,name:gsms_core.group_super_admin
+msgid "Super Admin"
+msgstr "Quản trị hệ thống"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_teacher
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__teacher_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__teacher_id
+#: model:res.groups,name:gsms_core.group_teacher
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_form
+msgid "Teacher"
+msgstr "Giáo lý viên"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__teacher_count
+msgid "Teacher Count"
+msgstr "Số giáo lý viên"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__ms_gv
+msgid "Teacher ID No."
+msgstr "Mã giáo viên (GLV)"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_form
+msgid "Teacher Name"
+msgstr "Tên giáo lý viên"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_res_users__teacher_id
+msgid "Teacher Profile"
+msgstr "Hồ sơ giáo lý viên"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_teacher
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_class__class_teacher_ids
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_teachers
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_tree
+msgid "Teachers"
+msgstr "Giáo lý viên"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "Teachers can only send notifications to classes they are assigned to."
+msgstr "Giáo lý viên chỉ có thể gửi thông báo cho lớp được phân công."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "Teachers can only send notifications to their own class."
+msgstr "Giáo lý viên chỉ có thể gửi thông báo cho lớp của mình."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "Teachers can only send to students and parents of their own classes."
+msgstr "Giáo lý viên chỉ có thể gửi cho học sinh và phụ huynh của lớp mình."
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_term
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__term_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__term_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__term_id
+#: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_conduct_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_search
+msgid "Term"
+msgstr "Học kỳ"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_session.py:0
+msgid "Term %s must have a start and end date before generating instances."
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__term_ids
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_form
+msgid "Terms"
+msgstr "Học kỳ"
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_academic_year_name_company_uniq
+msgid "This academic year already exists for this school."
+msgstr "Năm học này đã tồn tại cho trường này."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_class_name_academic_year_uniq
+msgid "This class name already exists for this academic year."
+msgstr "Tên lớp này đã tồn tại cho năm học này."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_level_name_company_uniq
+msgid "This level name already exists for this school."
+msgstr "Tên khối này đã tồn tại cho trường này."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_level_code_company_uniq
+msgid "This level code already exists for this school."
+msgstr "Mã khối này đã tồn tại cho trường này."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "This notification has already been sent."
+msgstr "Thông báo này đã được gửi rồi."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "This notification has been sent and can no longer be edited."
+msgstr "Thông báo này đã được gửi và không thể chỉnh sửa."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_report_card.py:0
+msgid "This report card has been approved and can no longer be edited."
+msgstr "Học bạ này đã được duyệt và không thể chỉnh sửa thêm."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_conduct_student_class_term_uniq
+msgid "This student already has a conduct record for this term."
+msgstr "Học sinh này đã có hạnh kiểm cho học kỳ này."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_grade_student_subject_term_uniq
+msgid "This student already has a grade for this subject in this term."
+msgstr "Học sinh này đã có điểm cho môn học này trong học kỳ này."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_student_sacrament_student_sacrament_uniq
+msgid "This student already has a record for this sacrament type."
+msgstr "Thiếu nhi này đã có dòng cho loại bí tích này."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_report_card_student_academic_year_uniq
+msgid "This student already has a report card for this academic year."
+msgstr "Học sinh này đã có học bạ cho năm học này."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_attendance_instance_student_uniq
+msgid ""
+"This student already has an attendance record for this session instance."
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_enrollment_student_class_uniq
+msgid "This student is already enrolled in this class."
+msgstr "Thiếu nhi này đã được ghi danh vào lớp này."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_subject_name_level_uniq
+msgid "This subject already exists for this level."
+msgstr "Môn học này đã tồn tại cho khối này."
+
+#. module: gsms_core
+#: model:ir.model.constraint,message:gsms_core.constraint_gsms_class_teacher_class_teacher_uniq
+msgid "This teacher is already assigned to this class."
+msgstr "Giáo lý viên này đã được gán cho lớp này."
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session__weekday__thu
+msgid "Thursday"
+msgstr "Thứ Năm"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__title
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__name
+msgid "Title"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
+msgid "Enter notification title"
+msgstr "Nhập tiêu đề thông báo"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
+msgid "Enter notification content"
+msgstr "Nhập nội dung thông báo"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Transferred / Referred"
+msgstr "Chuyển đến/Giới thiệu"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__state__transferred_out
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Transferred Out"
+msgstr "Chuyển đi nơi khác"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session__weekday__tue
+msgid "Tuesday"
+msgstr "Thứ Ba"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_search
+msgid "Type"
+msgstr "Loại"
+
+#. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_report_card__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Loại hoạt động ngoại lệ trong bản ghi."
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_sacrament__state__unknown
+msgid "Unknown"
+msgstr "Không rõ"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "Unread"
+msgstr "Chưa đọc"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_notification.py:0
+msgid "Use the Send button to send the notification."
+msgstr "Dùng nút Gửi để gửi thông báo."
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_res_users
+msgid "User"
+msgstr "Người dùng"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__user_id
+msgid "User Account"
+msgstr "Tài khoản đăng nhập"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_partner_form
+msgid "View Children"
+msgstr "Xem con em"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_conduct__state__weak
+msgid "Weak"
+msgstr "Yếu"
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session__weekday__wed
+msgid "Wednesday"
+msgstr "Thứ Tư"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_session__weekday
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_search
+msgid "Weekday"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_session
+msgid "Weekly Session Schedule"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_notification__scope__company
+msgid "Whole School"
+msgstr "Toàn trường"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
+msgid "Without Guardian"
+msgstr "Chưa có phụ huynh/giám hộ"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_search
+msgid "Without User Account"
+msgstr "Chưa có tài khoản"
+
+#. module: gsms_core
+#: model:res.groups,name:gsms_core.group_truong_xu_doan
+msgid "Youth Group Leader"
+msgstr "Trưởng xứ đoàn"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_academic_year.py:0
+msgid "academic_year_id"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+msgid "class_id"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_class.py:0
+#: code:addons/gsms_core/models/gsms_student.py:0
+#: code:addons/gsms_core/models/gsms_teacher.py:0
+#: code:addons/gsms_core/models/res_partner.py:0
+msgid "id"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_session.py:0
+msgid "session_id"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_session_instance.py:0
+msgid "session_instance_id"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student.py:0
+msgid "student_id"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_website_config__about_intro
+msgid "About Intro"
+msgstr "Giới thiệu"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.gsms_website_config_view_form
+msgid "About Us"
+msgstr "Về chúng tôi"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_website_config__about_slogan
+msgid "About Slogan"
+msgstr "Khẩu hiệu"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.gsms_website_config_view_form
+msgid "Cancel"
+msgstr "Hủy"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_website_config__legal_copyright_owner
+msgid "Copyright Owner"
+msgstr "Chủ bản quyền"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.gsms_website_config_view_form
+msgid "Copyright"
+msgstr "Bản quyền"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_website_config__about_developer
+msgid "Developer"
+msgstr "Đơn vị phát triển"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_website_config__legal_hotline
+msgid "Hotline"
+msgstr "Đường dây nóng"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_website_config__legal_support_email
+msgid "Support Email"
+msgstr "Email hỗ trợ"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_website_config__legal_version
+msgid "Version"
+msgstr "Phiên bản"
+
+#. module: gsms_core
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_website_config
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_website_config
+#: model_terms:ir.ui.view,arch_db:gsms_core.gsms_website_config_view_form
+msgid "Website About & Legal"
+msgstr "Cấu hình trang Về chúng tôi & Bản quyền"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Dashboard"
+msgstr "Bảng điều khiển"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Report Cards Pending"
+msgstr "Học bạ chờ duyệt"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Attendance"
+msgstr "Điểm danh"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Class Attendance Ranking"
+msgstr "Xếp hạng chuyên cần theo lớp"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "No attendance data this month"
+msgstr "Chưa có dữ liệu điểm danh tháng này"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Students of Concern"
+msgstr "Học sinh cần quan tâm"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Student Name"
+msgstr "Tên thiếu nhi"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "MSHS"
+msgstr "MSHS"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "No students of concern."
+msgstr "Không có học sinh cần quan tâm."
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Conduct Distribution"
+msgstr "Phân bổ hạnh kiểm"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Previous month"
+msgstr "Tháng trước"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Next month"
+msgstr "Tháng sau"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Present %"
+msgstr "Tỷ lệ có mặt %"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "No attendance data today"
+msgstr "Chưa có dữ liệu điểm danh hôm nay"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Students"
+msgstr "Thiếu nhi"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Classes"
+msgstr "Lớp học"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Teachers"
+msgstr "Giáo lý viên"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Present"
+msgstr "Có mặt"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Absent"
+msgstr "Vắng mặt"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Excused"
+msgstr "Có phép"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Late"
+msgstr "Đi trễ"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Early Leave"
+msgstr "Về sớm"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Good"
+msgstr "Tốt"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Fair"
+msgstr "Khá"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Average"
+msgstr "Trung bình"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Weak"
+msgstr "Yếu"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "All Levels"
+msgstr "Tất cả khối"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Attendance Trend (This Academic Year)"
+msgstr "Xu hướng chuyên cần (năm học này)"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Academic Rank Distribution"
+msgstr "Phân bổ học lực"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Excellent"
+msgstr "Giỏi"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Classes Without Homeroom Teacher"
+msgstr "Lớp chưa có giáo lý viên chủ nhiệm"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Sacrament Progress"
+msgstr "Tiến độ Bí tích"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Baptism"
+msgstr "Rửa tội"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "First Communion"
+msgstr "Rước lễ lần đầu"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Confirmation"
+msgstr "Thêm sức"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Done"
+msgstr "Đã hoàn thành"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Not Done"
+msgstr "Chưa hoàn thành"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Unknown"
+msgstr "Không rõ"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Weak Academic Rank"
+msgstr "Học lực Yếu"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Attendance This Month"
+msgstr "Chuyên cần tháng này"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "vs last month"
+msgstr "so với tháng trước"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Export attendance report"
+msgstr "Xuất báo cáo điểm danh"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Export"
+msgstr "Xuất báo cáo"

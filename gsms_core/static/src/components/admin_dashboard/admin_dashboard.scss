@@ -1,0 +1,545 @@
+// Admin Dashboard — Balanced 2x2 Grid
+// -----------------------------------------------
+
+.o_action_manager {
+    overflow: hidden !important;
+}
+
+.o_action_manager > .o_action {
+    display: flex;
+    flex-direction: column;
+    // 100% (không phải 100vh) — .o_action chỉ chiếm phần còn lại DƯỚI
+    // navbar Odoo Web Client, không phải toàn bộ chiều cao trình
+    // duyệt; dùng 100vh khiến khối này tự tính dư (đã xảy ra thực tế,
+    // xem giai-doan-5 mục 14.1). Giữ nguyên overflow:hidden mặc định
+    // của core cho chính .o_action — không ghi đè/đấu !important với
+    // core nữa (đã thử, dễ vỡ lại nếu Odoo đổi CSS nội bộ sau này).
+    // Phần tử THẬT cuộn khi cần là .o_gsms_dashboard_container bên
+    // trong .o_gsms_dashboard_root (xem 2 rule dưới) — đúng tinh thần
+    // Odoo core tự làm với `.o_content` ở các view chuẩn.
+    height: 100%;
+}
+
+.o_gsms_dashboard_root {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.o_gsms_dashboard_container {
+    padding: 1rem 1.5rem;
+    flex: 1;
+    // Bắt buộc — item flex mặc định min-height:auto (co theo nội
+    // dung), khiến khối này KHÔNG BAO GIỜ chịu co nhỏ lại dù grid con
+    // bên trong đã đúng minmax(0,1fr)/min-height:0 — hậu quả là toàn
+    // trang luôn cao hơn khung nhìn (đã xảy ra thực tế, đúng nguyên
+    // nhân gốc của lỗi "phải zoom desktop <100% mới xem hết dashboard",
+    // xem giai-doan-5 mục 14.1/14.2). overflow-y:auto chỉ là lưới an
+    // toàn cho trường hợp cực hẹp (màn quá thấp) — mục tiêu chính là
+    // co vừa khung nhìn, không phải dựa vào cuộn.
+    min-height: 0;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    background: #f1f5f9;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    &::-webkit-scrollbar { width: 8px; }
+    &::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
+    &::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; &:hover { background: #64748b; } }
+}
+
+// Header
+.o_gsms_dashboard_header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    h4 { font-weight: 700; color: #1e293b; margin: 0; }
+}
+
+// Month navigator — chỉ chi phối 2 card "Attendance"/"Class Attendance
+// Ranking" (mục 14.4 giai-doan-5), không ảnh hưởng các card khác.
+.o_gsms_month_nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    padding: 0.4rem 1rem;
+
+    button {
+        border: none;
+        background: #f1f5f9;
+        color: #1e293b;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        font-size: 1rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.15s;
+
+        &:hover:not(:disabled) { background: #e2e8f0; }
+        &:disabled { opacity: 0.35; cursor: not-allowed; }
+    }
+}
+
+.o_gsms_month_nav_label {
+    min-width: 4.5rem;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #1e293b;
+}
+
+// Stat Cards Row
+.o_gsms_stat_row {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.o_gsms_stat_card {
+    flex: 1;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    transition: box-shadow 0.15s, transform 0.15s;
+
+    &:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+
+    &.o_gsms_stat_card_clickable {
+        cursor: pointer;
+        &:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); }
+    }
+}
+
+.o_gsms_stat_value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.o_gsms_stat_label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    font-weight: 500;
+}
+
+// 2x2 Grid
+.o_gsms_grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    // minmax(0, 1fr) thay vì 1fr: mặc định track CSS Grid có min-size
+    // = auto (= max-content của item bên trong), nên 1 chart cao bất
+    // thường (vd bar chart nhiều lớp) vẫn "đội" cả hàng grid phình to
+    // hơn 50% dù đã có flex:1 bên trong (grid blowout) — minmax(0, 1fr)
+    // ép min-size về 0, để item con tự overflow/scroll thay vì đội khung.
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    flex: 1;
+    min-height: 0;
+}
+
+.o_gsms_grid_cell {
+    min-height: 0;
+    display: flex;
+}
+
+// Chart Cards — fill cell
+.o_gsms_chart_card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    // Bắt buộc: item flex mặc định có min-height: auto (co theo nội
+    // dung), làm đứt gãy chuỗi min-height:0 phía trên/dưới nó — thiếu
+    // dòng này là nguyên nhân chính khiến card bị "đội" cao hơn 1fr của
+    // grid (đã xảy ra thực tế với Class Attendance Ranking/Students of
+    // Concern, đẩy Conduct Distribution ra ngoài màn hình).
+    min-height: 0;
+}
+
+.o_gsms_chart_card_full {
+    height: 100%;
+}
+
+.o_gsms_chart_title {
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #1e293b;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.o_gsms_chart_body {
+    padding: 0.75rem 1rem;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.o_gsms_chart_body_center {
+    align-items: center;
+    justify-content: center;
+}
+
+.o_gsms_chart_body_scroll {
+    overflow-y: auto;
+}
+
+// Doughnut charts — square, centered
+.o_gsms_doughnut_wrap {
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 1;
+    position: relative;
+
+    canvas { width: 100% !important; height: 100% !important; }
+}
+
+// Bar chart — nhiều lớp (>8-10) sẽ không đủ chỗ hiển thị đẹp trong 1
+// khung cố định; thay vì ép co lại (bar/label bị bẹp, khó đọc), cho
+// khung này tự cuộn dọc còn canvas giữ chiều cao đủ đọc (JS tính theo
+// số lớp, xem admin_dashboard.js renderBarRanking) — cùng tinh thần
+// overflow-y: auto đã dùng cho "Students of Concern".
+.o_gsms_ranking_wrap {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    canvas { width: 100% !important; }
+
+    &.o_gsms_chart_empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+.o_gsms_chart_placeholder {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+// Concern Students table
+.o_gsms_chart_body_scroll {
+    table {
+        margin-bottom: 0;
+    }
+    th {
+        background: #f8fafc;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        padding: 0.4rem 0.75rem;
+    }
+    td {
+        padding: 0.4rem 0.75rem;
+        color: #475569;
+        font-size: 0.8rem;
+    }
+}
+
+.o_gsms_clickable_row {
+    cursor: pointer;
+    transition: background 0.1s;
+    &:hover { background: #f1f5f9; }
+}
+
+.o_gsms_empty_state {
+    padding: 1.5rem;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+// Loading
+.o_loading_dashboard {
+    .spinner-border { width: 3rem; height: 3rem; }
+}
+
+// Desktop rộng/2K+: thêm khoảng thở, doughnut lớn hơn cho xứng màn.
+@media (min-width: 1920px) {
+    .o_gsms_grid { gap: 1rem; }
+
+    .o_gsms_doughnut_wrap {
+        max-width: 260px;
+    }
+}
+
+// Laptop nhỏ/desktop thu nhỏ cửa sổ (sidebar Odoo mở chiếm chỗ): co
+// nhẹ doughnut + số liệu để 4 thẻ/chart không bị bẹp khi bề ngang
+// content thực tế nhỏ hơn tưởng.
+@media (max-width: 1365px) and (min-width: 768px) {
+    .o_gsms_doughnut_wrap {
+        max-width: 180px;
+    }
+
+    .o_gsms_stat_value {
+        font-size: 1.25rem;
+    }
+}
+
+// Mobile: stack vertically
+@media (max-width: 767px) {
+    .o_gsms_grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+    }
+
+    .o_gsms_stat_row {
+        flex-wrap: wrap;
+    }
+
+    .o_gsms_stat_card {
+        min-width: calc(50% - 0.375rem);
+    }
+
+    .o_gsms_doughnut_wrap {
+        max-width: 180px;
+    }
+
+    .o_gsms_filter_bar {
+        flex-wrap: wrap;
+    }
+}
+
+// Filter bar (mục 16.4 nhóm G, mới) — Khối/Năm học + tháng + xuất báo cáo
+// trên cùng 1 hàng, đặt ngay dưới header.
+.o_gsms_filter_bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.o_gsms_filter_select {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    color: #1e293b;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.45rem 0.75rem;
+    max-width: 11rem;
+}
+
+.o_gsms_export_btn {
+    margin-left: auto;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #475569;
+    border-radius: 10px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover { background: #f1f5f9; }
+}
+
+// Stat card delta (mục 16.4 nhóm B — xu hướng so kỳ trước) + trạng thái
+// cảnh báo (vd. "Weak Academic Rank" > 0).
+.o_gsms_stat_delta {
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.o_gsms_stat_delta_up { color: #16a34a; }
+.o_gsms_stat_delta_down { color: #dc2626; }
+
+.o_gsms_stat_card_danger {
+    .o_gsms_stat_value { color: #dc2626; }
+}
+
+// Card full-width ngoài lưới 2x2 (Attendance Trend / Sacrament Progress,
+// mục 16.4/16.5) — chiều cao cố định hợp lý, không phụ thuộc grid.
+.o_gsms_chart_card_wide {
+    flex-shrink: 0;
+    height: 280px;
+}
+
+.o_gsms_line_wrap {
+    width: 100%;
+    height: 100%;
+    position: relative;
+
+    canvas { width: 100% !important; height: 100% !important; }
+}
+
+// Students of Concern — ranked list + thanh ngang tỉ lệ (mục 16.5, thay
+// bảng trơn cũ) — tham khảo bố cục "Vi phạm chuyên cần" ở ảnh tham khảo 2.
+.o_gsms_concern_list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+}
+
+.o_gsms_concern_row {
+    cursor: pointer;
+    padding: 0.35rem 0.5rem;
+    border-radius: 8px;
+    transition: background 0.1s;
+
+    &:hover { background: #f1f5f9; }
+}
+
+.o_gsms_concern_row_top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.8rem;
+}
+
+.o_gsms_concern_name {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.o_gsms_concern_reasons {
+    color: #94a3b8;
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+.o_gsms_concern_bar_wrap {
+    background: #f1f5f9;
+    border-radius: 6px;
+    height: 6px;
+    overflow: hidden;
+}
+
+.o_gsms_concern_bar {
+    height: 100%;
+    background: #ef4444;
+    border-radius: 6px;
+}
+
+// Cảnh báo vận hành — Lớp chưa có giáo lý viên chủ nhiệm (mục 16.4 nhóm D)
+.o_gsms_alert_card {
+    background: #fff;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    flex-shrink: 0;
+}
+
+.o_gsms_alert_list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.o_gsms_alert_chip {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-radius: 8px;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover { background: #fee2e2; }
+}
+
+// Tiến độ Bí tích (mục 16.4 nhóm F)
+.o_gsms_sacrament_list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.o_gsms_sacrament_row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.o_gsms_sacrament_label {
+    width: 9rem;
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.o_gsms_sacrament_bar_wrap {
+    flex: 1;
+    display: flex;
+    height: 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+.o_gsms_sacrament_bar {
+    height: 100%;
+
+    &--done { background: #22c55e; }
+    &--not_done { background: #f59e0b; }
+    &--unknown { background: #cbd5e1; }
+}
+
+.o_gsms_sacrament_count {
+    width: 3.5rem;
+    flex-shrink: 0;
+    text-align: right;
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.o_gsms_sacrament_legend {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+.o_gsms_legend_item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.7rem;
+    color: #64748b;
+}
+
+.o_gsms_legend_dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}

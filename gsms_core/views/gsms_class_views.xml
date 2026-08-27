@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsms_class_tree" model="ir.ui.view">
+        <field name="name">gsms.class.tree</field>
+        <field name="model">gsms.class</field>
+        <field name="arch" type="xml">
+            <list string="Classes">
+                <field name="ms_lop"/>
+                <field name="name"/>
+                <field name="level_id"/>
+                <field name="academic_year_id"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gsms_class_form" model="ir.ui.view">
+        <field name="name">gsms.class.form</field>
+        <field name="model">gsms.class</field>
+        <field name="arch" type="xml">
+            <form string="Class">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_students" class="oe_stat_button" icon="fa-users">
+                            <field name="student_count" widget="statinfo" string="Students"/>
+                        </button>
+                        <button type="object" name="action_view_teachers" class="oe_stat_button" icon="fa-user">
+                            <field name="teacher_count" widget="statinfo" string="Teachers"/>
+                        </button>
+                        <button type="object" name="action_view_sessions" class="oe_stat_button" icon="fa-calendar">
+                            <field name="session_count" widget="statinfo" string="Sessions"/>
+                        </button>
+                        <button type="object" name="action_view_grades" class="oe_stat_button" icon="fa-graduation-cap">
+                            <field name="grade_count" widget="statinfo" string="Grades"/>
+                        </button>
+                        <button type="object" name="action_view_conduct" class="oe_stat_button" icon="fa-star">
+                            <field name="conduct_count" widget="statinfo" string="Conduct"/>
+                        </button>
+                        <button type="object" name="action_view_report_cards" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="report_card_count" widget="statinfo" string="Report Cards"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Class Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="ms_lop"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group>
+                            <field name="level_id"/>
+                            <field name="academic_year_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Teachers">
+                            <field name="class_teacher_ids">
+                                <list editable="bottom" decoration-bf="role == 'homeroom'">
+                                    <field name="teacher_id"/>
+                                    <field name="role"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Enrollments">
+                            <field name="enrollment_ids">
+                                <list editable="bottom">
+                                    <field name="student_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gsms_class_search" model="ir.ui.view">
+        <field name="name">gsms.class.search</field>
+        <field name="model">gsms.class</field>
+        <field name="arch" type="xml">
+            <search string="Search Classes">
+                <field name="name"/>
+                <field name="ms_lop"/>
+                <field name="level_id"/>
+                <field name="academic_year_id"/>
+                <field name="company_id"/>
+                <filter name="filter_current_year" string="Current Academic Year"
+                        domain="[('academic_year_id.is_current', '=', True)]"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_level" string="Level" context="{'group_by': 'level_id'}"/>
+                    <filter name="group_by_academic_year" string="Academic Year" context="{'group_by': 'academic_year_id'}"/>
+                    <filter name="group_by_company" string="School" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gsms_class" model="ir.actions.act_window">
+        <field name="name">Classes</field>
+        <field name="res_model">gsms.class</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

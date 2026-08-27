@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_inherit_gsms_core" model="ir.ui.view">
+        <field name="name">res.company.form.inherit.gsms_core</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <field name="code"/>
+            </xpath>
+            <xpath expr="//group[@name='social_media']" position="after">
+                <group string="Academic Rank Thresholds">
+                    <field name="gsms_rank_excellent_min"/>
+                    <field name="gsms_rank_good_min"/>
+                    <field name="gsms_rank_average_min"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

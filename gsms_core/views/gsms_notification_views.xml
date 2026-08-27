@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsms_notification_tree" model="ir.ui.view">
+        <field name="name">gsms.notification.tree</field>
+        <field name="model">gsms.notification</field>
+        <field name="arch" type="xml">
+            <list string="Notifications">
+                <field name="title"/>
+                <field name="notification_type" widget="badge"
+                       decoration-warning="notification_type == 'important'"/>
+                <field name="scope"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'sent'"/>
+                <field name="sent_date"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gsms_notification_form" model="ir.ui.view">
+        <field name="name">gsms.notification.form</field>
+        <field name="model">gsms.notification</field>
+        <field name="arch" type="xml">
+            <form string="Notification">
+                <header>
+                    <button name="action_send" string="Send" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_recipients" type="object"
+                                class="oe_stat_button" icon="fa-users"
+                                context="{'read': False}" help="Partners who have not read this notification yet">
+                            <field name="recipient_count" widget="statinfo"
+                                   string="Recipients"/>
+                        </button>
+                        <button name="action_view_recipients" type="object"
+                                class="oe_stat_button" icon="fa-check-circle"
+                                context="{'read': True}" help="Partners who have read this notification">
+                            <field name="read_count" widget="statinfo"
+                                   string="Read"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Important" bg_color="bg-danger"
+                            invisible="notification_type != 'important'"/>
+                    <div class="oe_title">
+                        <h2><field name="title" placeholder="Enter notification title"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="notification_type"
+                                   widget="selection_badge"/>
+                            <field name="body" widget="html"
+                                   placeholder="Enter notification content"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="scope"/>
+                            <field name="level_id"
+                                   invisible="scope != 'level'"
+                                   required="scope == 'level'"/>
+                            <field name="class_id"
+                                   invisible="scope != 'class'"
+                                   required="scope == 'class'"/>
+                            <field name="partner_ids"
+                                   widget="many2many_tags"
+                                   invisible="scope != 'custom'"
+                                   required="scope == 'custom'"/>
+                            <field name="sent_date"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gsms_notification_search" model="ir.ui.view">
+        <field name="name">gsms.notification.search</field>
+        <field name="model">gsms.notification</field>
+        <field name="arch" type="xml">
+            <search string="Search Notifications">
+                <field name="title"/>
+                <field name="company_id"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_sent" string="Sent" domain="[('state', '=', 'sent')]"/>
+                <filter name="filter_important" string="Important" domain="[('notification_type', '=', 'important')]"/>
+                <group>
+                    <filter name="group_by_scope" string="Scope" context="{'group_by': 'scope'}"/>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_type" string="Type" context="{'group_by': 'notification_type'}"/>
+                    <filter name="group_by_company" string="School" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gsms_notification" model="ir.actions.act_window">
+        <field name="name">Notifications</field>
+        <field name="res_model">gsms.notification</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gsms_notification_search"/>
+    </record>
+</odoo>

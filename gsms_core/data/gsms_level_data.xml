@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    company_id để trống (eval="False") có chủ đích: đây là mẫu chung dùng
+    cho MỌI trường (không set company_id thì Odoo mới không áp default
+    self.env.company lúc load data) — xem docs/giai-doan-1-core-admin.md
+    mục 2.1.
+
+    code (Mã khối) là mã do admin tự đặt, unique theo (code, company_id).
+    Các khối mẫu dùng chung nhận mã mặc định KT/RL/BD/TS/VD. DB đã có sẵn
+    sẽ được backfill bởi migrations/<version>/post-migrate.py (chỉ gán nơi
+    code còn NULL, không ghi đè mã admin đã tự đặt).
+-->
+<odoo noupdate="1">
+    <data>
+
+        <record id="level_khai_tam" model="gsms.level">
+            <field name="name">Khai Tâm</field>
+            <field name="code">KT</field>
+            <field name="sequence">10</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="level_ruoc_le" model="gsms.level">
+            <field name="name">Rước Lễ</field>
+            <field name="code">RL</field>
+            <field name="sequence">20</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="level_bao_dong" model="gsms.level">
+            <field name="name">Bao Đồng</field>
+            <field name="code">BD</field>
+            <field name="sequence">30</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="level_them_suc" model="gsms.level">
+            <field name="name">Thêm Sức</field>
+            <field name="code">TS</field>
+            <field name="sequence">40</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="level_vao_doi" model="gsms.level">
+            <field name="name">Vào Đời</field>
+            <field name="code">VD</field>
+            <field name="sequence">50</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

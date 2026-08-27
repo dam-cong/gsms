@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsms_session_tree" model="ir.ui.view">
+        <field name="name">gsms.session.tree</field>
+        <field name="model">gsms.session</field>
+        <field name="arch" type="xml">
+            <list string="Sessions">
+                <field name="class_id"/>
+                <field name="term_id"/>
+                <field name="weekday"/>
+                <field name="time_start" widget="float_time"/>
+                <field name="time_end" widget="float_time"/>
+                <field name="teacher_id"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gsms_session_form" model="ir.ui.view">
+        <field name="name">gsms.session.form</field>
+        <field name="model">gsms.session</field>
+        <field name="arch" type="xml">
+            <form string="Session">
+                <header>
+                    <button type="object" name="action_generate_instances"
+                            string="Generate Instances" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_instances" class="oe_stat_button" icon="fa-calendar-check-o">
+                            <field name="instance_count" widget="statinfo" string="Instances"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="class_id"/>
+                            <field name="subject_id"/>
+                            <field name="teacher_id"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group>
+                            <field name="term_id"/>
+                            <field name="weekday"/>
+                            <field name="date_start"/>
+                            <field name="time_start" widget="float_time"/>
+                            <field name="time_end" widget="float_time"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gsms_session_search" model="ir.ui.view">
+        <field name="name">gsms.session.search</field>
+        <field name="model">gsms.session</field>
+        <field name="arch" type="xml">
+            <search string="Search Sessions">
+                <field name="class_id"/>
+                <field name="term_id"/>
+                <field name="teacher_id"/>
+                <field name="company_id"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_by_term" string="Term" context="{'group_by': 'term_id'}"/>
+                    <filter name="group_by_weekday" string="Weekday" context="{'group_by': 'weekday'}"/>
+                    <filter name="group_by_company" string="School" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gsms_session" model="ir.actions.act_window">
+        <field name="name">Sessions</field>
+        <field name="res_model">gsms.session</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

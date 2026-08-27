@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsms_subject_tree" model="ir.ui.view">
+        <field name="name">gsms.subject.tree</field>
+        <field name="model">gsms.subject</field>
+        <field name="arch" type="xml">
+            <list string="Subjects" decoration-info="not company_id">
+                <field name="name"/>
+                <field name="level_id"/>
+                <field name="company_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gsms_subject_form" model="ir.ui.view">
+        <field name="name">gsms.subject.form</field>
+        <field name="model">gsms.subject</field>
+        <field name="arch" type="xml">
+            <form string="Subject">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="level_id"/>
+                        <field name="active" widget="boolean_toggle"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gsms_subject_search" model="ir.ui.view">
+        <field name="name">gsms.subject.search</field>
+        <field name="model">gsms.subject</field>
+        <field name="arch" type="xml">
+            <search string="Search Subjects">
+                <field name="name"/>
+                <field name="level_id"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_level" string="Level" context="{'group_by': 'level_id'}"/>
+                    <filter name="group_by_company" string="School" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gsms_subject" model="ir.actions.act_window">
+        <field name="name">Subjects</field>
+        <field name="res_model">gsms.subject</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

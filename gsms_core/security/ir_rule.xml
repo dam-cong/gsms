@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ==================== gsms.level ==================== -->
+        <record id="rule_gsms_level_company" model="ir.rule">
+            <field name="name">Level: own company (or shared template)</field>
+            <field name="model_id" ref="model_gsms_level"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan')), (4, ref('gsms_core.group_teacher')), (4, ref('gsms_core.group_student')), (4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_level_super_admin" model="ir.rule">
+            <field name="name">Level: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_level"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.academic.year ==================== -->
+        <record id="rule_gsms_academic_year_company" model="ir.rule">
+            <field name="name">Academic Year: own company (or shared template)</field>
+            <field name="model_id" ref="model_gsms_academic_year"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan')), (4, ref('gsms_core.group_teacher')), (4, ref('gsms_core.group_student')), (4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_academic_year_super_admin" model="ir.rule">
+            <field name="name">Academic Year: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_academic_year"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.term ==================== -->
+        <record id="rule_gsms_term_company" model="ir.rule">
+            <field name="name">Term: own company (or shared template)</field>
+            <field name="model_id" ref="model_gsms_term"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan')), (4, ref('gsms_core.group_teacher')), (4, ref('gsms_core.group_student')), (4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_term_super_admin" model="ir.rule">
+            <field name="name">Term: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_term"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.subject ==================== -->
+        <record id="rule_gsms_subject_company" model="ir.rule">
+            <field name="name">Subject: own company (or shared template)</field>
+            <field name="model_id" ref="model_gsms_subject"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan')), (4, ref('gsms_core.group_teacher')), (4, ref('gsms_core.group_student')), (4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_subject_super_admin" model="ir.rule">
+            <field name="name">Subject: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_subject"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.teacher ==================== -->
+        <record id="rule_gsms_teacher_company" model="ir.rule">
+            <field name="name">Teacher profile: own company</field>
+            <field name="model_id" ref="model_gsms_teacher"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan')), (4, ref('gsms_core.group_teacher')), (4, ref('gsms_core.group_student')), (4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_teacher_super_admin" model="ir.rule">
+            <field name="name">Teacher profile: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_teacher"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.class ==================== -->
+        <record id="rule_gsms_class_management" model="ir.rule">
+            <field name="name">Class: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_class"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_class_teacher" model="ir.rule">
+            <field name="name">Class: teacher sees own assigned classes</field>
+            <field name="model_id" ref="model_gsms_class"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_class_student" model="ir.rule">
+            <field name="name">Class: student sees own enrolled class</field>
+            <field name="model_id" ref="model_gsms_class"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('enrollment_ids.student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_class_parent" model="ir.rule">
+            <field name="name">Class: parent sees child's class</field>
+            <field name="model_id" ref="model_gsms_class"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('enrollment_ids.student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_class_super_admin" model="ir.rule">
+            <field name="name">Class: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_class"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.class.teacher ==================== -->
+        <record id="rule_gsms_class_teacher_rel_management" model="ir.rule">
+            <field name="name">Class Teacher: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_class_teacher"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_class_teacher_rel_teacher" model="ir.rule">
+            <field name="name">Class Teacher: teacher sees own assignment</field>
+            <field name="model_id" ref="model_gsms_class_teacher"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_class_teacher_rel_student" model="ir.rule">
+            <field name="name">Class Teacher: student sees own class's teachers</field>
+            <field name="model_id" ref="model_gsms_class_teacher"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('class_id.enrollment_ids.student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_class_teacher_rel_parent" model="ir.rule">
+            <field name="name">Class Teacher: parent sees child class's teachers</field>
+            <field name="model_id" ref="model_gsms_class_teacher"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('class_id.enrollment_ids.student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_class_teacher_rel_super_admin" model="ir.rule">
+            <field name="name">Class Teacher: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_class_teacher"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.student ==================== -->
+        <record id="rule_gsms_student_management" model="ir.rule">
+            <field name="name">Student: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_student"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_student_teacher" model="ir.rule">
+            <field name="name">Student: teacher sees students of own classes</field>
+            <field name="model_id" ref="model_gsms_student"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('enrollment_ids.class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_student_student" model="ir.rule">
+            <field name="name">Student: sees own profile only</field>
+            <field name="model_id" ref="model_gsms_student"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_student_parent" model="ir.rule">
+            <field name="name">Student: parent sees own children</field>
+            <field name="model_id" ref="model_gsms_student"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_student_super_admin" model="ir.rule">
+            <field name="name">Student: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_student"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.student.sacrament ==================== -->
+        <record id="rule_gsms_student_sacrament_management" model="ir.rule">
+            <field name="name">Sacrament: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_student_sacrament"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_student_sacrament_teacher" model="ir.rule">
+            <field name="name">Sacrament: teacher sees students of own classes</field>
+            <field name="model_id" ref="model_gsms_student_sacrament"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('student_id.enrollment_ids.class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_student_sacrament_student" model="ir.rule">
+            <field name="name">Sacrament: student sees own record</field>
+            <field name="model_id" ref="model_gsms_student_sacrament"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_student_sacrament_parent" model="ir.rule">
+            <field name="name">Sacrament: parent sees own children's record</field>
+            <field name="model_id" ref="model_gsms_student_sacrament"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_student_sacrament_super_admin" model="ir.rule">
+            <field name="name">Sacrament: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_student_sacrament"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.enrollment ==================== -->
+        <record id="rule_gsms_enrollment_management" model="ir.rule">
+            <field name="name">Enrollment: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_enrollment"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_enrollment_teacher" model="ir.rule">
+            <field name="name">Enrollment: teacher sees own classes' enrollments</field>
+            <field name="model_id" ref="model_gsms_enrollment"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_enrollment_student" model="ir.rule">
+            <field name="name">Enrollment: student sees own enrollment</field>
+            <field name="model_id" ref="model_gsms_enrollment"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_enrollment_parent" model="ir.rule">
+            <field name="name">Enrollment: parent sees own children's enrollment</field>
+            <field name="model_id" ref="model_gsms_enrollment"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_enrollment_super_admin" model="ir.rule">
+            <field name="name">Enrollment: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_enrollment"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.session ==================== -->
+        <record id="rule_gsms_session_management" model="ir.rule">
+            <field name="name">Session: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_session"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_session_teacher" model="ir.rule">
+            <field name="name">Session: teacher sees own assigned classes</field>
+            <field name="model_id" ref="model_gsms_session"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_session_student" model="ir.rule">
+            <field name="name">Session: student sees own class's sessions</field>
+            <field name="model_id" ref="model_gsms_session"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('class_id.enrollment_ids.student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_session_parent" model="ir.rule">
+            <field name="name">Session: parent sees child's class sessions</field>
+            <field name="model_id" ref="model_gsms_session"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('class_id.enrollment_ids.student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_session_super_admin" model="ir.rule">
+            <field name="name">Session: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_session"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.session.instance ==================== -->
+        <record id="rule_gsms_session_instance_management" model="ir.rule">
+            <field name="name">Session Instance: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_session_instance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_session_instance_teacher" model="ir.rule">
+            <field name="name">Session Instance: teacher sees own assigned classes</field>
+            <field name="model_id" ref="model_gsms_session_instance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('session_id.class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_session_instance_student" model="ir.rule">
+            <field name="name">Session Instance: student sees own class's instances</field>
+            <field name="model_id" ref="model_gsms_session_instance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('session_id.class_id.enrollment_ids.student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_session_instance_parent" model="ir.rule">
+            <field name="name">Session Instance: parent sees child's class instances</field>
+            <field name="model_id" ref="model_gsms_session_instance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('session_id.class_id.enrollment_ids.student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_session_instance_super_admin" model="ir.rule">
+            <field name="name">Session Instance: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_session_instance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.attendance ==================== -->
+        <record id="rule_gsms_attendance_management" model="ir.rule">
+            <field name="name">Attendance: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_attendance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_attendance_teacher" model="ir.rule">
+            <field name="name">Attendance: teacher sees own assigned classes</field>
+            <field name="model_id" ref="model_gsms_attendance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('session_instance_id.session_id.class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_attendance_student" model="ir.rule">
+            <field name="name">Attendance: student sees own record</field>
+            <field name="model_id" ref="model_gsms_attendance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_attendance_parent" model="ir.rule">
+            <field name="name">Attendance: parent sees own children's record</field>
+            <field name="model_id" ref="model_gsms_attendance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_attendance_super_admin" model="ir.rule">
+            <field name="name">Attendance: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_attendance"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.grade ==================== -->
+        <record id="rule_gsms_grade_management" model="ir.rule">
+            <field name="name">Grade: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_grade"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_grade_teacher" model="ir.rule">
+            <field name="name">Grade: teacher sees own assigned classes</field>
+            <field name="model_id" ref="model_gsms_grade"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_grade_student" model="ir.rule">
+            <field name="name">Grade: student sees own record</field>
+            <field name="model_id" ref="model_gsms_grade"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_grade_parent" model="ir.rule">
+            <field name="name">Grade: parent sees own children's record</field>
+            <field name="model_id" ref="model_gsms_grade"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_grade_super_admin" model="ir.rule">
+            <field name="name">Grade: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_grade"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.conduct ==================== -->
+        <record id="rule_gsms_conduct_management" model="ir.rule">
+            <field name="name">Conduct: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_conduct"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_conduct_teacher" model="ir.rule">
+            <field name="name">Conduct: teacher sees own assigned classes</field>
+            <field name="model_id" ref="model_gsms_conduct"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_conduct_student" model="ir.rule">
+            <field name="name">Conduct: student sees own record</field>
+            <field name="model_id" ref="model_gsms_conduct"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_conduct_parent" model="ir.rule">
+            <field name="name">Conduct: parent sees own children's record</field>
+            <field name="model_id" ref="model_gsms_conduct"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_conduct_super_admin" model="ir.rule">
+            <field name="name">Conduct: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_conduct"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.report.card ==================== -->
+        <record id="rule_gsms_report_card_management" model="ir.rule">
+            <field name="name">Report Card: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_report_card"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_report_card_teacher" model="ir.rule">
+            <field name="name">Report Card: teacher sees own assigned classes</field>
+            <field name="model_id" ref="model_gsms_report_card"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_report_card_student" model="ir.rule">
+            <field name="name">Report Card: student sees own record</field>
+            <field name="model_id" ref="model_gsms_report_card"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_student'))]"/>
+            <field name="domain_force">[('student_id', '=', user.student_id.id)]</field>
+        </record>
+        <record id="rule_gsms_report_card_parent" model="ir.rule">
+            <field name="name">Report Card: parent sees own children's record</field>
+            <field name="model_id" ref="model_gsms_report_card"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_report_card_super_admin" model="ir.rule">
+            <field name="name">Report Card: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_report_card"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ==================== gsms.notification ==================== -->
+        <record id="rule_gsms_notification_management" model="ir.rule">
+            <field name="name">Notification: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_notification"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_notification_teacher" model="ir.rule">
+            <field name="name">Notification: teacher sees own draft records only</field>
+            <field name="model_id" ref="model_gsms_notification"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id), ('state', '=', 'draft')]</field>
+        </record>
+        <record id="rule_gsms_notification_super_admin" model="ir.rule">
+            <field name="name">Notification: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_notification"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsms_academic_year_tree" model="ir.ui.view">
+        <field name="name">gsms.academic.year.tree</field>
+        <field name="model">gsms.academic.year</field>
+        <field name="arch" type="xml">
+            <list string="Academic Years" decoration-bf="is_current">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="is_current" widget="boolean_toggle"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gsms_academic_year_form" model="ir.ui.view">
+        <field name="name">gsms.academic.year.form</field>
+        <field name="model">gsms.academic.year</field>
+        <field name="arch" type="xml">
+            <form string="Academic Year">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_classes" class="oe_stat_button" icon="fa-graduation-cap">
+                            <field name="class_count" widget="statinfo" string="Classes"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="E.g. 2026-2027"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="is_current" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Terms">
+                            <field name="term_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gsms_academic_year_search" model="ir.ui.view">
+        <field name="name">gsms.academic.year.search</field>
+        <field name="model">gsms.academic.year</field>
+        <field name="arch" type="xml">
+            <search string="Search Academic Years">
+                <field name="name"/>
+                <field name="company_id"/>
+                <filter name="filter_current" string="Current Year" domain="[('is_current', '=', True)]"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_company" string="School" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gsms_academic_year" model="ir.actions.act_window">
+        <field name="name">Academic Years</field>
+        <field name="res_model">gsms.academic.year</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

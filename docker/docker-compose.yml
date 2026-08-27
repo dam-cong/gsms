@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:17
+    container_name: gsms-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gsms-dev
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo19
+    ports:
+      - "5438:5432"
+    volumes:
+      - gsms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d gsms-dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  gsms-odoo:
+    build: .
+    container_name: gsms-odoo
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      PORT: 5432
+      USER: odoo
+      PASSWORD: odoo19
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo19
+    ports:
+      - "8021:8069"
+    volumes:
+      - gsms_odoo_filestore:/var/lib/odoo
+      - ../:/mnt/extra-addons
+
+volumes:
+  gsms_pgdata:
+  gsms_odoo_filestore:

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_galilee_root" name="Galilee" sequence="10"/>
+
+    <menuitem
+        id="menu_galilee_students"
+        name="Students"
+        parent="menu_galilee_root"
+        action="action_gsms_student"
+        sequence="10"/>
+
+    <menuitem
+        id="menu_galilee_teachers"
+        name="Teachers"
+        parent="menu_galilee_root"
+        action="action_gsms_teacher"
+        sequence="20"/>
+
+    <menuitem
+        id="menu_galilee_classes"
+        name="Classes"
+        parent="menu_galilee_root"
+        action="action_gsms_class"
+        sequence="30"/>
+
+    <menuitem
+        id="menu_galilee_enrollments"
+        name="Enrollments"
+        parent="menu_galilee_root"
+        action="action_gsms_enrollment"
+        sequence="40"/>
+
+    <menuitem
+        id="menu_galilee_attendance_root"
+        name="Attendance"
+        parent="menu_galilee_root"
+        sequence="50"/>
+
+    <menuitem
+        id="menu_galilee_sessions"
+        name="Sessions"
+        parent="menu_galilee_attendance_root"
+        action="action_gsms_session"
+        sequence="10"/>
+
+    <menuitem
+        id="menu_galilee_session_instances"
+        name="Session Instances"
+        parent="menu_galilee_attendance_root"
+        action="action_gsms_session_instance"
+        sequence="20"/>
+
+    <menuitem
+        id="menu_galilee_attendance"
+        name="Attendance"
+        parent="menu_galilee_attendance_root"
+        action="action_gsms_attendance"
+        sequence="30"/>
+
+    <menuitem
+        id="menu_galilee_grades_root"
+        name="Grades &amp; Report Cards"
+        parent="menu_galilee_root"
+        sequence="60"/>
+
+    <menuitem
+        id="menu_galilee_grades"
+        name="Grades"
+        parent="menu_galilee_grades_root"
+        action="action_gsms_grade"
+        sequence="10"/>
+
+    <menuitem
+        id="menu_galilee_conduct"
+        name="Conduct"
+        parent="menu_galilee_grades_root"
+        action="action_gsms_conduct"
+        sequence="20"/>
+
+    <menuitem
+        id="menu_galilee_report_cards"
+        name="Report Cards"
+        parent="menu_galilee_grades_root"
+        action="action_gsms_report_card"
+        sequence="30"/>
+
+    <menuitem
+        id="menu_galilee_report_cards_pending"
+        name="Report Cards to Approve"
+        parent="menu_galilee_grades_root"
+        action="action_gsms_report_card_pending"
+        groups="gsms_core.group_cha_xu,gsms_core.group_truong_xu_doan"
+        sequence="35"/>
+
+    <menuitem
+        id="menu_galilee_notifications"
+        name="Notifications"
+        parent="menu_galilee_root"
+        action="action_gsms_notification"
+        sequence="70"/>
+
+    <menuitem
+        id="menu_galilee_configuration"
+        name="Configuration"
+        parent="menu_galilee_root"
+        sequence="90"/>
+
+    <menuitem
+        id="menu_galilee_levels"
+        name="Levels"
+        parent="menu_galilee_configuration"
+        action="action_gsms_level"
+        sequence="10"/>
+
+    <menuitem
+        id="menu_galilee_subjects"
+        name="Subjects"
+        parent="menu_galilee_configuration"
+        action="action_gsms_subject"
+        sequence="20"/>
+
+    <menuitem
+        id="menu_galilee_academic_years"
+        name="Academic Years"
+        parent="menu_galilee_configuration"
+        action="action_gsms_academic_year"
+        sequence="30"/>
+</odoo>

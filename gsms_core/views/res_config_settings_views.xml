@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsms_res_config_settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.inherit.gsms_core</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Galilee GSMS" name="gsms_settings" sequence="100">
+                    <block title="Academic Rank Thresholds" name="gsms_rank_settings">
+                        <setting id="gsms_rank_setting">
+                            <div class="row mt16">
+                                <label for="gsms_rank_excellent_min" class="col-3 o_light_label"/>
+                                <field name="gsms_rank_excellent_min" class="col-2"/>
+                                <label for="gsms_rank_good_min" class="col-3 o_light_label"/>
+                                <field name="gsms_rank_good_min" class="col-2"/>
+                                <label for="gsms_rank_average_min" class="col-3 o_light_label"/>
+                                <field name="gsms_rank_average_min" class="col-2"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

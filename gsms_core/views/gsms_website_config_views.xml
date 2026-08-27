@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Form cấu hình nội dung 2 trang Portal "Về chúng tôi" + "Bản
+             quyền" (Giai đoạn 6'). Dùng wizard riêng — không phải
+             res.config.settings chuẩn (xem comment trong model) — chỉ
+             super_admin mở được qua menuitem riêng dưới Configuration. -->
+        <record id="gsms_website_config_view_form" model="ir.ui.view">
+            <field name="name">gsms.website.config.form</field>
+            <field name="model">gsms.website.config</field>
+            <field name="arch" type="xml">
+                <form string="Website About &amp; Legal">
+                    <group>
+                        <group string="About Us" name="group_about">
+                            <field name="about_intro"/>
+                            <field name="about_slogan"/>
+                            <field name="about_developer"/>
+                        </group>
+                        <group string="Copyright" name="group_legal">
+                            <field name="legal_copyright_owner"/>
+                            <field name="legal_version"/>
+                            <field name="legal_support_email"/>
+                            <field name="legal_hotline"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Save" name="action_save" type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_gsms_website_config" model="ir.actions.act_window">
+            <field name="name">Website About &amp; Legal</field>
+            <field name="res_model">gsms.website.config</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="gsms_website_config_view_form"/>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem
+            id="menu_galilee_website_config"
+            name="Website About &amp; Legal"
+            parent="menu_galilee_configuration"
+            action="action_gsms_website_config"
+            groups="gsms_core.group_super_admin"
+            sequence="40"/>
+
+    </data>
+</odoo>

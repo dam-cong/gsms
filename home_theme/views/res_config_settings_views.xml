@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="res_config_settings_view_form" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit.home.theme</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" position="inside">
+                    <app string="Home Screen Theme" name="home_theme" logo="/home_theme/static/description/icon.png">
+
+                        <!-- ========== Backend Colors (light | dark side by side) ========== -->
+                        <block name="ht_colors" title="Backend Colors" help="Customize the palette for light and dark mode, side by side. Colors are grouped by what they affect.">
+                            <div class="row">
+                                <!-- Light column -->
+                                <div class="col-12 col-lg-6 o_ht_color_col" name="ht_colors_light">
+                                    <div class="o_ht_color_col_title">Light mode colors</div>
+                                    <div class="text-muted small mb-2">Customize the light mode appearance</div>
+
+                                    <div class="o_ht_color_group_title">Buttons &amp; alerts</div>
+                                    <div class="o_ht_color_row"><label for="color_brand_light" string="Brand"/><field name="color_brand_light" class="p-0 m-0" widget="ht_color"/></div>
+                                    <div class="o_ht_color_row"><label for="color_primary_light" string="Primary"/><field name="color_primary_light" class="p-0 m-0" widget="ht_color"/></div>
+                                    <div class="o_ht_color_row"><label for="color_info_light" string="Info"/><field name="color_info_light" class="p-0 m-0" widget="ht_color"/></div>
+                                    <div class="o_ht_color_row"><label for="color_success_light" string="Success"/><field name="color_success_light" class="p-0 m-0" widget="ht_color"/></div>
+                                    <div class="o_ht_color_row"><label for="color_warning_light" string="Warning"/><field name="color_warning_light" class="p-0 m-0" widget="ht_color"/></div>
+                                    <div class="o_ht_color_row"><label for="color_danger_light" string="Danger"/><field name="color_danger_light" class="p-0 m-0" widget="ht_color"/></div>
+
+                                    <div class="o_ht_color_group_title">Navbar &amp; sidebar</div>
+                                    <div class="o_ht_color_row"><label for="color_navbar_bg_light" string="Background"/><field name="color_navbar_bg_light" class="p-0 m-0" widget="ht_color"/></div>
+                                    <div class="o_ht_color_row"><label for="color_navbar_text_light" string="Text &amp; icons"/><field name="color_navbar_text_light" class="p-0 m-0" widget="ht_color"/></div>
+
+                                    <div class="o_ht_color_group_title">Home screen</div>
+                                    <div class="o_ht_color_row"><label for="color_home_app_text_light" string="App names"/><field name="color_home_app_text_light" class="p-0 m-0" widget="ht_color"/></div>
+
+                                    <div class="mt-3">
+                                        <button name="action_reset_light_color_assets" icon="fa-refresh" type="object" string="Reset light colors" class="btn btn-link p-0"/>
+                                    </div>
+                                </div>
+                                <!-- Pro teaser: a locked "dark mode" column, shown on the free
+                                     theme only. home_theme_pro REPLACES this whole block with the
+                                     real dark column (xpath on name="ht_colors_dark_locked"). -->
+                                <div class="col-12 col-lg-6 o_ht_color_col o_ht_dark_locked" name="ht_colors_dark_locked">
+                                    <div class="o_ht_color_col_title">Dark mode colors</div>
+                                    <div class="text-muted small mb-2">Customize the dark mode appearance</div>
+
+                                    <div class="o_ht_locked_preview" aria-hidden="true">
+                                        <div class="o_ht_color_group_title">Buttons &amp; alerts</div>
+                                        <div class="o_ht_color_row"><span>Brand</span><span class="o_ht_fake_sw" style="background:#6366f1;"/></div>
+                                        <div class="o_ht_color_row"><span>Primary</span><span class="o_ht_fake_sw" style="background:#0d6efd;"/></div>
+                                        <div class="o_ht_color_row"><span>Info</span><span class="o_ht_fake_sw" style="background:#0dcaf0;"/></div>
+                                        <div class="o_ht_color_row"><span>Success</span><span class="o_ht_fake_sw" style="background:#198754;"/></div>
+                                        <div class="o_ht_color_row"><span>Warning</span><span class="o_ht_fake_sw" style="background:#ffc107;"/></div>
+                                        <div class="o_ht_color_row"><span>Danger</span><span class="o_ht_fake_sw" style="background:#dc3545;"/></div>
+                                        <div class="o_ht_color_group_title">Navbar &amp; sidebar</div>
+                                        <div class="o_ht_color_row"><span>Background</span><span class="o_ht_fake_sw" style="background:#1c2128;"/></div>
+                                        <div class="o_ht_color_row"><span>Text &amp; icons</span><span class="o_ht_fake_sw" style="background:#e6edf3;"/></div>
+                                    </div>
+
+                                    <div class="o_ht_lock_cta">
+                                        <div class="o_ht_lock_badge"><i class="fa fa-lock"/></div>
+                                        <div class="o_ht_lock_title">Dark mode is a Pro feature</div>
+                                        <div class="o_ht_lock_text">A complete backend dark mode with its own independent palette, six theme presets and a live Theme Studio &#8212; available in <b>Home Screen Theme Pro</b>.</div>
+                                        <a href="https://apps.odoo.com/apps/themes/19.0/home_theme_pro" target="_blank" class="btn btn-primary btn-sm mt-1" role="button">
+                                            <i class="fa fa-star me-1"/>Discover Pro
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </block>
+
+                        <!-- ========== Home Screen Background ========== -->
+                        <block name="ht_home_bg" title="Home Screen Background" help="Background image for the home dashboard">
+                            <setting string="Background Image" help="Upload a custom image for the home screen background. Recommended 1920×1080 or larger.">
+                                <div class="content-group">
+                                    <div class="mt16 d-flex align-items-start gap-3">
+                                        <field name="home_background_image" widget="image" class="oe_avatar"/>
+                                        <div class="text-muted small">
+                                            <i class="fa fa-info-circle me-1" title="Info"/>Accepted formats: JPG, PNG, SVG.
+                                        </div>
+                                    </div>
+                                </div>
+                            </setting>
+                            <setting string="Wallpaper Gallery" help="Nine bundled wallpapers &#8212; six colour-matched to the theme palettes plus three signature backgrounds. One click applies.">
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <button name="action_apply_wallpaper" type="object" context="{'wallpaper': 'hacienda'}" class="btn p-0 border rounded overflow-hidden" title="Hacienda"><img src="/home_theme/static/wallpapers/bg_hacienda.png" alt="Hacienda" style="height:54px;width:96px;object-fit:cover;display:block;"/></button>
+                                    <button name="action_apply_wallpaper" type="object" context="{'wallpaper': 'ocean'}" class="btn p-0 border rounded overflow-hidden" title="Ocean"><img src="/home_theme/static/wallpapers/bg_ocean.png" alt="Ocean" style="height:54px;width:96px;object-fit:cover;display:block;"/></button>
+                                    <button name="action_apply_wallpaper" type="object" context="{'wallpaper': 'forest'}" class="btn p-0 border rounded overflow-hidden" title="Forest"><img src="/home_theme/static/wallpapers/bg_forest.png" alt="Forest" style="height:54px;width:96px;object-fit:cover;display:block;"/></button>
+                                    <button name="action_apply_wallpaper" type="object" context="{'wallpaper': 'sunset'}" class="btn p-0 border rounded overflow-hidden" title="Sunset"><img src="/home_theme/static/wallpapers/bg_sunset.png" alt="Sunset" style="height:54px;width:96px;object-fit:cover;display:block;"/></button>
+                                    <button name="action_apply_wallpaper" type="object" context="{'wallpaper': 'plum'}" class="btn p-0 border rounded overflow-hidden" title="Plum"><img src="/home_theme/static/wallpapers/bg_plum.png" alt="Plum" style="height:54px;width:96px;object-fit:cover;display:block;"/></button>
+                                    <button name="action_apply_wallpaper" type="object" context="{'wallpaper': 'graphite'}" class="btn p-0 border rounded overflow-hidden" title="Graphite"><img src="/home_theme/static/wallpapers/bg_graphite.png" alt="Graphite" style="height:54px;width:96px;object-fit:cover;display:block;"/></button>
+                                    <button name="action_apply_wallpaper" type="object" context="{'wallpaper': 'midnight'}" class="btn p-0 border rounded overflow-hidden" title="Midnight"><img src="/home_theme/static/wallpapers/bg_midnight.png" alt="Midnight" style="height:54px;width:96px;object-fit:cover;display:block;"/></button>
+                                    <button name="action_apply_wallpaper" type="object" context="{'wallpaper': 'aurora'}" class="btn p-0 border rounded overflow-hidden" title="Aurora"><img src="/home_theme/static/wallpapers/bg_aurora.png" alt="Aurora" style="height:54px;width:96px;object-fit:cover;display:block;"/></button>
+                                    <button name="action_apply_wallpaper" type="object" context="{'wallpaper': 'slate'}" class="btn p-0 border rounded overflow-hidden" title="Slate"><img src="/home_theme/static/wallpapers/bg_slate.png" alt="Slate" style="height:54px;width:96px;object-fit:cover;display:block;"/></button>
+                                </div>
+                                <div class="text-muted small mt-2"><i class="fa fa-info-circle me-1" title="Info"/>Applied as the home-screen background. The page reloads.</div>
+                            </setting>
+                        </block>
+
+                    </app>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

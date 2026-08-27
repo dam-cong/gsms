@@ -1,0 +1,1254 @@
+// Design tokens rút ra từ theme tham khảo "X-Math" (docs/image/), xem
+// docs/giai-doan-2-auth-portal-diem-danh.md mục 1.1. Không dùng ảnh làm
+// literal (không có tool đo màu chính xác) — chỉnh lại giá trị dưới đây
+// nếu cần khớp sát hơn sau khi xem trang thật.
+:root {
+    --gsms-primary: #1e88e5;
+    --gsms-primary-dark: #1565c0;
+    --gsms-bg: #f4f6f9;
+    --gsms-card-bg: #ffffff;
+    --gsms-footer-bg: #0b2447;
+    --gsms-text: #263238;
+    --gsms-text-muted: #78909c;
+    --gsms-border: #e3e8ee;
+    --gsms-radius-card: 12px;
+    --gsms-radius-btn: 20px;
+    --gsms-present: #2e7d32;
+    --gsms-absent: #c62828;
+    --gsms-late: #ef6c00;
+    --gsms-excused: #78909c;
+    --gsms-early-leave: #1e88e5;
+}
+
+.o_gsms_page {
+    background-color: var(--gsms-bg);
+    color: var(--gsms-text);
+    // 100vh (không phải 100%) vì web.frontend_layout không set
+    // height:100% cho các thẻ cha — dùng % ở đây sẽ tính ra ~0 khi nội
+    // dung ngắn, khiến footer trồi lên ngay dưới card thay vì dính đáy
+    // trang.
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    // Bootstrap mặc định gạch chân link ở hover/focus/active — toàn bộ
+    // link trong Portal đều đóng vai trò nút/nav, không phải văn bản
+    // thường, nên bỏ gạch chân ở MỌI trạng thái, áp dụng 1 lần cho cả
+    // trang thay vì lặp lại ở từng class riêng.
+    a {
+        text-decoration: none;
+
+        &:hover, &:focus, &:active, &:visited {
+            text-decoration: none;
+        }
+    }
+}
+
+.o_gsms_navbar {
+    background-color: var(--gsms-primary-dark);
+    color: #fff;
+}
+
+.o_gsms_navbar_inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+
+    // Dropdown avatar bị ẩn ở mobile (.o_gsms_navbar_user, xem trên) —
+    // chỉ còn logo, căn giữa cho gọn thay vì dạt trái.
+    @media (max-width: 767.98px) {
+        justify-content: center;
+    }
+}
+
+.o_gsms_logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.25rem;
+
+    &:hover, &:focus, &:active, &:visited {
+        color: #fff;
+    }
+}
+
+// Logo công ty trong navbar — cao theo dòng text, không ép tròn như avatar.
+.o_gsms_logo_img {
+    height: 1.75rem;
+    width: auto;
+    max-width: 9rem;
+    object-fit: contain;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.o_gsms_navbar_user {
+    .o_gsms_user_toggle {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: transparent;
+        border: none;
+        color: #fff;
+        padding: 0.25rem 0.5rem;
+    }
+
+    // Trùng chức năng với tab "Cá nhân" ở bottom tab bar (mục 9, bổ
+    // sung 2026-08-11) — ẩn ở mobile; giữ ở desktop (≥768px) vì subnav
+    // ngang desktop chưa có mục "Cá nhân" tương đương, đây vẫn là nơi
+    // duy nhất để đăng xuất trên desktop.
+    @media (max-width: 767.98px) {
+        display: none;
+    }
+}
+
+.o_gsms_avatar {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.2);
+    object-fit: cover;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.o_gsms_user_name {
+    @media (max-width: 575.98px) {
+        display: none;
+    }
+}
+
+// Fallback icon khi công ty chưa có logo — cùng kích thước avatar để
+// không làm dịch layout khi có/không có logo (yêu cầu 2026-08-12).
+.o_gsms_company_fallback {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    vertical-align: middle;
+}
+
+// Nav ngang thứ 2 (mục 8, bổ sung 2026-08-11) — chỉ hiện ở desktop
+// (≥768px); ở mobile giữ header đơn giản, điều hướng qua breadcrumb.
+.o_gsms_subnav {
+    display: none;
+    background-color: var(--gsms-card-bg);
+    border-bottom: 1px solid var(--gsms-border);
+
+    @media (min-width: 768px) {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+}
+
+.o_gsms_subnav_item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 1.25rem;
+    color: var(--gsms-text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-bottom: 3px solid transparent;
+
+    &:hover, &.active {
+        color: var(--gsms-primary);
+        border-bottom-color: var(--gsms-primary);
+    }
+}
+
+.o_gsms_main {
+    flex: 1;
+}
+
+// Thẻ số liệu dashboard nhỏ ở /gsms (mục 8, bổ sung 2026-08-11).
+.o_gsms_stat_row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+
+    @media (min-width: 576px) {
+        gap: 0.75rem;
+    }
+}
+
+.o_gsms_stat_card {
+    background-color: var(--gsms-card-bg);
+    border-radius: var(--gsms-radius-card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    padding: 0.75rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.o_gsms_stat_value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gsms-primary);
+
+    @media (min-width: 576px) {
+        font-size: 1.75rem;
+    }
+}
+
+.o_gsms_stat_label {
+    font-size: 0.75rem;
+    color: var(--gsms-text-muted);
+    margin-top: 0.25rem;
+}
+
+.o_gsms_container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 1rem;
+
+    @media (min-width: 576px) {
+        padding: 1.5rem 1rem;
+    }
+}
+
+.o_gsms_breadcrumb {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--gsms-text-muted);
+
+    a {
+        color: var(--gsms-primary);
+        text-decoration: none;
+    }
+}
+
+.o_gsms_breadcrumb_sep {
+    margin: 0 0.35rem;
+}
+
+.o_gsms_card {
+    background-color: var(--gsms-card-bg);
+    border-radius: var(--gsms-radius-card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    padding: 1rem;
+    margin-bottom: 1rem;
+
+    @media (min-width: 576px) {
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+}
+
+.o_gsms_card_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+
+    // Header có mũi tên quay lại (about/legal/account): căn giữa title,
+    // đẩy padding-left để tránh đè lên back button position:absolute.
+    &.o_gsms_card_header--back {
+        justify-content: center;
+        padding-left: 2.5rem;
+    }
+
+    // Màn điểm danh: căn giữa toàn bộ header (ngày + số Có mặt/tổng +
+    // trạng thái lưu) thay vì dạt 2 bên.
+    &.o_gsms_card_header--center {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 0.35rem;
+    }
+}
+
+.o_gsms_back_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: var(--gsms-text);
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: background-color 0.15s;
+    position: absolute;
+    left: 0;
+
+    &:active {
+        background-color: rgba(0, 0, 0, 0.06);
+    }
+}
+
+.o_gsms_attendance_meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.o_gsms_attendance_count {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background-color: rgba(30, 136, 229, 0.1);
+    color: var(--gsms-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.o_gsms_card_title {
+    color: var(--gsms-primary);
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.o_gsms_class_header {
+    width: 100%;
+    text-align: center;
+    .o_gsms_card_title {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.35rem;
+        justify-content: center;
+    }
+    p {
+        margin: 0.25rem 0 0;
+        color: var(--gsms-text-muted);
+        font-size: 0.9rem;
+    }
+}
+
+.o_gsms_action_grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.o_gsms_action_tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 0.5rem;
+    text-align: center;
+    background-color: var(--gsms-card-bg);
+    border-radius: var(--gsms-radius-card);
+    color: var(--gsms-text);
+    text-decoration: none;
+    border: 1px solid var(--gsms-border);
+    &:active {
+        background-color: var(--gsms-bg);
+    }
+    i {
+        font-size: 1.5rem;
+        margin-bottom: 0.4rem;
+        color: var(--gsms-primary);
+    }
+    span {
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+}
+
+.o_gsms_empty {
+    color: var(--gsms-text-muted);
+    padding: 1rem 0;
+}
+
+.o_gsms_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: var(--gsms-radius-btn);
+    padding: 0.4rem 1rem;
+    font-size: 0.9rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.o_gsms_btn_primary {
+    background-color: var(--gsms-primary);
+    color: #fff;
+}
+
+.o_gsms_btn_secondary {
+    background-color: var(--gsms-bg);
+    color: var(--gsms-text);
+    border: 1px solid var(--gsms-border);
+}
+
+// Nút hành động nguy hiểm/không thể hoàn tác (đăng xuất...) — nổi bật
+// màu đỏ để phân biệt rõ với nút primary/secondary thông thường.
+.o_gsms_btn_danger {
+    background-color: var(--gsms-absent);
+    color: #fff;
+}
+
+// Nút đăng xuất dạng outline (nền trắng, viền chữ đỏ) — ít "đáng bấm"
+// hơn nút đỏ đặc, dùng ở trang "Cá nhân" khi đã tách hẳn khỏi nút Save
+// (phương án người dùng chọn 2026-08-12).
+.o_gsms_btn_danger_outline {
+    background-color: #fff;
+    color: var(--gsms-absent);
+    border: 1px solid var(--gsms-absent);
+}
+
+// Kích thước chuẩn dùng chung cho mọi nút hành động (touch-first):
+// tăng chiều cao + cỡ chữ so với `.o_gsms_btn` mặc định để dễ bấm bằng
+// ngón tay trên mobile. Đây là size "tiêu chuẩn" của hệ thống — mọi nút
+// hành động chính (submit form, hub "Cá nhân"...) đều thêm class này
+// (component dùng chung, thay vì style riêng theo từng trang — yêu cầu
+// 2026-08-12).
+.o_gsms_btn_lg {
+    padding: 0.95rem 1rem;
+    font-size: 1rem;
+}
+
+.o_gsms_header_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.o_gsms_sessions_header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.75rem;
+}
+
+.o_gsms_selected_tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background-color: rgba(30, 136, 229, 0.12);
+    color: var(--gsms-primary-dark);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.o_gsms_fab {
+    width: 2.2rem;
+    height: 2.2rem;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--gsms-primary);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    &:active {
+        background-color: var(--gsms-primary-dark);
+    }
+    i {
+        margin: 0;
+        font-size: 1rem;
+    }
+}
+
+.o_gsms_grades {
+    position: relative;
+}
+
+.o_gsms_subject_selector_list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.o_gsms_subject_selector_item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    input {
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: var(--gsms-primary);
+    }
+}
+
+.o_gsms_list_group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.o_gsms_list_item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--gsms-border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--gsms-text);
+
+    &:hover {
+        background-color: var(--gsms-bg);
+    }
+}
+
+.o_gsms_list_item_main {
+    display: flex;
+    flex-direction: column;
+}
+
+.o_gsms_list_item_title {
+    font-weight: 600;
+}
+
+.o_gsms_list_item_sub {
+    font-size: 0.85rem;
+    color: var(--gsms-text-muted);
+}
+
+.o_gsms_table_wrap {
+    overflow-x: auto;
+}
+
+.o_gsms_table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th, td {
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid var(--gsms-border);
+        text-align: left;
+    }
+
+    thead th {
+        background-color: rgba(30, 136, 229, 0.08);
+        color: var(--gsms-primary);
+        font-weight: 600;
+    }
+
+    tbody tr:hover {
+        background-color: var(--gsms-bg);
+    }
+}
+
+.o_gsms_badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+    text-transform: capitalize;
+}
+
+.o_gsms_badge--planned { background-color: var(--gsms-primary); }
+.o_gsms_badge--done { background-color: var(--gsms-present); }
+.o_gsms_badge--cancelled { background-color: var(--gsms-absent); }
+
+// Trạng thái học bạ (Giai đoạn 3').
+.o_gsms_badge--draft { background-color: var(--gsms-excused); }
+.o_gsms_badge--submitted { background-color: var(--gsms-primary); }
+.o_gsms_badge--approved { background-color: var(--gsms-present); }
+.o_gsms_badge--rejected { background-color: var(--gsms-absent); }
+
+.o_gsms_footer {
+    background-color: var(--gsms-footer-bg);
+    color: #fff;
+    text-align: center;
+    padding: 1rem;
+    font-weight: 600;
+
+    // Thay bằng bottom tab bar trên mobile (mục 8, bổ sung 2026-08-11).
+    @media (max-width: 767.98px) {
+        display: none;
+    }
+}
+
+// Bottom tab bar mobile (<768px) — theo ảnh tham khảo docs/image/mobile.png,
+// cùng 2 mục với .o_gsms_subnav desktop. Cố định đáy màn hình, ẩn hẳn ở
+// desktop (≥768px, đã có .o_gsms_subnav ngang trên đầu thay thế).
+.o_gsms_bottom_tabbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    background-color: var(--gsms-card-bg);
+    border-top: 1px solid var(--gsms-border);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+
+    @media (min-width: 768px) {
+        display: none;
+    }
+}
+
+.o_gsms_bottom_tabbar_item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.5rem 0;
+    min-height: 56px;
+    color: var(--gsms-text-muted);
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    .fa {
+        font-size: 1.1rem;
+    }
+
+    &.active {
+        color: var(--gsms-primary);
+    }
+}
+
+// Nút "+" nổi giữa bottom tab bar (mục 9, bổ sung 2026-08-11) — theo
+// ảnh tham khảo docs/image/mobile.png. Không dùng flex:1 như các item
+// khác để giữ kích thước cố định, đội lên trên mép tab bar.
+.o_gsms_bottom_tabbar_fab {
+    flex: 0 0 auto;
+    align-self: center;
+    position: relative;
+    top: -14px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: var(--gsms-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    text-decoration: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+
+    &:active {
+        background-color: var(--gsms-primary-dark);
+    }
+}
+
+// Chừa khoảng đáy bằng chiều cao tab bar để nội dung/footer cũ (đã ẩn)
+// không bị tab bar cố định che ở trang ngắn.
+.o_gsms_main {
+    @media (max-width: 767.98px) {
+        padding-bottom: calc(56px + env(safe-area-inset-bottom, 0));
+    }
+}
+
+// Màn điểm danh — theo CLAUDE.md mục 5, ở mobile (<768px, ưu tiên vì
+// 80% giáo lý viên dùng điện thoại — mục 8 bổ sung 2026-08-11) mỗi học
+// sinh là 1 "card" riêng (border/shadow) + nhóm nút state xếp lưới 2
+// cột, tap target tối thiểu 44px; ở desktop (≥768px) về lại layout
+// hàng ngang gọn như bảng.
+// Mỗi học sinh gọn trên 1 dòng: STT + tên (co giãn, tên dài cắt dấu ...)
+// + nhóm nút trạng thái bên phải (yêu cầu người dùng 2026-08-12). Ở
+// desktop (≥768px) bỏ card, thành list có gạch chân ngang.
+.o_gsms_attendance_row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background-color: var(--gsms-card-bg);
+    border: 1px solid var(--gsms-border);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+    @media (min-width: 768px) {
+        margin-bottom: 0;
+        padding: 0.75rem 0;
+        border: none;
+        border-bottom: 1px solid var(--gsms-border);
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
+
+// Cột STT — chỉ để phân biệt các dòng học sinh, không phải thứ tự ưu
+// tiên gì (bổ sung theo yêu cầu người dùng 2026-08-11).
+.o_gsms_attendance_index {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background-color: var(--gsms-bg);
+    color: var(--gsms-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.o_gsms_attendance_student {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+// Các nút trạng thái nằm 1 dòng với tên học sinh — mobile: chỉ icon để
+// luôn vừa màn hẹp (yêu cầu người dùng 2026-08-12); desktop (≥768px):
+// pill icon + chữ đầy đủ.
+.o_gsms_state_group {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+}
+
+.o_gsms_state_btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    border: 1px solid var(--gsms-border);
+    background-color: #fff;
+    color: var(--gsms-text-muted);
+    border-radius: 8px;
+    padding: 0.25rem;
+    cursor: pointer;
+
+    span {
+        display: none;
+    }
+
+    .fa {
+        font-size: 0.9rem;
+    }
+
+    @media (min-width: 768px) {
+        gap: 0.35rem;
+        min-width: 0;
+        min-height: 44px;
+        border-radius: var(--gsms-radius-btn);
+        padding: 0.3rem 0.75rem;
+        font-size: 0.85rem;
+
+        span {
+            display: inline;
+        }
+
+        .fa {
+            font-size: 1rem;
+        }
+    }
+
+    &--present.active { background-color: var(--gsms-present); color: #fff; border-color: var(--gsms-present); }
+    &--absent.active { background-color: var(--gsms-absent); color: #fff; border-color: var(--gsms-absent); }
+    &--late.active { background-color: var(--gsms-late); color: #fff; border-color: var(--gsms-late); }
+    &--excused.active { background-color: var(--gsms-excused); color: #fff; border-color: var(--gsms-excused); }
+
+    // Hạnh kiểm (Giai đoạn 3') — tái dùng cùng bảng màu attendance theo ngữ
+    // nghĩa tương đương: Tốt~Present, Khá~Late, TB~Excused, Yếu~Absent.
+    &--good.active { background-color: var(--gsms-present); color: #fff; border-color: var(--gsms-present); }
+    &--fair.active { background-color: var(--gsms-late); color: #fff; border-color: var(--gsms-late); }
+    &--average.active { background-color: var(--gsms-excused); color: #fff; border-color: var(--gsms-excused); }
+    &--weak.active { background-color: var(--gsms-absent); color: #fff; border-color: var(--gsms-absent); }
+}
+
+.o_gsms_save_status {
+    font-size: 0.85rem;
+    color: var(--gsms-text-muted);
+
+    &.o_gsms_save_status--ok { color: var(--gsms-present); }
+    &.o_gsms_save_status--error { color: var(--gsms-absent); }
+}
+
+// Form "Đăng ký bản chấm công" (mục 9, bổ sung 2026-08-11).
+.o_gsms_form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.o_gsms_form_group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--gsms-text-muted);
+    }
+}
+
+.o_gsms_form_input {
+    border: 1px solid var(--gsms-border);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.95rem;
+    color: var(--gsms-text);
+    background-color: #fff;
+
+    &:focus {
+        outline: none;
+        border-color: var(--gsms-primary);
+    }
+}
+
+.o_gsms_form_static {
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    background-color: var(--gsms-bg);
+    color: var(--gsms-text-muted);
+    font-size: 0.95rem;
+    // Giai đoạn 6' (/gsms/legal dùng row tĩnh): email/chuỗi dài không
+    // space phải tự xuống dòng thay vì tràn ngang ở 375px (mục 3.3
+    // docs/giai-doan-6-ve-chung-toi-ban-quyen.md — "không giả định").
+    overflow-wrap: anywhere;
+}
+
+.o_gsms_btn_block {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+}
+
+// Icon trái / text phải nhưng DOM text trước icon (bắt buộc để xml_translate
+// dịch được text-node thuần — xem comment trong gsms_website_templates.xml):
+// flex-direction row-reverse đảo thứ tự hiển thị lại.
+.o_gsms_btn_icon_end {
+    flex-direction: row-reverse;
+}
+
+// 2 nút hành động (Lưu/Đăng xuất...) cùng 1 dòng, chia đều — tránh xếp
+// dọc sát nhau dễ bấm nhầm (bổ sung theo yêu cầu người dùng 2026-08-11).
+.o_gsms_btn_row {
+    display: flex;
+    gap: 0.75rem;
+    width: 100%;
+
+    .o_gsms_btn {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+// Trang "Cá nhân" (mục 9, bổ sung 2026-08-11) — form cho Teacher tự
+// sửa hồ sơ (bổ sung sau, cùng ngày): họ tên/SĐT/email/ngôn ngữ/avatar.
+.o_gsms_account_card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.o_gsms_account_form {
+    width: 100%;
+}
+
+// Hub "Cá nhân" (mục 9, phương án người dùng chốt 2026-08-12): avatar +
+// tên ở trên, 2 option Info / Đăng xuất bên dưới.
+.o_gsms_account_profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.o_gsms_account_profile_name {
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+// Hub "Cá nhân" (mục 9, phương án người dùng chốt 2026-08-12): 2 nút
+// Info / Đăng xuất dùng size chuẩn `.o_gsms_btn_lg` (component dùng
+// chung — không style riêng theo từng trang). Chỉ còn quy định spacing
+// riêng của hub: giãn 2 nút xa nhau tránh bấm nhầm.
+.o_gsms_account_menu {
+    width: 100%;
+    gap: 0.75rem;
+}
+
+.o_gsms_avatar--lg {
+    width: 5rem;
+    height: 5rem;
+    background-color: rgba(30, 136, 229, 0.12);
+}
+
+// Bọc avatar lớn + input file ẩn để bấm/chạm vào ảnh là mở chọn file,
+// có badge icon máy ảnh nhỏ góc dưới phải để gợi ý "bấm để đổi ảnh".
+.o_gsms_avatar_upload {
+    position: relative;
+    display: inline-block;
+    align-self: center;
+    cursor: pointer;
+}
+
+.o_gsms_avatar_edit_badge {
+    position: absolute;
+    right: -0.15rem;
+    bottom: -0.15rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background-color: var(--gsms-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    border: 2px solid var(--gsms-card-bg);
+}
+
+.o_gsms_avatar_input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+// Popup GSMS (#gsms_qa_modal quick-attendance, #gsms_subject_modal chọn
+// môn trên trang Grades, bổ sung 2026-08-14/15) — card modal theo design
+// token GSMS, title dùng font title chuẩn (không có --gsms-radius riêng,
+// dùng var(--gsms-radius-card) làm bo góc).
+.o_gsms_modal {
+    .modal-content {
+        border: none;
+        border-radius: var(--gsms-radius-card);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        border-bottom: none;
+        padding: 1.1rem 1.25rem 0.25rem;
+    }
+
+    .modal-body {
+        padding: 0.75rem 1.25rem 1.25rem;
+    }
+
+    .o_gsms_card_title {
+        font-size: 1.05rem;
+    }
+}
+
+// ======================================================================
+// Giai đoạn 4' — Thông báo (xem docs/giai-doan-4-thong-bao.md)
+// ======================================================================
+
+// Badge chưa đọc trên tab "Thông báo" của bottom tab bar — bong bóng nổi
+// góc trên phải item (item cần position:relative), ẩn khi :empty để JS
+// bus tăng số là tự hiện lại.
+.o_gsms_tab_with_badge {
+    position: relative;
+}
+
+.o_gsms_tab_badge {
+    position: absolute;
+    top: 0.2rem;
+    right: calc(50% - 1.35rem);
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.3rem;
+    border-radius: 8px;
+    background-color: var(--gsms-absent);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.15rem;
+    text-align: center;
+
+    &:empty {
+        display: none;
+    }
+}
+
+// Dòng chưa đọc trong danh sách — nền nhạt + dấu chấm xanh bên phải.
+.o_gsms_notif_item--unread {
+    background-color: rgba(30, 136, 229, 0.06);
+
+    &:hover {
+        background-color: rgba(30, 136, 229, 0.1);
+    }
+}
+
+.o_gsms_unread_dot {
+    color: var(--gsms-primary);
+    font-size: 0.55rem;
+    flex: 0 0 auto;
+}
+
+// Loại thông báo (notification_type) trên badge: normal = xám, important = đỏ.
+.o_gsms_badge--normal { background-color: var(--gsms-text-muted); }
+.o_gsms_badge--important { background-color: var(--gsms-absent); }
+
+// Trang chi tiết 1 thông báo: badge + title + ngày gửi trên 1 dòng,
+// căn trái (không căn giữa).
+.o_gsms_notif_detail_header {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 0.6rem;
+
+    .o_gsms_card_title {
+        font-size: 1.4rem;
+        margin: 0;
+    }
+
+    .o_gsms_badge {
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        flex-shrink: 0;
+    }
+}
+
+.o_gsms_notif_date {
+    color: var(--gsms-text-muted);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+// Nội dung chi tiết 1 thông báo — HTML gửi từ message.body, đọc mượt trên
+// mobile (line-height + màu text chuẩn), canh đều 2 bên.
+.o_gsms_notif_body {
+    padding: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--gsms-text);
+    overflow-wrap: anywhere;
+    text-align: justify;
+
+    p {
+        margin-bottom: 0.75rem;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+}
+
+// Footer chi tiết thông báo — thông tin người tạo, căn trái.
+.o_gsms_notif_footer {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    font-size: 0.8rem;
+    color: var(--gsms-text-muted);
+    text-align: left;
+
+    strong {
+        color: var(--gsms-text);
+        font-weight: 600;
+    }
+
+    .o_gsms_notif_date {
+        margin-left: 0.25rem;
+    }
+}
+
+// Màn soạn thông báo — radio "My class"/"Specific...", checkbox chọn
+// người nhận xếp lưới gọn, tap target ≥ 44px (mobile-first, mục 5).
+.o_gsms_radio_row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+}
+
+.o_gsms_radio {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    font-size: 0.95rem;
+    cursor: pointer;
+
+    input[type="radio"] {
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: var(--gsms-primary);
+    }
+}
+
+.o_gsms_partner_options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    max-height: 16rem;
+    overflow-y: auto;
+    border: 1px solid var(--gsms-border);
+    border-radius: 8px;
+    padding: 0.5rem;
+}
+
+.o_gsms_check_item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.5rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--gsms-bg);
+    }
+
+    input[type="checkbox"] {
+        width: 1.1rem;
+        height: 1.1rem;
+        flex: 0 0 auto;
+        accent-color: var(--gsms-primary);
+    }
+}
+
+.o_gsms_form_error {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background-color: rgba(198, 40, 40, 0.08);
+    border: 1px solid var(--gsms-absent);
+    color: var(--gsms-absent);
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+}
+
+// Khu vực bật/tắt Web Push trên hub "Cá nhân" (Bước 5) — status nhỏ phía
+// trên nút, tự ẩn khi chưa có text (JS ghi text vào).
+.o_gsms_push_enable {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: 100%;
+}
+
+.o_gsms_push_status {
+    font-size: 0.85rem;
+    color: var(--gsms-text-muted);
+    text-align: center;
+
+    &:empty {
+        display: none;
+    }
+}
+
+// --- G5 Phase 2: Quick Actions modal tabs ---
+.o_gsms_qa_tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.o_gsms_qa_tab {
+    flex: 1;
+    padding: 0.6rem;
+    border: 1px solid var(--gsms-border);
+    border-radius: var(--gsms-radius-btn);
+    background: var(--gsms-card-bg);
+    color: var(--gsms-text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &--active {
+        background: var(--gsms-primary);
+        color: #fff;
+        border-color: var(--gsms-primary);
+    }
+}
+
+.o_gsms_qa_panel {
+    display: none;
+
+    &--active {
+        display: block;
+    }
+}
+
+// --- G5 Phase 2: Chart layout ---
+.o_gsms_chart_row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+
+    @media (max-width: 575px) {
+        flex-direction: column;
+    }
+}
+
+.o_gsms_chart_card {
+    flex: 1;
+    min-width: 0;
+}
+
+.o_gsms_chart_wrap {
+    position: relative;
+    height: 180px;
+    padding: 0.5rem 1rem 1rem;
+}
+
+.o_gsms_chart_legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0.5rem 1rem 0;
+    font-size: 0.8rem;
+    color: var(--gsms-text-muted);
+}
+
+.o_gsms_legend_item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.o_gsms_legend_dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+// "View all" link in card headers
+.o_gsms_link {
+    font-size: 0.85rem;
+    color: var(--gsms-primary);
+    text-decoration: none;
+    margin-left: auto;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+

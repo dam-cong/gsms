@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="module_category_galilee" model="ir.module.category">
+            <field name="name">Galilee</field>
+            <field name="description">Galilee - Catechism School Management System</field>
+        </record>
+
+        <record id="privilege_galilee" model="res.groups.privilege">
+            <field name="name">Galilee Access</field>
+            <field name="category_id" ref="module_category_galilee"/>
+            <field name="sequence" eval="20"/>
+        </record>
+
+        <!--
+            Admin (Super Admin, School Admin, Cha xứ, Trưởng xứ đoàn) dùng
+            Odoo Web Client gốc -> implied_ids trỏ base.group_user (Internal
+            User), theo đúng pattern chuẩn Odoo (vd project.group_project_user
+            implied_ids -> base.group_user).
+        -->
+        <record id="group_super_admin" model="res.groups">
+            <field name="name">Super Admin</field>
+            <field name="privilege_id" ref="privilege_galilee"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+        </record>
+
+        <record id="group_school_admin" model="res.groups">
+            <field name="name">School Admin</field>
+            <field name="privilege_id" ref="privilege_galilee"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="group_cha_xu" model="res.groups">
+            <field name="name">Parish Priest</field>
+            <field name="privilege_id" ref="privilege_galilee"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="group_truong_xu_doan" model="res.groups">
+            <field name="name">Youth Group Leader</field>
+            <field name="privilege_id" ref="privilege_galilee"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <!--
+            Teacher/Student/Parent chỉ dùng Portal (React) qua REST/JSON API,
+            KHÔNG đăng nhập Odoo Web Client -> implied_ids trỏ
+            base.group_portal (không phải base.group_user), đúng theo comment
+            gốc của group_portal: "Portal members ... usually do not belong to
+            the usual Odoo groups" (odoo/addons/base/security/base_groups.xml).
+            gsms_portal/controllers/auth.py dùng .sudo() khi sinh API key nên
+            không bị giới hạn bởi res.groups.api_key_duration của group_portal.
+        -->
+        <record id="group_teacher" model="res.groups">
+            <field name="name">Teacher</field>
+            <field name="privilege_id" ref="privilege_galilee"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_portal'))]"/>
+        </record>
+
+        <record id="group_student" model="res.groups">
+            <field name="name">Student</field>
+            <field name="privilege_id" ref="privilege_galilee"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_portal'))]"/>
+        </record>
+
+        <record id="group_parent" model="res.groups">
+            <field name="name">Parent</field>
+            <field name="privilege_id" ref="privilege_galilee"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_portal'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsms_teacher_tree" model="ir.ui.view">
+        <field name="name">gsms.teacher.tree</field>
+        <field name="model">gsms.teacher</field>
+        <field name="arch" type="xml">
+            <list string="Teachers" decoration-muted="state == 'inactive'">
+                <field name="ms_gv"/>
+                <field name="name"/>
+                <field name="phone" widget="phone" optional="show"/>
+                <field name="email" widget="email" optional="show"/>
+                <field name="state"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gsms_teacher_form" model="ir.ui.view">
+        <field name="name">gsms.teacher.form</field>
+        <field name="model">gsms.teacher</field>
+        <field name="arch" type="xml">
+            <form string="Teacher">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_classes" class="oe_stat_button" icon="fa-graduation-cap">
+                            <field name="class_count" widget="statinfo" string="Classes"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Teacher Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="ms_gv"/>
+                            <field name="company_id"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Class Assignments">
+                            <field name="class_teacher_ids" readonly="1">
+                                <list decoration-bf="role == 'homeroom'">
+                                    <field name="class_id"/>
+                                    <field name="role"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gsms_teacher_search" model="ir.ui.view">
+        <field name="name">gsms.teacher.search</field>
+        <field name="model">gsms.teacher</field>
+        <field name="arch" type="xml">
+            <search string="Search Teachers">
+                <field name="name"/>
+                <field name="ms_gv"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="company_id"/>
+                <filter name="filter_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="filter_inactive" string="Inactive" domain="[('state', '=', 'inactive')]"/>
+                <filter name="filter_no_user" string="Without User Account" domain="[('user_id', '=', False)]"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_company" string="School" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gsms_teacher" model="ir.actions.act_window">
+        <field name="name">Teachers</field>
+        <field name="res_model">gsms.teacher</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

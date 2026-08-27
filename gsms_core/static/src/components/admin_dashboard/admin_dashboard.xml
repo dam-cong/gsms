@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gsms.AdminDashboard">
+        <t t-if="state.loading">
+            <div class="o_loading_dashboard d-flex justify-content-center align-items-center" style="min-height:400px">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </t>
+        <t t-else="">
+            <div class="o_gsms_dashboard_root">
+            <div class="o_gsms_dashboard_container">
+
+                <!-- Header -->
+                <div class="o_gsms_dashboard_header">
+                    <h4 class="mb-0" t-esc="t('Dashboard')"/>
+                    <span class="text-muted ms-2" t-esc="new Date().toLocaleDateString()"/>
+                </div>
+
+                <!-- Filter bar (mục 16.4 nhóm G) — Khối + Năm học + tháng -->
+                <div class="o_gsms_filter_bar">
+                    <select class="o_gsms_filter_select" t-model.number="state.filters.levelId" t-on-change="() => this.onFilterChange()">
+                        <option value="">-- <t t-esc="t('All Levels')"/> --</option>
+                        <t t-foreach="state.levels" t-as="level" t-key="level.id">
+                            <option t-att-value="level.id" t-esc="level.name"/>
+                        </t>
+                    </select>
+                    <select class="o_gsms_filter_select" t-model.number="state.filters.yearId" t-on-change="() => this.onFilterChange()">
+                        <t t-foreach="state.years" t-as="year" t-key="year.id">
+                            <option t-att-value="year.id" t-esc="year.name"/>
+                        </t>
+                    </select>
+                    <div class="o_gsms_month_nav">
+                        <button t-on-click="prevMonth" t-att-aria-label="t('Previous month')">‹</button>
+                        <span class="o_gsms_month_nav_label" t-esc="monthLabel"/>
+                        <button t-on-click="nextMonth" t-att-disabled="isNextMonthDisabled" t-att-aria-label="t('Next month')">›</button>
+                    </div>
+                    <button type="button" class="o_gsms_export_btn" t-on-click="() => this.openAttendanceReport()" t-att-title="t('Export attendance report')">
+                        <i class="fa fa-download"/> <t t-esc="t('Export')"/>
+                    </button>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="o_gsms_stat_row">
+                    <div class="o_gsms_stat_card" t-on-click="() => this.openConcernStudents()">
+                        <span class="o_gsms_stat_value" t-esc="state.summary.students"/>
+                        <span class="o_gsms_stat_label" t-esc="t('Students')"/>
+                    </div>
+                    <div class="o_gsms_stat_card">
+                        <span class="o_gsms_stat_value" t-esc="state.summary.classes"/>
+                        <span class="o_gsms_stat_label" t-esc="t('Classes')"/>
+                    </div>
+                    <div class="o_gsms_stat_card">
+                        <span class="o_gsms_stat_value" t-esc="state.summary.teachers"/>
+                        <span class="o_gsms_stat_label" t-esc="t('Teachers')"/>
+                    </div>
+                    <div class="o_gsms_stat_card o_gsms_stat_card_clickable" t-on-click="() => this.openPendingCards()">
+                        <span class="o_gsms_stat_value" t-esc="state.pendingCards.length"/>
+                        <span class="o_gsms_stat_label" t-esc="t('Report Cards Pending')"/>
+                    </div>
+                    <div class="o_gsms_stat_card">
+                        <span class="o_gsms_stat_value" t-esc="attendancePct !== null ? attendancePct + '%' : '-'"/>
+                        <span class="o_gsms_stat_label" t-esc="t('Attendance This Month')"/>
+                        <span t-if="attendanceDelta !== null" t-attf-class="o_gsms_stat_delta {{ attendanceDelta >= 0 ? 'o_gsms_stat_delta_up' : 'o_gsms_stat_delta_down' }}">
+                            <i t-attf-class="fa fa-arrow-{{ attendanceDelta >= 0 ? 'up' : 'down' }}"/>
+                            <t t-esc="Math.abs(attendanceDelta)"/>% <t t-esc="t('vs last month')"/>
+                        </span>
+                    </div>
+                    <div t-attf-class="o_gsms_stat_card {{ state.academicRank.weak ? 'o_gsms_stat_card_danger' : '' }}">
+                        <span class="o_gsms_stat_value" t-esc="state.academicRank.weak"/>
+                        <span class="o_gsms_stat_label" t-esc="t('Weak Academic Rank')"/>
+                    </div>
+                </div>
+
+                <!-- Attendance trend (mục 16.4 nhóm B, mới) -->
+                <div class="o_gsms_chart_card o_gsms_chart_card_wide">
+                    <div class="o_gsms_chart_title" t-esc="t('Attendance Trend (This Academic Year)')"/>
+                    <div class="o_gsms_chart_body">
+                        <div class="o_gsms_line_wrap">
+                            <canvas t-ref="line-trend"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2x2 Grid -->
+                <div class="o_gsms_grid">
+                    <!-- Top-Left: Class Ranking -->
+                    <div class="o_gsms_grid_cell">
+                        <div class="o_gsms_chart_card o_gsms_chart_card_full">
+                            <div class="o_gsms_chart_title" t-esc="t('Class Attendance Ranking')"/>
+                            <div class="o_gsms_chart_body">
+                                <div t-attf-class="o_gsms_ranking_wrap {{ !state.ranking.length ? 'o_gsms_chart_empty' : '' }}">
+                                    <canvas t-ref="bar-ranking"/>
+                                    <t t-if="!state.ranking.length">
+                                        <div class="o_gsms_chart_placeholder" t-esc="t('No attendance data this month')"/>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Top-Right: Students of Concern (ranked list + thanh ngang) -->
+                    <div class="o_gsms_grid_cell">
+                        <div class="o_gsms_chart_card o_gsms_chart_card_full">
+                            <div class="o_gsms_chart_title">
+                                <t t-esc="t('Students of Concern')"/>
+                                <span class="badge bg-warning text-dark ms-2" t-esc="state.concernStudents.length"/>
+                            </div>
+                            <div class="o_gsms_chart_body o_gsms_chart_body_scroll">
+                                <t t-if="state.concernStudents.length">
+                                    <div class="o_gsms_concern_list">
+                                        <div t-foreach="state.concernStudents" t-as="student" t-key="student.id"
+                                             class="o_gsms_concern_row" t-on-click="() => this.openStudentForm(student.id)">
+                                            <div class="o_gsms_concern_row_top">
+                                                <span class="o_gsms_concern_name" t-esc="student.name"/>
+                                                <span class="o_gsms_concern_reasons" t-esc="student.reasons.join(', ')"/>
+                                            </div>
+                                            <div class="o_gsms_concern_bar_wrap">
+                                                <div class="o_gsms_concern_bar" t-attf-style="width: {{ Math.round((student.severity / maxConcernSeverity) * 100) }}%"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <div class="o_gsms_empty_state" t-esc="t('No students of concern.')"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Bottom-Left: Academic Rank Distribution (mới) -->
+                    <div class="o_gsms_grid_cell">
+                        <div class="o_gsms_chart_card o_gsms_chart_card_full">
+                            <div class="o_gsms_chart_title" t-esc="t('Academic Rank Distribution')"/>
+                            <div class="o_gsms_chart_body o_gsms_chart_body_center">
+                                <div class="o_gsms_doughnut_wrap">
+                                    <canvas t-ref="pie-academic-rank"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Bottom-Right: Conduct Distribution -->
+                    <div class="o_gsms_grid_cell">
+                        <div class="o_gsms_chart_card o_gsms_chart_card_full">
+                            <div class="o_gsms_chart_title" t-esc="t('Conduct Distribution')"/>
+                            <div class="o_gsms_chart_body o_gsms_chart_body_center">
+                                <div class="o_gsms_doughnut_wrap">
+                                    <canvas t-ref="pie-conduct"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Classes without homeroom teacher — cảnh báo vận hành (mục 16.4 nhóm D, mới), ẩn khi rỗng -->
+                <div t-if="state.classesWithoutHomeroom.length" class="o_gsms_alert_card">
+                    <div class="o_gsms_chart_title">
+                        <i class="fa fa-exclamation-triangle text-danger"/>
+                        <t t-esc="t('Classes Without Homeroom Teacher')"/>
+                        <span class="badge bg-danger ms-2" t-esc="state.classesWithoutHomeroom.length"/>
+                    </div>
+                    <div class="o_gsms_alert_list">
+                        <span t-foreach="state.classesWithoutHomeroom" t-as="klass" t-key="klass.id"
+                              class="o_gsms_alert_chip" t-on-click="() => this.openClassForm(klass.id)" t-esc="klass.name"/>
+                    </div>
+                </div>
+
+                <!-- Sacrament progress (mục 16.4 nhóm F, mới) -->
+                <div class="o_gsms_chart_card o_gsms_chart_card_wide">
+                    <div class="o_gsms_chart_title" t-esc="t('Sacrament Progress')"/>
+                    <div class="o_gsms_chart_body">
+                        <div class="o_gsms_sacrament_list">
+                            <t t-foreach="Object.keys(state.sacraments)" t-as="sacType" t-key="sacType">
+                                <div class="o_gsms_sacrament_row">
+                                    <span class="o_gsms_sacrament_label" t-esc="sacramentLabel(sacType)"/>
+                                    <div class="o_gsms_sacrament_bar_wrap">
+                                        <div class="o_gsms_sacrament_bar o_gsms_sacrament_bar--done"
+                                             t-attf-style="width: {{ sacramentPct(state.sacraments[sacType], 'done') }}%"/>
+                                        <div class="o_gsms_sacrament_bar o_gsms_sacrament_bar--not_done"
+                                             t-attf-style="width: {{ sacramentPct(state.sacraments[sacType], 'not_done') }}%"/>
+                                        <div class="o_gsms_sacrament_bar o_gsms_sacrament_bar--unknown"
+                                             t-attf-style="width: {{ sacramentPct(state.sacraments[sacType], 'unknown') }}%"/>
+                                    </div>
+                                    <span class="o_gsms_sacrament_count"
+                                          t-esc="(state.sacraments[sacType].done || 0) + '/' + sacramentTotal(state.sacraments[sacType])"/>
+                                </div>
+                            </t>
+                        </div>
+                        <div class="o_gsms_sacrament_legend">
+                            <span class="o_gsms_legend_item"><span class="o_gsms_legend_dot o_gsms_sacrament_bar--done"/><t t-esc="t('Done')"/></span>
+                            <span class="o_gsms_legend_item"><span class="o_gsms_legend_dot o_gsms_sacrament_bar--not_done"/><t t-esc="t('Not Done')"/></span>
+                            <span class="o_gsms_legend_item"><span class="o_gsms_legend_dot o_gsms_sacrament_bar--unknown"/><t t-esc="t('Unknown')"/></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            </div>
+        </t>
+    </t>
+
+</templates>

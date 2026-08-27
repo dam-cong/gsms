@@ -1,0 +1,1099 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Nội dung icon+label dùng chung giữa o_gsms_subnav (desktop) và
+         o_gsms_bottom_tabbar (mobile) trong gsms_portal.layout — tách
+         riêng để chỉ có 1 node cần dịch cho mỗi label (mục 8, bổ sung
+         2026-08-11). -->
+    <template id="gsms_portal.nav_item_home_content" name="GSMS Nav Item - Home">
+        <i class="fa fa-home"/>
+        <span>Home</span>
+    </template>
+
+    <template id="gsms_portal.nav_item_classes_content" name="GSMS Nav Item - My Classes">
+        <i class="fa fa-graduation-cap"/>
+        <span>My Classes</span>
+    </template>
+
+    <template id="gsms_portal.nav_item_notifications_content" name="GSMS Nav Item - Notifications">
+        <i class="fa fa-bell"/>
+        <span>Notifications</span>
+    </template>
+
+    <!-- Layout riêng cho toàn bộ trang /gsms/* theo theme X-Math tham
+         khảo (docs/image/, xem docs/giai-doan-2-auth-portal-diem-danh.md
+         mục 1.1) — kế thừa web.frontend_layout để có sẵn assets_frontend/
+         csrf/session info, tắt header/footer mặc định của Odoo
+         (no_header/no_footer) để tự vẽ chrome riêng. -->
+    <template id="gsms_portal.layout" name="GSMS Layout">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="title">Galilee<t t-if="page_title"> - <t t-esc="page_title"/></t></t>
+            <div class="o_gsms_page">
+                <!-- Số thông báo chưa đọc cho badge trên tab "Thông báo"
+                     (Bước 4, Giai đoạn 4'): nguồn chân lý = mail.notification
+                     của partner hiện tại, đọc qua sudo (base rule res.partner
+                     của portal giấu chính phụ huynh user). Tính ngay trong
+                     layout để mọi trang đều hiện badge đúng, badge chỉ hiển
+                     thị khi t-value > 0 (CSS :empty ẩn, JS bus tăng số). -->
+                <t t-set="notif_unread" t-value="request.env['mail.notification'].sudo().search_count([
+                    ('res_partner_id', '=', request.env.user.partner_id.id),
+                    ('mail_message_id.model', '=', 'gsms.notification'),
+                    ('is_read', '=', False),
+                ])"/>
+                <header class="o_gsms_navbar">
+                    <div class="o_gsms_navbar_inner">
+                        <a class="o_gsms_logo" href="/gsms">
+                            <img t-if="request.env.user.company_id.logo_web"
+                                 class="o_gsms_logo_img"
+                                 t-attf-src="/web/image/res.company/#{request.env.user.company_id.id}/logo_web"
+                                 t-att-alt="request.env.user.company_id.name"/>
+                            <span t-esc="request.env.user.company_id.name"/>
+                        </a>
+                        <div class="o_gsms_navbar_user dropdown">
+                            <button class="o_gsms_user_toggle dropdown-toggle" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="o_gsms_user_name" t-esc="request.env.user.name"/>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" href="/gsms/account">
+                                        Account
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="/web/session/logout?redirect=/web/login">
+                                        Log out
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </header>
+                <!-- Nav ngang thứ 2 kiểu X-Math, chỉ hiện ≥768px (mục 8,
+                     bổ sung 2026-08-11) — 2 khu vực thật: Home (dashboard)
+                     và My Classes. Nội dung icon+label dùng chung 1
+                     sub-template (t-call bên dưới) với bottom tab bar
+                     mobile — Odoo dịch view arch theo từng node, 2 chỗ
+                     text giống nhau nhưng khác node sẽ KHÔNG tự dùng
+                     chung 1 bản dịch nếu viết lặp lại y nguyên. -->
+                <nav class="o_gsms_subnav">
+                    <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'home' else ''}" href="/gsms">
+                        <t t-call="gsms_portal.nav_item_home_content"/>
+                    </a>
+                    <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'classes' else ''}" href="/gsms/classes">
+                        <t t-call="gsms_portal.nav_item_classes_content"/>
+                    </a>
+                    <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'notifications' else ''}" href="/gsms/notifications">
+                        <t t-call="gsms_portal.nav_item_notifications_content"/>
+                    </a>
+                </nav>
+                <div class="o_gsms_main">
+                    <div class="o_gsms_container">
+                        <t t-out="0"/>
+                    </div>
+                </div>
+                <footer class="o_gsms_footer">
+                    <span>Galilee</span>
+                </footer>
+                <!-- Bottom tab bar cho mobile (&lt;768px, thay hẳn footer
+                     "Galilee" trên mobile — mục 8, bổ sung 2026-08-11):
+                     cùng 2 mục với o_gsms_subnav desktop, kiểu bottom
+                     navigation cố định đáy màn hình theo ảnh tham khảo
+                     docs/image/mobile.png. -->
+                <nav class="o_gsms_bottom_tabbar">
+                    <a t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'home' else ''}" href="/gsms">
+                        <t t-call="gsms_portal.nav_item_home_content"/>
+                    </a>
+                    <a t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'classes' else ''}" href="/gsms/classes">
+                        <t t-call="gsms_portal.nav_item_classes_content"/>
+                    </a>
+                    <!-- Nút "+" nổi giữa — luồng "Đăng ký bản chấm công"
+                         (mục 9, bổ sung 2026-08-11), chỉ ở mobile, không
+                         có tương đương ở subnav desktop (đã chốt). Từ
+                         2026-08-14 mở popup thay vì sang trang mới. -->
+                    <button type="button" class="o_gsms_bottom_tabbar_fab" aria-label="New attendance sheet"
+                            data-bs-toggle="modal" data-bs-target="#gsms_qa_modal">
+                        <i class="fa fa-plus"/>
+                    </button>
+                    <!-- Tab "Thông báo" (Bước 4, Giai đoạn 4') — badge chưa
+                         đọc tính từ mail.notification của partner user trong
+                         layout (xem notif_unread ở đầu o_gsms_page). -->
+                    <a t-attf-class="o_gsms_bottom_tabbar_item o_gsms_tab_with_badge#{' active' if active_nav == 'notifications' else ''}" href="/gsms/notifications">
+                        <t t-call="gsms_portal.nav_item_notifications_content"/>
+                        <span class="o_gsms_tab_badge" data-role="notif-badge"><t t-if="notif_unread" t-esc="notif_unread"/></span>
+                    </a>
+                    <a t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'account' else ''}" href="/gsms/account">
+                        <i class="fa fa-user"/>
+                        <span>Account</span>
+                    </a>
+                </nav>
+                <!-- Popup "Quick actions" ("+" trên trang sessions và giữa
+                     bottom tab bar mobile, bổ sung 2026-08-14, mở rộng
+                     2026-08-17 — G5 Phase 2): giờ có 2 chế độ Attendance
+                     và Grades. Attendance giữ nguyên luồng cũ; Grades redirect
+                     thẳng tới trang nhập điểm lớp được chọn. -->
+                <t t-set="classes" t-value="request.env['gsms.class'].search([])"/>
+                <t t-set="default_class_id" t-value="None"/>
+                <t t-set="today" t-value="datetime.datetime.now(env.tz).date()"/>
+                <t t-set="can_manage_grades" t-value="not request.env.user.has_group('gsms_core.group_student') and not request.env.user.has_group('gsms_core.group_parent')"/>
+                <div class="modal fade o_gsms_qa_modal o_gsms_modal" id="gsms_qa_modal" tabindex="-1"
+                     aria-hidden="true" aria-labelledby="gsms_qa_modal_title"
+                     t-att-data-user-name="request.env.user.name"
+                     t-att-data-can-manage-grades="can_manage_grades">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5 o_gsms_card_title" id="gsms_qa_modal_title">
+                                    Quick Actions
+                                </h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
+                            </div>
+                            <div class="modal-body">
+                                <!-- Mode selector tabs -->
+                                <div class="o_gsms_qa_tabs">
+                                    <button type="button" class="o_gsms_qa_tab o_gsms_qa_tab--active"
+                                            data-mode="attendance">
+                                        <i class="fa fa-check-square-o"/> Attendance
+                                    </button>
+                                    <t t-if="can_manage_grades">
+                                        <button type="button" class="o_gsms_qa_tab"
+                                                data-mode="grades">
+                                            <i class="fa fa-list-ol"/> Grades
+                                        </button>
+                                    </t>
+                                </div>
+                                <!-- Attendance form (default mode) -->
+                                <div class="o_gsms_qa_panel o_gsms_qa_panel--active" data-panel="attendance">
+                                    <t t-call="gsms_portal.quick_attendance_form_fields"/>
+                                </div>
+                                <!-- Grades quick redirect -->
+                                <t t-if="can_manage_grades">
+                                    <div class="o_gsms_qa_panel" data-panel="grades">
+                                        <form method="get" class="o_gsms_form">
+                                            <div class="o_gsms_form_group">
+                                                <label for="gsms_qa_grade_class">Class</label>
+                                                <select id="gsms_qa_grade_class" name="class_id" class="o_gsms_form_input">
+                                                    <option t-foreach="classes" t-as="klass"
+                                                            t-att-value="klass.id" t-esc="klass.name"/>
+                                                </select>
+                                            </div>
+                                            <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg">
+                                                Go to Grades
+                                            </button>
+                                        </form>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Trang chủ Teacher = dashboard nhỏ (mục 8, bổ sung 2026-08-11):
+         số liệu tổng quan + buổi học hôm nay link thẳng tới màn điểm
+         danh, thay cho phải đi qua 3 cấp breadcrumb. Danh sách lớp đầy
+         đủ chuyển sang template gsms_classes (/gsms/classes). -->
+    <template id="gsms_home" name="GSMS Home">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Dashboard</t>
+            <!-- Stat cards -->
+            <div class="o_gsms_stat_row">
+                <div class="o_gsms_stat_card">
+                    <span class="o_gsms_stat_value" t-esc="len(classes)"/>
+                    <span class="o_gsms_stat_label">My Classes</span>
+                </div>
+                <div class="o_gsms_stat_card">
+                    <span class="o_gsms_stat_value" t-esc="student_count"/>
+                    <span class="o_gsms_stat_label">Students</span>
+                </div>
+                <div class="o_gsms_stat_card">
+                    <span class="o_gsms_stat_value" t-esc="len(today_instances)"/>
+                    <span class="o_gsms_stat_label">Sessions Today</span>
+                </div>
+            </div>
+            <!-- Charts (G5 Phase 2) -->
+            <script type="application/json" id="gsms-dashboard-data" t-out="dashboard_data_json"/>
+            <div id="gsms-dashboard-charts">
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header">
+                        <h1 class="o_gsms_card_title">Attendance Today</h1>
+                    </div>
+                    <div class="o_gsms_chart_wrap">
+                        <canvas id="gsms-attendance-chart"/>
+                    </div>
+                    <div id="gsms-attendance-legend" class="o_gsms_chart_legend"/>
+                </div>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header">
+                        <h1 class="o_gsms_card_title">Class Attendance Ranking</h1>
+                    </div>
+                    <div class="o_gsms_chart_wrap">
+                        <canvas id="gsms-class-ranking-chart"/>
+                    </div>
+                </div>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header">
+                        <h1 class="o_gsms_card_title">Conduct Distribution</h1>
+                    </div>
+                    <div class="o_gsms_chart_wrap">
+                        <canvas id="gsms-conduct-chart"/>
+                    </div>
+                    <div id="gsms-conduct-legend" class="o_gsms_chart_legend"/>
+                </div>
+            </div>
+            <!-- Students of concern -->
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">Students of Concern</h1>
+                    <a href="/gsms/students-of-concern" class="o_gsms_link">View all</a>
+                </div>
+                <div t-if="not dashboard_data.get('students_of_concern')" class="o_gsms_empty">
+                    No students of concern at the moment.
+                </div>
+                <div t-if="dashboard_data.get('students_of_concern')" class="o_gsms_list_group">
+                    <t t-foreach="dashboard_data['students_of_concern'][:5]" t-as="student">
+                        <div class="o_gsms_list_item">
+                            <span class="o_gsms_list_item_main">
+                                <span class="o_gsms_list_item_title" t-esc="student['name']"/>
+                                <span class="o_gsms_list_item_sub">
+                                    <t t-esc="' | '.join(student['reasons'])"/>
+                                </span>
+                            </span>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Trang danh sách học sinh cần quan tâm (G5 Phase 2, mục 8).
+         Hiển thị học sinh có >=3 vắng mặt hoặc hạnh kiểm Yếu trong học kỳ. -->
+    <template id="gsms_students_of_concern" name="GSMS Students of Concern">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Students of Concern</t>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms">Dashboard</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span>Students of Concern</span>
+            </nav>
+            <div t-if="term" class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title">
+                        <t t-esc="term.name"/>
+                    </h1>
+                </div>
+            </div>
+            <div class="o_gsms_card">
+                <div t-if="not students" class="o_gsms_empty">
+                    No students of concern at the moment.
+                </div>
+                <div t-if="students" class="o_gsms_list_group">
+                    <t t-foreach="students" t-as="student">
+                        <div class="o_gsms_list_item">
+                            <span class="o_gsms_list_item_main">
+                                <span class="o_gsms_list_item_title" t-esc="student['name']"/>
+                                <span class="o_gsms_list_item_sub">
+                                    <t t-if="student.get('mshs')">
+                                        <t t-esc="student['mshs'] + ' | '"/>
+                                    </t>
+                                    <t t-esc="' | '.join(student['reasons'])"/>
+                                </span>
+                            </span>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="gsms_classes" name="GSMS Classes">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">My Classes</t>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title">My Classes</h1>
+                </div>
+                <div t-if="not classes" class="o_gsms_empty">
+                    No class has been assigned to you yet.
+                </div>
+                <div class="o_gsms_list_group">
+                    <a t-foreach="classes" t-as="klass"
+                       t-attf-href="/gsms/classes/#{klass.id}" class="o_gsms_list_item">
+                        <span class="o_gsms_list_item_main">
+                            <span class="o_gsms_list_item_title" t-esc="klass.name"/>
+                            <span class="o_gsms_list_item_sub" t-esc="klass.level_id.name"/>
+                        </span>
+                        <i class="fa fa-chevron-right"/>
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="gsms_class_detail" name="GSMS Class Detail">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="klass.name"/>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/classes">My Classes</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span t-esc="klass.name"/>
+            </nav>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header">
+                    <div class="o_gsms_class_header">
+                        <h1 class="o_gsms_card_title">
+                            <span t-if="klass.ms_lop" t-esc="klass.ms_lop"/>
+                            <span class="o_gsms_class_header_sep" t-if="klass.ms_lop"> - </span>
+                            <span t-esc="klass.name"/>
+                        </h1>
+                        <p t-if="homeroom_teacher" t-esc="homeroom_teacher.name"/>
+                    </div>
+                </div>
+                <div class="o_gsms_action_grid">
+                    <a t-attf-href="/gsms/classes/#{klass.id}/sessions" class="o_gsms_action_tile">
+                        <i class="fa fa-calendar"/>
+                        <span>Weekly Schedule</span>
+                    </a>
+                    <a t-if="can_manage_grades" t-attf-href="/gsms/classes/#{klass.id}/grades" class="o_gsms_action_tile">
+                        <i class="fa fa-list-ol"/>
+                        <span>Grades</span>
+                    </a>
+                    <a t-if="can_manage_grades" t-attf-href="/gsms/classes/#{klass.id}/conduct" class="o_gsms_action_tile">
+                        <i class="fa fa-heart-o"/>
+                        <span>Conduct</span>
+                    </a>
+                    <a t-if="can_manage_grades" t-attf-href="/gsms/classes/#{klass.id}/report-cards" class="o_gsms_action_tile">
+                        <i class="fa fa-file-text-o"/>
+                        <span>Report Cards</span>
+                    </a>
+                    <a t-attf-href="/gsms/classes/#{klass.id}/students" class="o_gsms_action_tile">
+                        <i class="fa fa-users"/>
+                        <span>Student List</span>
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="gsms_class_students" name="GSMS Class Students">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Student List</t>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/classes">My Classes</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <a t-attf-href="/gsms/classes/#{klass.id}" t-esc="klass.name"/>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span>Student List</span>
+            </nav>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">Student List</h1>
+                </div>
+                <div t-if="not students" class="o_gsms_empty">No student enrolled yet.</div>
+                <div t-if="students" class="o_gsms_table_wrap">
+                    <table class="o_gsms_table">
+                        <thead>
+                            <tr>
+                                <th>Student ID No.</th>
+                                <th>Student</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="students" t-as="student">
+                                <td t-esc="student.mshs"/>
+                                <td t-esc="student.name"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="gsms_class_sessions" name="GSMS Class Sessions">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Weekly Schedule</t>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/classes">My Classes</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <a t-attf-href="/gsms/classes/#{klass.id}" t-esc="klass.name"/>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span>Weekly Schedule</span>
+            </nav>
+            <div class="o_gsms_sessions_header">
+                <button type="button" class="o_gsms_fab o_gsms_fab--sm" aria-label="New attendance sheet"
+                        data-bs-toggle="modal" data-bs-target="#gsms_qa_modal"
+                        t-att-data-default-class-id="klass.id">
+                    <i class="fa fa-plus"/>
+                </button>
+            </div>
+            <div t-if="not sessions" class="o_gsms_card">
+                <div class="o_gsms_empty">No weekly session configured for this class yet.</div>
+            </div>
+            <div t-foreach="sessions" t-as="session" class="o_gsms_card mb-3">
+                <div class="o_gsms_card_header">
+                    <h2 class="o_gsms_card_title">
+                        <span t-field="session.weekday"/>
+                        <span t-if="session.subject_id" t-esc="' - ' + session.subject_id.name"/>
+                    </h2>
+                </div>
+                <div t-if="not session.session_instance_ids" class="o_gsms_empty">
+                    No session instance generated yet.
+                </div>
+                <div t-if="session.session_instance_ids" class="o_gsms_list_group">
+                    <a t-foreach="session.session_instance_ids.sorted('date')" t-as="instance"
+                       t-attf-href="/gsms/attendance/#{instance.id}" class="o_gsms_list_item">
+                        <span class="o_gsms_list_item_main">
+                            <span class="o_gsms_list_item_title" t-esc="instance.date"/>
+                        </span>
+                        <span t-attf-class="o_gsms_badge o_gsms_badge--#{instance.state}" t-esc="instance.state"/>
+                        <i class="fa fa-chevron-right"/>
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Nhập điểm theo môn/học kỳ (Giai đoạn 3' + 10) — giáo viên chọn môn
+         qua bộ lọc multi-select (nút "+"), bảng chỉ hiển thị cột đúng môn đã
+         chọn; lưu ngay khi rời ô (blur) qua JSON-RPC. -->
+    <template id="gsms_class_grades" name="GSMS Class Grades">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Grades</t>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/classes">My Classes</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <a t-attf-href="/gsms/classes/#{klass.id}" t-esc="klass.name"/>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span>Grades</span>
+            </nav>
+            <div class="o_gsms_card o_gsms_grades" t-att-data-class-id="klass.id"
+                 t-att-data-term-id="term.id if term else ''">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">Grades</h1>
+                    <div class="o_gsms_header_actions">
+                        <span t-foreach="selected_subjects" t-as="subj" class="o_gsms_selected_tag">
+                            <span t-esc="subj.name"/>
+                        </span>
+                    </div>
+                    <button type="button" class="o_gsms_fab o_gsms_fab--sm"
+                            data-bs-toggle="modal" data-bs-target="#gsms_subject_modal"
+                            aria-label="Select subjects">
+                        <i class="fa fa-plus"/>
+                    </button>
+                    <span class="o_gsms_save_status" data-role="save-status"/>
+                </div>
+                <div t-if="len(terms) > 1" class="o_gsms_btn_row mb-3">
+                    <a t-foreach="terms" t-as="t_term"
+                       t-attf-href="/gsms/classes/#{klass.id}/grades?term_id=#{t_term.id}&amp;subject_ids=#{','.join(str(s.id) for s in selected_subjects)}"
+                       t-attf-class="o_gsms_btn #{'o_gsms_btn_primary' if term and t_term.id == term.id else 'o_gsms_btn_secondary'}"
+                       t-esc="t_term.name"/>
+                </div>
+                <div t-if="not term" class="o_gsms_empty">No term configured for this academic year yet.</div>
+                <div t-if="term and not students" class="o_gsms_empty">No student enrolled yet.</div>
+                <div t-if="term and students and not all_subjects" class="o_gsms_empty">No subject configured for this level yet.</div>
+                <div t-if="term and students and all_subjects and not selected_subjects" class="o_gsms_empty">
+                    No subject selected yet. Tap + to choose subjects.
+                </div>
+                <div t-if="term and students and selected_subjects" class="o_gsms_table_wrap">
+                    <table class="o_gsms_table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th t-foreach="selected_subjects" t-as="subject" t-esc="subject.name"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="students" t-as="student">
+                                <td t-esc="student.name"/>
+                                <td t-foreach="selected_subjects" t-as="subject">
+                                    <t t-set="grade" t-value="grade_by_key.get((student.id, subject.id))"/>
+                                    <input type="number" step="0.1" min="0" max="10"
+                                           class="o_gsms_form_input o_gsms_grade_input"
+                                           t-att-data-student-id="student.id"
+                                           t-att-data-subject-id="subject.id"
+                                           t-att-value="grade.score if grade else ''"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Popup chọn môn nhập điểm (nút "+" trên trang Grades, bổ
+                     sung 2026-08-15 — thay dropdown cũ o_gsms_subject_selector,
+                     cùng pattern popup quick-attendance): checkbox multi-select
+                     + Apply submit GET /gsms/classes/<id>/grades giữ nguyên
+                     route xử lý (subject_ids chuỗi comma qua hidden input). -->
+                <div class="modal fade o_gsms_subject_modal o_gsms_modal" id="gsms_subject_modal"
+                     tabindex="-1" aria-hidden="true" aria-labelledby="gsms_subject_modal_title">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5 o_gsms_card_title" id="gsms_subject_modal_title">
+                                    Select subjects
+                                </h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
+                            </div>
+                            <div class="modal-body">
+                                <form t-attf-action="/gsms/classes/#{klass.id}/grades" method="get">
+                                    <input type="hidden" name="term_id" t-att-value="term.id if term else ''"/>
+                                    <input type="hidden" name="subject_ids" id="subject_ids_comma"
+                                           t-att-value="','.join(str(s.id) for s in selected_subjects)"/>
+                                    <div class="o_gsms_subject_selector_list">
+                                        <label t-foreach="all_subjects" t-as="subj" class="o_gsms_subject_selector_item">
+                                            <input type="checkbox" t-att-value="subj.id"
+                                                   t-att-checked="'checked' if subj in selected_subjects else None"/>
+                                            <span t-esc="subj.name"/>
+                                        </label>
+                                    </div>
+                                    <div class="mt-3">
+                                        <button type="button" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block"
+                                                data-role="subject-apply">Apply</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Nhập hạnh kiểm theo học kỳ (Giai đoạn 3') — cùng pattern nhóm nút
+         tap-to-save của màn điểm danh (o_gsms_state_btn), 4 mức Tốt/Khá/
+         TB/Yếu tái dùng bảng màu present/late/excused/absent. -->
+    <template id="gsms_class_conduct" name="GSMS Class Conduct">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Conduct</t>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/classes">My Classes</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <a t-attf-href="/gsms/classes/#{klass.id}" t-esc="klass.name"/>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span>Conduct</span>
+            </nav>
+            <div class="o_gsms_card o_gsms_conduct" t-att-data-class-id="klass.id"
+                 t-att-data-term-id="term.id if term else ''">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">Conduct</h1>
+                    <span class="o_gsms_save_status" data-role="save-status"/>
+                </div>
+                <div t-if="len(terms) > 1" class="o_gsms_btn_row mb-3">
+                    <a t-foreach="terms" t-as="t_term"
+                       t-attf-href="/gsms/classes/#{klass.id}/conduct?term_id=#{t_term.id}"
+                       t-attf-class="o_gsms_btn #{'o_gsms_btn_primary' if term and t_term.id == term.id else 'o_gsms_btn_secondary'}"
+                       t-esc="t_term.name"/>
+                </div>
+                <div t-if="not term" class="o_gsms_empty">No term configured for this academic year yet.</div>
+                <div t-if="term and not students" class="o_gsms_empty">No student enrolled yet.</div>
+                <div t-if="term and students" class="o_gsms_attendance_list">
+                    <div t-foreach="students" t-as="student" class="o_gsms_attendance_row"
+                         t-att-data-student-id="student.id">
+                        <span class="o_gsms_attendance_student" t-esc="student.name"/>
+                        <t t-set="conduct" t-value="conduct_by_student.get(student.id)"/>
+                        <div class="o_gsms_state_group" role="group">
+                            <button t-foreach="state_options" t-as="state_option" type="button"
+                                    t-att-data-state="state_option[0]"
+                                    t-attf-class="o_gsms_state_btn o_gsms_state_btn--#{state_option[0]} #{'active' if conduct and conduct.state == state_option[0] else ''}">
+                                <i t-attf-class="fa #{state_option[2]}"/>
+                                <span t-esc="state_option[1]"/>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Danh sách học bạ của lớp theo năm học hiện tại (Giai đoạn 3') —
+         Teacher bấm "Submit" để nộp học bạ (draft/rejected -> submitted),
+         Cha xứ/Trưởng xứ đoàn duyệt ở Admin Backend (statusbar). -->
+    <template id="gsms_class_report_cards" name="GSMS Class Report Cards">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Report Cards</t>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/classes">My Classes</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <a t-attf-href="/gsms/classes/#{klass.id}" t-esc="klass.name"/>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span>Report Cards</span>
+            </nav>
+            <div class="o_gsms_card o_gsms_report_cards">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title">Report Cards</h1>
+                </div>
+                <div t-if="not cards" class="o_gsms_empty">No student enrolled yet.</div>
+                <div t-if="cards" class="o_gsms_list_group">
+                    <div t-foreach="cards" t-as="card" class="o_gsms_list_item">
+                        <span class="o_gsms_list_item_main">
+                            <span class="o_gsms_list_item_title" t-esc="card.student_id.name"/>
+                            <span class="o_gsms_list_item_sub" t-esc="'%.1f' % card.average_score"/>
+                        </span>
+                        <span t-attf-class="o_gsms_badge o_gsms_badge--#{card.state}"
+                              data-role="state-badge" t-field="card.state"/>
+                        <button t-if="card.state in ('draft', 'rejected')" type="button"
+                                class="o_gsms_btn o_gsms_btn_primary o_gsms_submit_btn"
+                                t-att-data-card-id="card.id">
+                            Submit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="gsms_attendance" name="GSMS Attendance">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Attendance</t>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/classes">My Classes</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <a t-attf-href="/gsms/classes/#{instance.session_id.class_id.id}"
+                   t-esc="instance.session_id.class_id.name"/>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span t-esc="instance.date"/>
+            </nav>
+            <div class="o_gsms_card o_gsms_attendance" t-att-data-instance-id="instance.id">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title" t-esc="instance.date"/>
+                    <div t-if="instance.attendance_ids" class="o_gsms_attendance_meta">
+                        <span class="o_gsms_attendance_count" data-role="present-count" t-esc="attendance_summary"/>
+                        <span class="o_gsms_save_status" data-role="save-status"/>
+                    </div>
+                </div>
+                <div t-if="instance.state == 'cancelled'" class="o_gsms_empty">
+                    This session instance has been cancelled.
+                </div>
+                <div t-if="instance.state != 'cancelled' and not instance.attendance_ids" class="o_gsms_empty">
+                    No attendance record for this session instance.
+                </div>
+                <div t-if="instance.state != 'cancelled'" class="o_gsms_attendance_list">
+                    <div t-foreach="instance.attendance_ids.sorted(lambda a: a.student_id.name)" t-as="attendance"
+                         class="o_gsms_attendance_row" t-att-data-attendance-id="attendance.id">
+                        <span class="o_gsms_attendance_index" t-esc="attendance_index + 1"/>
+                        <span class="o_gsms_attendance_student" t-esc="attendance.student_id.name"/>
+                        <div class="o_gsms_state_group" role="group">
+                            <button t-foreach="state_options"
+                                    t-as="state_option" type="button"
+                                    t-att-data-state="state_option[0]"
+                                    t-attf-class="o_gsms_state_btn o_gsms_state_btn--#{state_option[0]} #{'active' if attendance.state == state_option[0] else ''}">
+                                <i t-attf-class="fa #{state_option[2]}"/>
+                                <span t-esc="state_option[1]"/>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Form "Đăng ký bản chấm công" — mở từ nút "+" nổi giữa bottom tab
+         bar (mục 9, bổ sung 2026-08-11). Ngày cố định = hôm nay (chỉ
+         hiển thị, không cho sửa — đã chốt cùng người dùng); Lớp mặc
+         định lớp đầu tiên tìm được, Teacher đổi được nếu dạy nhiều lớp. -->
+    <!-- Form "Đăng ký bản chấm công" dùng chung giữa trang đầy đủ
+         (gsms_quick_attendance_form) và popup "+" (modal trong
+         gsms_portal.layout, bổ sung 2026-08-14) — tách riêng để mỗi text
+         node chỉ tồn tại 1 lần → 1 term dịch dùng chung mọi nơi (pattern
+         nav_item_home_content). Cần context: classes, default_class_id,
+         today (layout tự tính bằng request.env / datetime theo tz user). -->
+    <template id="quick_attendance_form_fields" name="GSMS Quick Attendance Form Fields">
+        <!-- Tiêu đề mặc định = Tên lớp + Tên user + YYMMDD (yêu cầu người
+             dùng 2026-08-15): trang full có default_class_id cụ thể → tính
+             ngay server-side; popup layout default_class_id=None (JS
+             pre-select lớp theo nút mở) nên title do JS gán lại khi mở. -->
+        <t t-set="default_class" t-value="request.env['gsms.class'].browse(default_class_id)"/>
+        <t t-set="default_title" t-value="' - '.join([p for p in [default_class.name or '', request.env.user.name or '', today.strftime('%y%m%d')] if p])"/>
+        <div t-if="not classes" class="o_gsms_empty">
+            No class has been assigned to you yet.
+        </div>
+        <form t-if="classes" method="post" action="/gsms/quick-attendance" class="o_gsms_form">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <div class="o_gsms_form_group">
+                <label for="gsms_qa_name">Title</label>
+                <input type="text" id="gsms_qa_name" name="name" class="o_gsms_form_input"
+                       placeholder="e.g. Sunday attendance" t-att-value="default_title"/>
+            </div>
+            <div class="o_gsms_form_group">
+                <label>Date</label>
+                <div class="o_gsms_form_static" t-esc="today"/>
+            </div>
+            <div class="o_gsms_form_group">
+                <label for="gsms_qa_class">Class</label>
+                <select id="gsms_qa_class" name="class_id" class="o_gsms_form_input">
+                    <option t-foreach="classes" t-as="klass"
+                            t-att-value="klass.id" t-att-selected="'selected' if default_class_id and klass.id == default_class_id else None"
+                            t-esc="klass.name"/>
+                </select>
+            </div>
+            <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg">
+                Continue
+            </button>
+        </form>
+    </template>
+
+    <template id="gsms_quick_attendance_form" name="GSMS Quick Attendance Form">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">New Attendance Sheet</t>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title">New Attendance Sheet</h1>
+                </div>
+                <t t-call="gsms_portal.quick_attendance_form_fields"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- Trang sửa hồ sơ "Cá nhân" — truy cập từ hub /gsms/account qua
+         mục Info (mục 9, thay đổi 2026-08-12): cho Teacher tự sửa hồ sơ
+         (họ tên/SĐT/email — gsms.teacher; avatar/ngôn ngữ — res.users).
+         Nút Đăng xuất đã chuyển lên hub (xem template gsms_account_menu). -->
+    <template id="gsms_account" name="GSMS Account">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Account</t>
+            <div class="o_gsms_card o_gsms_account_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/gsms/account" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Info</h1>
+                </div>
+                <form id="gsms_account_form" method="post" action="/gsms/account/info" enctype="multipart/form-data"
+                      class="o_gsms_form o_gsms_account_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="o_gsms_avatar_upload">
+                        <img class="o_gsms_avatar o_gsms_avatar--lg"
+                             t-attf-src="/web/image/res.users/#{request.env.user.id}/image_256"/>
+                        <span class="o_gsms_avatar_edit_badge"><i class="fa fa-camera"/></span>
+                        <input type="file" name="avatar" accept="image/*" class="o_gsms_avatar_input"/>
+                    </label>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_acc_name">Full Name</label>
+                        <input type="text" id="gsms_acc_name" name="name" class="o_gsms_form_input"
+                               t-att-value="teacher.name if teacher else request.env.user.name"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_acc_phone">Phone</label>
+                        <input type="text" id="gsms_acc_phone" name="phone" class="o_gsms_form_input"
+                               t-att-value="teacher.phone if teacher else ''"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_acc_email">Email</label>
+                        <input type="email" id="gsms_acc_email" name="email" class="o_gsms_form_input"
+                               t-att-value="teacher.email if teacher else ''"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_acc_lang">Language</label>
+                        <select id="gsms_acc_lang" name="lang" class="o_gsms_form_input">
+                            <option t-foreach="langs" t-as="lang_option"
+                                    t-att-value="lang_option.code"
+                                    t-att-selected="'selected' if lang_option.code == request.env.user.lang else None"
+                                    t-esc="lang_option.name"/>
+                        </select>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label>Login</label>
+                        <div class="o_gsms_form_static" t-esc="request.env.user.login"/>
+                    </div>
+                </form>
+                <!-- Save full-width ngay dưới form. Lưu ý i18n: Odoo
+                     xml_translate chỉ dịch được text-node "thuần", text
+                     lẫn sibling element (vd. <i/>) sẽ bị gộp term không
+                     tìm thấy trong po → không dịch. Vì vậy text đặt trước,
+                     icon <i/> đánh t-translation="off", vị trí icon trái/
+                     text phải do CSS flex row-reverse (.o_gsms_btn_icon_end)
+                     đảo lại. -->
+                <div class="o_gsms_btn_row">
+                    <button type="submit" form="gsms_account_form"
+                            class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_icon_end o_gsms_btn_lg">
+                        Save<i class="fa fa-save" t-translation="off"/>
+                    </button>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Hub "Cá nhân" (mục 9, phương án người dùng chốt 2026-08-12) — tab
+         "Cá nhân" ở bottom tab bar mobile trỏ tới đây: màn hình đưa ra 2
+         lựa chọn rõ ràng, Info (sửa hồ sơ) và Đăng xuất trực tiếp (không
+         xác nhận 2 chạm nữa). Làm cả navbar dropdown desktop. -->
+    <template id="gsms_account_menu" name="GSMS Account Menu">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Account</t>
+            <div class="o_gsms_card o_gsms_account_card">
+                <div class="o_gsms_account_profile">
+                    <img class="o_gsms_avatar o_gsms_avatar--lg"
+                         t-attf-src="/web/image/res.users/#{request.env.user.id}/image_256"/>
+                    <span class="o_gsms_account_profile_name"
+                          t-esc="teacher.name if teacher else request.env.user.name"/>
+                </div>
+                <!-- Bật/tắt Web Push cho máy/trình duyệt hiện tại (Giai
+                     đoạn 4', Bước 5) — đăng ký service worker riêng của
+                     portal + mail.push.device; trạng thái hiển thị vào
+                     data-role="push-status" (JS gsms_notification.js). -->
+                <div class="o_gsms_push_enable">
+                    <span class="o_gsms_push_status" data-role="push-status"/>
+                    <button type="button" class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_push_button">
+                        Enable notifications<i class="fa fa-bell" t-translation="off"/>
+                    </button>
+                </div>
+                <div class="o_gsms_list_group o_gsms_account_menu">
+                    <a class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/gsms/account/info">
+                        Info<i class="fa fa-user" t-translation="off"/>
+                    </a>
+                    <!-- Giai đoạn 6' — "Về chúng tôi" + "Bản quyền": 2 trang
+                         tĩnh, đặt giữa Info và Log out (Log out luôn cuối
+                         cùng). Dùng o_gsms_btn_secondary (trang thông tin
+                         tĩnh, không phải hành động chính như Info). -->
+                    <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/gsms/about">
+                        About Us<i class="fa fa-info-circle" t-translation="off"/>
+                    </a>
+                    <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/gsms/legal">
+                        Copyright<i class="fa fa-copyright" t-translation="off"/>
+                    </a>
+                    <a class="o_gsms_btn o_gsms_btn_danger_outline o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/web/session/logout?redirect=/web/login">
+                        Log out<i class="fa fa-sign-out" t-translation="off"/>
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Trang "Về chúng tôi" (Giai đoạn 6', /gsms/about) — 2 phần: giới
+         thiệu hệ thống + slogan + đơn vị phát triển. Nội dung đọc từ
+         ir.config_parameter (super_admin chỉnh trong wizard
+         gsms.website.config), fallback về default trong controller. Chỉ
+         title/khung giữ static (dịch qua vi.po); nội dung hiển thị nguyên
+         bản giá trị admin nhập (không dịch — đã chốt với người dùng). -->
+    <template id="gsms_about" name="GSMS About Us">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">About Us</t>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/gsms/account" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">About Us</h1>
+                </div>
+                <div t-raw="about_intro"/>
+                <p><em t-esc="about_slogan"/></p>
+                <p t-esc="about_developer"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- Trang "Bản quyền" (Giai đoạn 6', /gsms/legal) — dòng bản quyền
+         (năm động), version + liên hệ hỗ trợ đọc từ ir.config_parameter
+         (wizard gsms.website.config). Mỗi dòng là 1 row tĩnh
+         (o_gsms_form_group + o_gsms_form_static) xếp dọc — không đặt cạnh
+         nhau theo cột để tránh tràn ngang ở 375px. -->
+    <template id="gsms_legal" name="GSMS Copyright">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Copyright</t>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/gsms/account" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Copyright</h1>
+                </div>
+                <div class="o_gsms_form">
+                    <div class="o_gsms_form_group">
+                        <label>Copyright</label>
+                        <div class="o_gsms_form_static">© <t t-esc="current_year"/> <span t-esc="legal_copyright_owner"/> All rights reserved.</div>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label>Version</label>
+                        <div class="o_gsms_form_static" t-esc="legal_version"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label>Support Email</label>
+                        <div class="o_gsms_form_static" t-esc="legal_support_email"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label>Hotline</label>
+                        <div class="o_gsms_form_static" t-esc="legal_hotline"/>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Danh sách thông báo của user hiện tại (Giai đoạn 4', Bước 3) —
+         nguồn chân lý là mail.notification (xem controller notifications_list):
+         mỗi dòng = 1 thông báo đã gửi tới partner user; chưa đọc có dấu chấm
+         + nền nhạt; Teacher có nút New để mở màn soạn. -->
+    <template id="gsms_notifications" name="GSMS Notifications">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Notifications</t>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">Notifications</h1>
+                    <a t-if="is_teacher" href="/gsms/notifications/new" class="o_gsms_fab o_gsms_fab--sm"
+                       aria-label="New notification">
+                        <i class="fa fa-plus"/>
+                    </a>
+                </div>
+                <div t-if="not items" class="o_gsms_empty">
+                    No notification for you yet.
+                </div>
+                <div t-if="items" class="o_gsms_list_group">
+                    <a t-foreach="items" t-as="item"
+                       t-attf-href="/gsms/notifications/#{item['gsms_notif'].id}"
+                       t-attf-class="o_gsms_list_item o_gsms_notif_item#{'' if item['is_read'] else ' o_gsms_notif_item--unread'}">
+                        <span class="o_gsms_list_item_main">
+                            <span class="o_gsms_list_item_title" t-esc="item['gsms_notif'].title"/>
+                            <span class="o_gsms_list_item_sub" t-esc="item['date']"/>
+                        </span>
+                        <span t-attf-class="o_gsms_badge o_gsms_badge--#{item['gsms_notif'].notification_type}"
+                              t-esc="item['gsms_notif'].notification_type"/>
+                        <i t-if="not item['is_read']" class="fa fa-circle o_gsms_unread_dot"/>
+                        <i class="fa fa-chevron-right"/>
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Chi tiết 1 thông báo (Giai đoạn 4', Bước 3) — chỉ xem được khi
+         user là recipient thật sự (controller kiểm tra mail.notification);
+         khi mở sẽ tự đánh dấu đã đọc (set_message_done). -->
+    <template id="gsms_notification_detail" name="GSMS Notification Detail">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="gsms_notif.title"/>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/notifications">Notifications</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span t-esc="gsms_notif.title"/>
+            </nav>
+            <div class="o_gsms_card o_gsms_notif_detail">
+                <div class="o_gsms_card_header o_gsms_notif_detail_header">
+                    <span t-attf-class="o_gsms_badge o_gsms_badge--#{gsms_notif.notification_type}"
+                          t-esc="gsms_notif.notification_type"/>
+                    <h1 class="o_gsms_card_title" t-esc="gsms_notif.title"/>
+                </div>
+                <div class="o_gsms_notif_body" t-out="gsms_notif.body"/>
+                <div class="o_gsms_notif_footer">
+                    <span>Created by</span>
+                    <strong t-esc="gsms_notif.create_uid.name"/>
+                    <span>at</span>
+                    <span class="o_gsms_notif_date" t-esc="message.date"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Màn soạn thông báo (Teacher-only, Giai đoạn 4', Bước 3): scope
+         'class' (cả lớp mình) hoặc 'custom' (tích chọn học sinh/phụ huynh
+         của chính các lớp mình — tập partner do server tính, xem
+         _teacher_allowed_partners). Hai nút: Save draft (chưa gửi) và Send
+         (gọi action_send — phạm vi bị chặn lại bởi _check_teacher_scope). -->
+    <template id="gsms_notification_new" name="GSMS New Notification">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">New Notification</t>
+            <div class="o_gsms_card o_gsms_notification_compose">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title">New Notification</h1>
+                </div>
+                <div t-if="not classes" class="o_gsms_empty">
+                    No class has been assigned to you yet.
+                </div>
+                <div t-if="error" class="o_gsms_form_error" t-esc="error"/>
+                <form t-if="classes" method="post" action="/gsms/notifications/new" class="o_gsms_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_notif_title">Title</label>
+                        <input type="text" id="gsms_notif_title" name="title" class="o_gsms_form_input"
+                               required="required" t-att-value="values['title']"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_notif_body">Content</label>
+                        <textarea id="gsms_notif_body" name="body" class="o_gsms_form_input" rows="5"
+                                  required="required"><t t-esc="values['body']"/></textarea>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label>Notification Type</label>
+                        <div class="o_gsms_radio_row">
+                            <label class="o_gsms_radio">
+                                <input type="radio" name="notification_type" value="normal"
+                                       t-att-checked="'checked' if values['notification_type'] != 'important' else None"/>
+                                <span>Normal</span>
+                            </label>
+                            <label class="o_gsms_radio">
+                                <input type="radio" name="notification_type" value="important"
+                                       t-att-checked="'checked' if values['notification_type'] == 'important' else None"/>
+                                <span>Important</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label>Recipients</label>
+                        <div class="o_gsms_radio_row">
+                            <label class="o_gsms_radio">
+                                <input type="radio" name="scope" value="class"
+                                       t-att-checked="'checked' if values['scope'] != 'custom' else None"/>
+                                <span>My class</span>
+                            </label>
+                            <label class="o_gsms_radio">
+                                <input type="radio" name="scope" value="custom"
+                                       t-att-checked="'checked' if values['scope'] == 'custom' else None"/>
+                                <span>Specific students / parents</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="o_gsms_form_group" data-role="class-group">
+                        <label for="gsms_notif_class">Class</label>
+                        <select id="gsms_notif_class" name="class_id" class="o_gsms_form_input">
+                            <option t-foreach="classes" t-as="klass"
+                                    t-att-value="klass.id"
+                                    t-att-selected="'selected' if values['class_id'] and str(values['class_id']) == str(klass.id) else None"
+                                    t-esc="klass.name"/>
+                        </select>
+                    </div>
+                    <div class="o_gsms_form_group" data-role="partner-group" hidden="hidden">
+                        <label>Choose recipients</label>
+                        <div class="o_gsms_partner_options">
+                            <label t-foreach="partner_options" t-as="partner" class="o_gsms_check_item">
+                                <input type="checkbox" name="partner_ids" t-att-value="partner.id"
+                                       t-att-checked="'checked' if isinstance(values['partner_ids'], list) and partner.id in [int(x) for x in values['partner_ids']] else None"/>
+                                <span t-esc="partner.name"/>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="o_gsms_btn_row">
+                        <button type="submit" name="action" value="draft"
+                                class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_lg">
+                            Save draft
+                        </button>
+                        <button type="submit" name="action" value="send"
+                                class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_lg">
+                            Send
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Entry point cho Teacher: card "My Classes" ở /my (portal_my_home
+         mặc định), thay cho website.menu công khai — xem mục 1.1 của
+         docs/giai-doan-2-auth-portal-diem-danh.md. -->
+    <template id="portal_my_home_gsms" name="Portal My Home - GSMS" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-if="request.env.user.teacher_id" t-call="portal.portal_docs_entry">
+                <t t-set="title">My Classes</t>
+                <t t-set="text">Attendance and weekly schedule</t>
+                <t t-set="url" t-value="'/gsms'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

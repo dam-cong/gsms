@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsms_student_tree" model="ir.ui.view">
+        <field name="name">gsms.student.tree</field>
+        <field name="model">gsms.student</field>
+        <field name="arch" type="xml">
+            <list string="Students" decoration-warning="not guardian_ids" decoration-muted="not enrollment_ids">
+                <field name="mshs"/>
+                <field name="name"/>
+                <field name="date_of_birth" optional="show"/>
+                <field name="company_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'new'"
+                       decoration-success="state in ('active', 'graduated')"
+                       decoration-danger="state == 'dropped'"
+                       decoration-warning="state == 'transferred_out'"/>
+                <field name="guardian_ids" column_invisible="1"/>
+                <field name="enrollment_ids" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gsms_student_form" model="ir.ui.view">
+        <field name="name">gsms.student.form</field>
+        <field name="model">gsms.student</field>
+        <field name="arch" type="xml">
+            <form string="Student">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_enrollments" class="oe_stat_button" icon="fa-graduation-cap">
+                            <field name="enrollment_count" widget="statinfo" string="Enrollments"/>
+                        </button>
+                        <button type="object" name="action_view_guardians" class="oe_stat_button" icon="fa-users">
+                            <field name="guardian_count" widget="statinfo" string="Guardians"/>
+                        </button>
+                        <button type="object" name="action_view_attendance" class="oe_stat_button" icon="fa-check-square-o">
+                            <field name="attendance_count" widget="statinfo" string="Attendance"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Student Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="mshs"/>
+                            <field name="company_id"/>
+                            <field name="date_of_birth"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="place_of_birth"/>
+                            <field name="identity_number"/>
+                            <field name="address"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sacraments">
+                            <field name="sacrament_ids">
+                                <list editable="bottom" decoration-success="state == 'done'" decoration-danger="state == 'not_done'" decoration-muted="state == 'unknown'">
+                                    <field name="sacrament_type"/>
+                                    <field name="state"/>
+                                    <field name="date"/>
+                                    <field name="parish"/>
+                                    <field name="diocese"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Guardians">
+                            <field name="guardian_ids">
+                                <list editable="bottom" decoration-info="is_emergency_contact">
+                                    <field name="name"/>
+                                    <field name="phone"/>
+                                    <field name="relationship"/>
+                                    <field name="is_emergency_contact" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <group>
+                                <field name="health_note"/>
+                                <field name="special_circumstance_note"/>
+                            </group>
+                        </page>
+                        <page string="Origin Parish">
+                            <group>
+                                <group>
+                                    <field name="origin_parish"/>
+                                    <field name="origin_sub_parish"/>
+                                    <field name="origin_diocese"/>
+                                    <field name="origin_address"/>
+                                </group>
+                                <group>
+                                    <field name="referring_priest_name"/>
+                                    <field name="referring_priest_phone" widget="phone"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Enrollment">
+                            <field name="enrollment_ids">
+                                <list editable="bottom">
+                                    <field name="class_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gsms_student_search" model="ir.ui.view">
+        <field name="name">gsms.student.search</field>
+        <field name="model">gsms.student</field>
+        <field name="arch" type="xml">
+            <search string="Search Students">
+                <field name="name"/>
+                <field name="mshs"/>
+                <field name="identity_number"/>
+                <field name="company_id"/>
+                <filter name="filter_male" string="Male" domain="[('gender', '=', 'male')]"/>
+                <filter name="filter_female" string="Female" domain="[('gender', '=', 'female')]"/>
+                <separator/>
+                <filter name="filter_state_new" string="New" domain="[('state', '=', 'new')]"/>
+                <filter name="filter_state_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="filter_state_graduated" string="Graduated" domain="[('state', '=', 'graduated')]"/>
+                <filter name="filter_state_dropped" string="Dropped Out" domain="[('state', '=', 'dropped')]"/>
+                <filter name="filter_state_transferred_out" string="Transferred Out" domain="[('state', '=', 'transferred_out')]"/>
+                <separator/>
+                <filter name="filter_no_guardian" string="Without Guardian" domain="[('guardian_ids', '=', False)]"/>
+                <filter name="filter_no_enrollment" string="Not Enrolled" domain="[('enrollment_ids', '=', False)]"/>
+                <filter name="filter_transferred" string="Transferred / Referred" domain="[('origin_parish', '!=', False)]"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_gender" string="Gender" context="{'group_by': 'gender'}"/>
+                    <filter name="group_by_company" string="School" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gsms_student" model="ir.actions.act_window">
+        <field name="name">Students</field>
+        <field name="res_model">gsms.student</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

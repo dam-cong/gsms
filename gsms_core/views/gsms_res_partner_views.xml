@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsms_partner_tree" model="ir.ui.view">
+        <field name="name">gsms.partner.parent.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Parents">
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="relationship"/>
+                <field name="is_emergency_contact" widget="boolean_toggle"/>
+                <field name="student_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gsms_partner_search" model="ir.ui.view">
+        <field name="name">gsms.partner.parent.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search string="Search Parents">
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="relationship"/>
+                <field name="gsms_student_ids"/>
+                <filter name="filter_emergency" string="Emergency Contact"
+                        domain="[('is_emergency_contact', '=', True)]"/>
+                <group name="group_by">
+                    <filter name="group_by_relationship" string="Relationship"
+                            context="{'group_by': 'relationship'}"/>
+                    <filter name="group_by_company" string="School"
+                            context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gsms_parent" model="ir.actions.act_window">
+        <field name="name">Parents</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type', '=', 'parent')]</field>
+        <field name="view_id" ref="view_gsms_partner_tree"/>
+        <field name="search_view_id" ref="view_gsms_partner_search"/>
+    </record>
+
+    <record id="view_gsms_partner_form" model="ir.ui.view">
+        <field name="name">gsms.partner.parent.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="GSMS" invisible="type != 'parent'">
+                    <group>
+                        <group>
+                            <field name="relationship"/>
+                            <field name="is_emergency_contact"/>
+                        </group>
+                        <group>
+                            <field name="student_count" string="Children"/>
+                            <button type="object" name="action_view_students"
+                                    string="View Children" class="btn-primary"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_galilee_parents"
+        name="Parents"
+        parent="menu_galilee_root"
+        action="action_gsms_parent"
+        sequence="15"/>
+</odoo>
