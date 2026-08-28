@@ -10,6 +10,11 @@
         <span>Home</span>
     </template>
 
+    <template id="gsms_portal.nav_item_messages_content" name="GSMS Nav Item - Messages">
+        <i class="fa fa-comments"/>
+        <span>Messages</span>
+    </template>
+
     <template id="gsms_portal.nav_item_classes_content" name="GSMS Nav Item - My Classes">
         <i class="fa fa-graduation-cap"/>
         <span>My Classes</span>
@@ -42,6 +47,13 @@
                     ('mail_message_id.model', '=', 'gsms.notification'),
                     ('is_read', '=', False),
                 ])"/>
+                <!-- Số tin nhắn chưa đọc cho badge tab "Messages" (Giai
+                     đoạn 8', tab nav — chưa gồm route gửi/nhận tin nhắn).
+                     Không cần sudo: ir.rule discuss.channel cho member đọc
+                     kênh của chính mình, self_member_id compute_sudo=True. -->
+                <t t-set="messages_unread" t-value="sum(request.env['discuss.channel'].search([
+                    ('is_member', '=', True),
+                ]).mapped('self_member_id.message_unread_counter'))"/>
                 <header class="o_gsms_navbar">
                     <div class="o_gsms_navbar_inner">
                         <a class="o_gsms_logo" href="/gsms">
@@ -82,6 +94,9 @@
                     <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'home' else ''}" href="/gsms">
                         <t t-call="gsms_portal.nav_item_home_content"/>
                     </a>
+                    <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'messages' else ''}" href="/gsms/messages">
+                        <t t-call="gsms_portal.nav_item_messages_content"/>
+                    </a>
                     <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'classes' else ''}" href="/gsms/classes">
                         <t t-call="gsms_portal.nav_item_classes_content"/>
                     </a>
@@ -105,6 +120,14 @@
                 <nav class="o_gsms_bottom_tabbar">
                     <a t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'home' else ''}" href="/gsms">
                         <t t-call="gsms_portal.nav_item_home_content"/>
+                    </a>
+                    <!-- Tab "Messages" (Giai đoạn 8', tab nav — chèn giữa
+                         Home và Classes, vị trí đã chốt với người dùng
+                         2026-08-16). Badge chưa đọc tính ở messages_unread
+                         đầu o_gsms_page. -->
+                    <a t-attf-class="o_gsms_bottom_tabbar_item o_gsms_tab_with_badge#{' active' if active_nav == 'messages' else ''}" href="/gsms/messages">
+                        <t t-call="gsms_portal.nav_item_messages_content"/>
+                        <span class="o_gsms_tab_badge" data-role="messages-badge"><t t-if="messages_unread" t-esc="messages_unread"/></span>
                     </a>
                     <a t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'classes' else ''}" href="/gsms/classes">
                         <t t-call="gsms_portal.nav_item_classes_content"/>
@@ -1069,6 +1092,125 @@
                             Submit
                         </button>
                     </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Danh sách kênh chat của user hiện tại (Giai đoạn 8') — ir.rule
+         discuss.channel đã tự lọc is_member=True. FAB "Nhắn mới" chỉ
+         hiện cho Teacher/Parent (Student/Management không thấy, xem
+         controller messages_list can_start_new). -->
+    <template id="gsms_messages" name="GSMS Messages">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Messages</t>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">Messages</h1>
+                    <a t-if="can_start_new" href="/gsms/messages/new" class="o_gsms_fab o_gsms_fab--sm"
+                       aria-label="New conversation">
+                        <i class="fa fa-plus"/>
+                    </a>
+                </div>
+                <div t-if="not items" class="o_gsms_empty">
+                    No conversations yet.
+                </div>
+                <div t-if="items" class="o_gsms_list_group">
+                    <a t-foreach="items" t-as="item"
+                       t-attf-href="/gsms/messages/#{item['channel'].id}"
+                       class="o_gsms_list_item">
+                        <span class="o_gsms_list_item_main">
+                            <span class="o_gsms_list_item_title" t-esc="item['title']"/>
+                        </span>
+                        <span t-if="item['unread']" class="o_gsms_badge o_gsms_badge--new" t-esc="item['unread']"/>
+                        <i class="fa fa-chevron-right"/>
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Chọn "Nhắn 1:1" hoặc "Tạo nhóm lớp" (chỉ Teacher) — dạng nút lớn
+         xếp dọc, không dropdown lồng nhau (mục 7 docs/giai-doan-8-nhan-
+         tin.md). Mỗi lựa chọn POST luôn (không cần trang xác nhận thêm)
+         tới route tương ứng. -->
+    <template id="gsms_messages_new" name="GSMS New Message">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">New Conversation</t>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/messages">Messages</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span>New Conversation</span>
+            </nav>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">Direct Message</h1>
+                </div>
+                <div t-if="not partner_options" class="o_gsms_empty">
+                    No one available to message yet.
+                </div>
+                <form t-if="partner_options" method="post" action="/gsms/messages/new/direct">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="o_gsms_btn_stack">
+                        <button t-foreach="partner_options" t-as="p" type="submit" name="partner_id"
+                                t-att-value="p.id"
+                                class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_lg">
+                            <t t-esc="p.name"/>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div t-if="is_teacher" class="o_gsms_card">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">New Group</h1>
+                </div>
+                <div t-if="not classes" class="o_gsms_empty">
+                    No class has been assigned to you yet.
+                </div>
+                <form t-if="classes" method="post" action="/gsms/messages/new/group">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="o_gsms_btn_stack">
+                        <button t-foreach="classes" t-as="klass" type="submit" name="class_id"
+                                t-att-value="klass.id"
+                                class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_lg">
+                            <t t-esc="klass.name"/>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Thread 1 kênh chat (Giai đoạn 8') — bong bóng tin nhắn 2 màu
+         (mình/người khác), ô nhập + nút Gửi. Gửi qua RPC không reload
+         (gsms_chat.js, GsmsChatThread) — form ở đây chỉ là fallback
+         markup, JS chặn submit mặc định. -->
+    <template id="gsms_message_thread" name="GSMS Message Thread">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="title"/>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/messages">Messages</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span t-esc="title"/>
+            </nav>
+            <div class="o_gsms_card o_gsms_chat_thread" t-att-data-channel-id="channel.id">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title" t-esc="title"/>
+                </div>
+                <div class="o_gsms_chat_messages" data-role="chat-messages">
+                    <div t-foreach="messages" t-as="message"
+                         t-attf-class="o_gsms_chat_bubble#{' o_gsms_chat_bubble--own' if message.author_id == partner else ''}">
+                        <div class="o_gsms_chat_bubble_body" t-out="message.body"/>
+                    </div>
+                </div>
+                <form class="o_gsms_chat_input_row" data-role="chat-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <textarea name="body" class="o_gsms_chat_input" placeholder="Type a message..." rows="1"
+                              required="required"/>
+                    <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_chat_send_btn"
+                            aria-label="Send">
+                        <i class="fa fa-paper-plane"/>
+                    </button>
                 </form>
             </div>
         </t>

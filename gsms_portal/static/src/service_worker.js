@@ -14,5 +14,11 @@ self.addEventListener('notificationclick', (event) => {
     const notifData = (event.notification.data && event.notification.data.data) || {};
     if (notifData.model === 'gsms.notification' && notifData.res_id) {
         event.waitUntil(self.clients.openWindow('/gsms/notifications/' + notifData.res_id));
+    } else if (notifData.model === 'discuss.channel' && notifData.res_id) {
+        // Giai đoạn 8' — tin nhắn chat: message_post(message_type='comment')
+        // trên discuss.channel tự gửi qua đúng payload chuẩn này (model/
+        // res_id của mail.message), không cần route VAPID/device mới —
+        // dùng chung mail.push.device đã đăng ký từ Giai đoạn 4'.
+        event.waitUntil(self.clients.openWindow('/gsms/messages/' + notifData.res_id));
     }
 });

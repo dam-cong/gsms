@@ -89,6 +89,13 @@ VIEW_TERM_REPLACEMENTS = {
     'No feedback yet.': 'Bạn chưa có phản ánh nào.',
     'Photos (optional)': 'Hình ảnh (không bắt buộc)',
     'Submitted on': 'Đã gửi lúc',
+    'Messages': 'Tin nhắn',
+    'No conversations yet.': 'Bạn chưa có cuộc trò chuyện nào.',
+    'New Conversation': 'Cuộc trò chuyện mới',
+    'Direct Message': 'Nhắn tin 1:1',
+    'New Group': 'Tạo nhóm mới',
+    'No one available to message yet.': 'Chưa có ai để nhắn tin.',
+    'Type a message...': 'Nhập tin nhắn...',
 }
 
 VIEW_XMLIDS = [
@@ -101,6 +108,8 @@ VIEW_XMLIDS = [
     'gsms_notification_detail', 'nav_item_notifications_content',
     'gsms_about', 'gsms_legal',
     'gsms_feedback_list', 'gsms_feedback_new', 'gsms_feedback_detail',
+    'nav_item_messages_content', 'gsms_messages', 'gsms_messages_new',
+    'gsms_message_thread',
 ]
 
 

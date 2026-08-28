@@ -1437,3 +1437,78 @@
     margin: 0.25rem 0 0;
 }
 
+// ============================================================
+// Giai đoạn 8' — Nhắn tin (Chat) Portal
+// ============================================================
+
+// Danh sách lựa chọn dạng nút lớn xếp dọc (chọn người/lớp để nhắn mới) —
+// không dùng o_gsms_list_group vì đây là <button> hành động, không phải
+// link điều hướng tới trang khác.
+.o_gsms_btn_stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.o_gsms_chat_thread {
+    display: flex;
+    flex-direction: column;
+}
+
+.o_gsms_chat_messages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 0.5rem 0;
+}
+
+// Bong bóng tin nhắn 2 màu — của mình (bên phải, primary) / người khác
+// (bên trái, nền xám), tái dùng đúng token màu sẵn có.
+.o_gsms_chat_bubble {
+    align-self: flex-start;
+    max-width: 80%;
+    background-color: var(--gsms-bg);
+    border-radius: var(--gsms-radius-card);
+    padding: 0.5rem 0.75rem;
+}
+
+.o_gsms_chat_bubble--own {
+    align-self: flex-end;
+    background-color: var(--gsms-primary);
+    color: #fff;
+}
+
+.o_gsms_chat_bubble_body {
+    overflow-wrap: break-word;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.o_gsms_chat_input_row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.o_gsms_chat_input {
+    flex: 1;
+    resize: none;
+    min-height: 44px;
+    max-height: 120px;
+    border-radius: var(--gsms-radius-btn);
+    border: 1px solid var(--gsms-border);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.o_gsms_chat_send_btn {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+}
+

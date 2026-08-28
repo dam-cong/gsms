@@ -3,7 +3,7 @@ import base64
 import json
 import os
 
-from markupsafe import Markup
+from markupsafe import Markup, escape
 from odoo import _, fields, http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
@@ -827,6 +827,250 @@ class GsmsWebsite(http.Controller):
     def notifications_push_register(self, **kwargs):
         request.env['mail.push.device'].register_devices(**kwargs)
         return {'ok': True}
+
+    # ====================================================================
+    # Giai đoạn 8' — Nhắn tin (xem docs/giai-doan-8-nhan-tin.md)
+    # ====================================================================
+
+    def _is_management(self, user):
+        return any(user.has_group(g) for g in (
+            'gsms_core.group_super_admin', 'gsms_core.group_school_admin',
+            'gsms_core.group_cha_xu', 'gsms_core.group_truong_xu_doan',
+        ))
+
+    def _teacher_shares_class_with_parent(self, teacher_user, parent_partner):
+        # Cùng chain quan hệ đã dùng trong ir_rule.xml (gsms_core).
+        return bool(request.env['gsms.class'].sudo().search_count([
+            ('class_teacher_ids.teacher_id.user_id', '=', teacher_user.id),
+            ('enrollment_ids.active', '=', True),
+            ('enrollment_ids.student_id.guardian_ids', '=', parent_partner.id),
+        ]))
+
+    def _can_chat_with(self, other_partner):
+        # Chính sách an toàn trẻ em (chốt 2026-08-16, xem docs/giai-doan-
+        # 8-nhan-tin.md mục 2): chỉ Teacher<->Parent (cùng lớp) và
+        # Teacher<->Management (cùng company). Student không bao giờ là
+        # 1 bên chat. Parent<->Management ngoài phạm vi (đã có
+        # gsms.feedback — Giai đoạn 7').
+        user = request.env.user
+        if user.has_group('gsms_core.group_student'):
+            return False
+        other_user = request.env['res.users'].sudo().search(
+            [('partner_id', '=', other_partner.id)], limit=1)
+        if not other_user or other_user.has_group('gsms_core.group_student'):
+            return False
+        if user.company_id != other_user.company_id:
+            return False  # cách ly giáo xứ — Discuss không tự có company_id.
+        my_mgmt, other_mgmt = self._is_management(user), self._is_management(other_user)
+        my_teacher = user.has_group('gsms_core.group_teacher') and not my_mgmt
+        other_teacher = other_user.has_group('gsms_core.group_teacher') and not other_mgmt
+        my_parent, other_parent = (user.has_group('gsms_core.group_parent'),
+                                   other_user.has_group('gsms_core.group_parent'))
+        if (my_teacher and other_mgmt) or (my_mgmt and other_teacher):
+            return True
+        if my_teacher and other_parent:
+            return self._teacher_shares_class_with_parent(user, other_partner)
+        if my_parent and other_teacher:
+            return self._teacher_shares_class_with_parent(other_user, user.partner_id)
+        return False  # gồm Parent<->Management (ngoài scope) và tổ hợp khác.
+
+    def _teacher_class_guardians(self, klass):
+        # CHỈ phụ huynh — KHÔNG tái dùng _teacher_allowed_partners() (cố ý
+        # gồm cả partner học sinh, dùng cho gsms.notification) vì sẽ vi
+        # phạm thẳng chính sách an toàn trẻ em cốt lõi của tính năng này.
+        return klass.enrollment_ids.filtered('active').student_id.sudo().guardian_ids
+
+    def _teacher_chat_targets(self):
+        # Phụ huynh của các lớp mình + toàn bộ Ban điều hành cùng company.
+        classes = self._teacher_classes()
+        guardians = self._teacher_class_guardians(classes)
+        mgmt_groups = (
+            request.env.ref('gsms_core.group_super_admin')
+            | request.env.ref('gsms_core.group_school_admin')
+            | request.env.ref('gsms_core.group_cha_xu')
+            | request.env.ref('gsms_core.group_truong_xu_doan')
+        )
+        management_users = request.env['res.users'].sudo().search([
+            ('company_id', '=', request.env.user.company_id.id),
+            ('group_ids', 'in', mgmt_groups.ids),
+        ])
+        return guardians | management_users.partner_id
+
+    def _channel_title(self, channel, partner):
+        # sudo(): tên hiển thị của phía bên kia (chat 1:1) hoặc nhóm
+        # (group) cần đọc res.partner của MEMBER KHÁC — base rule Portal
+        # (res_partner_portal_public_rule) chỉ cho đọc res.partner trong
+        # nhánh commercial partner của chính mình, chặn đọc thẳng
+        # channel.channel_partner_ids của member khác (đã gặp lỗi thật
+        # 2026-08-28: "Access Denied ... model: res.partner"). Đã xác
+        # nhận quyền xem CHÍNH channel này ở ir.rule discuss.channel
+        # trước khi gọi hàm này (search() ở messages_list/message_thread)
+        # — sudo ở đây chỉ đọc tên hiển thị, không mở thêm phạm vi truy
+        # cập kênh nào khác, cùng lý do đã áp dụng cho
+        # _teacher_allowed_partners()/_get_recipient_partners() (Giai
+        # đoạn 4').
+        channel_su = channel.sudo()
+        if channel.channel_type == 'chat':
+            other = channel_su.channel_partner_ids - partner
+            return other[:1].name if other else channel_su.display_name
+        return channel_su.display_name
+
+    def _parent_chat_targets(self):
+        # Giáo lý viên đang dạy/chủ nhiệm lớp của (các) con mình.
+        user = request.env.user
+        children = request.env['gsms.student'].sudo().search([
+            ('guardian_ids', '=', user.partner_id.id),
+        ])
+        classes = children.enrollment_ids.filtered('active').class_id
+        return classes.class_teacher_ids.teacher_id.user_id.partner_id
+
+    @http.route('/gsms/messages', type='http', auth='user', website=True, sitemap=False)
+    def messages_list(self, **kwargs):
+        request.update_context(lang=request.env.user.lang)
+        # Không sudo: ir.rule discuss.channel cho member đọc kênh của
+        # chính mình (đã verify 2026-08-28, xem docs/giai-doan-8-nhan-tin.md
+        # mục 1).
+        channels = request.env['discuss.channel'].search([
+            ('is_member', '=', True),
+        ], order='last_interest_dt desc')
+        partner = request.env.user.partner_id
+        items = []
+        for channel in channels:
+            items.append({
+                'channel': channel,
+                'title': self._channel_title(channel, partner),
+                'unread': channel.self_member_id.message_unread_counter,
+            })
+        user = request.env.user
+        can_start_new = not user.has_group('gsms_core.group_student') and not self._is_management(user)
+        return request.render('gsms_portal.gsms_messages', {
+            'items': items,
+            'can_start_new': can_start_new,
+            'active_nav': 'messages',
+        })
+
+    @http.route('/gsms/messages/new', type='http', auth='user', website=True,
+                sitemap=False, methods=['GET'])
+    def messages_new(self, **kwargs):
+        request.update_context(lang=request.env.user.lang)
+        user = request.env.user
+        if user.has_group('gsms_core.group_student') or self._is_management(user):
+            return request.not_found()
+        is_teacher = user.has_group('gsms_core.group_teacher') and not self._is_management(user)
+        if is_teacher:
+            partner_options = self._teacher_chat_targets()
+            classes = self._teacher_classes()
+        else:
+            partner_options = self._parent_chat_targets()
+            classes = request.env['gsms.class']
+        return request.render('gsms_portal.gsms_messages_new', {
+            'is_teacher': is_teacher,
+            'partner_options': partner_options,
+            'classes': classes,
+            'active_nav': 'messages',
+        })
+
+    @http.route('/gsms/messages/new/direct', type='http', auth='user', website=True,
+                sitemap=False, methods=['POST'], csrf=True)
+    def messages_create_direct(self, partner_id=None, **kwargs):
+        request.update_context(lang=request.env.user.lang)
+        try:
+            partner = request.env['res.partner'].sudo().browse(int(partner_id))
+        except (TypeError, ValueError):
+            partner = request.env['res.partner']
+        if not partner.exists() or not self._can_chat_with(partner):
+            return request.not_found()
+        # sudo(): ACL Portal create=0 trên discuss.channel — đã check
+        # _can_chat_with() bằng Python trước (đúng pattern "check trước,
+        # sudo() sau", xem docs/giai-doan-8-nhan-tin.md mục 1/4).
+        channel = request.env['discuss.channel'].sudo()._get_or_create_chat([partner.id])
+        return request.redirect('/gsms/messages/%s' % channel.id)
+
+    @http.route('/gsms/messages/new/group', type='http', auth='user', website=True,
+                sitemap=False, methods=['POST'], csrf=True)
+    def messages_create_group(self, class_id=None, **kwargs):
+        request.update_context(lang=request.env.user.lang)
+        user = request.env.user
+        if not (user.has_group('gsms_core.group_teacher') and not self._is_management(user)):
+            return request.not_found()
+        classes = self._teacher_classes()
+        try:
+            klass = classes.filtered(lambda k: k.id == int(class_id))
+        except (TypeError, ValueError):
+            klass = request.env['gsms.class']
+        if not klass:
+            return request.not_found()
+        guardians = self._teacher_class_guardians(klass)
+        # sudo(): tương tự messages_create_direct — đã check class_id
+        # trong phạm vi Teacher (_teacher_classes()) trước.
+        # Dùng nhiều lệnh (4, id) thay vì 1 lệnh (6, 0, ids): override
+        # discuss.channel.create() (odoo/addons/mail/models/discuss/
+        # discuss_channel.py) xử lý cmd (6, 0, ids) sai — nối thẳng
+        # cmd[2] (cả list ids) vào partner_ids thay vì từng phần tử,
+        # gây "TypeError: unhashable type: 'list'" khi set() list lồng
+        # list (xác minh thực nghiệm 2026-08-28). (4, id) tránh được bug
+        # này vì mỗi lệnh chỉ đóng góp 1 int.
+        channel = request.env['discuss.channel'].sudo().create({
+            'name': _('Class Group: %s') % klass.name,
+            'channel_type': 'group',
+            'channel_partner_ids': [(4, pid) for pid in guardians.ids],
+        })
+        return request.redirect('/gsms/messages/%s' % channel.id)
+
+    @http.route('/gsms/messages/<int:channel_id>', type='http', auth='user', website=True, sitemap=False)
+    def message_thread(self, channel_id, **kwargs):
+        request.update_context(lang=request.env.user.lang)
+        # search() thay vì browse().exists(): ir.rule (member mới đọc
+        # được) tự chặn truy cập kênh của người khác.
+        channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
+        if not channel:
+            return request.not_found()
+        partner = request.env.user.partner_id
+        title = self._channel_title(channel, partner)
+        if channel.message_ids:
+            # Ghi trên dòng thành viên của chính mình — không cần sudo()
+            # (đã verify 2026-08-28, mục 5 docs/giai-doan-8-nhan-tin.md).
+            channel.self_member_id._mark_as_read(channel.message_ids[0].id)
+        return request.render('gsms_portal.gsms_message_thread', {
+            'channel': channel,
+            'title': title,
+            'messages': channel.message_ids.sorted('id'),
+            'partner': partner,
+            'active_nav': 'messages',
+        })
+
+    @http.route('/gsms/messages/<int:channel_id>/send', type='jsonrpc', auth='user', website=True)
+    def message_send(self, channel_id, body=None):
+        channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
+        if not channel:
+            return {'ok': False, 'error': 'not_found'}
+        body = (body or '').strip()
+        if not body:
+            return {'ok': False, 'error': 'empty'}
+        # Người dùng gõ text thường (không phải HTML) — escape từng dòng
+        # rồi nối lại bằng <br/> để giữ xuống dòng mà không bị hiểu nhầm
+        # thành thẻ HTML.
+        body_html = Markup('<br/>').join(Markup(escape(line)) for line in body.split('\n'))
+        # message_type='comment' BẮT BUỘC (mặc định override là
+        # 'notification' và sẽ làm push/inbox im lặng không gửi, xem mục
+        # 1/10 docs/giai-doan-8-nhan-tin.md) — không cần sudo() theo lý
+        # thuyết ACL (_mail_post_access='read'), verify thực nghiệm giữ
+        # nguyên không sudo, hoạt động đúng qua test HttpCase.
+        message = channel.message_post(
+            body=body_html, message_type='comment', subtype_xmlid='mail.mt_comment',
+        )
+        recipient_users = request.env['res.users'].sudo().search([
+            ('partner_id', 'in', channel.channel_member_ids.partner_id.ids),
+            ('id', '!=', request.env.user.id),
+        ])
+        recipient_users._bus_send('gsms.chat/new_message', {
+            'channel_id': channel.id, 'message_id': message.id,
+            'body': str(message.body), 'author': message.author_id.name,
+        })
+        return {
+            'ok': True, 'id': message.id, 'body': str(message.body),
+            'author': message.author_id.name,
+        }
 
     # ====================================================================
     # Giai đoạn 7' — Góp ý / Khiếu nại (xem docs/giai-doan-7-gop-y-phan-anh.md)

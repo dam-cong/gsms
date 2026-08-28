@@ -221,7 +221,7 @@ kiểm thử/DoD.
 | **G5** | Báo cáo + dashboard nâng cao | Admin + Portal | 🟡 Đợt 1/2 cốt lõi đã triển khai (2026-08-17, 185 tests); riêng dashboard mẫu cho Cha xứ/Trưởng xứ đoàn (mục 5.2 cũ) **chưa dựng**, đã đổi hướng sang Dashboard code thật (mục 13, Dự thảo 2026-08-18) | [giai-doan-5-bao-cao-dashboard.md](giai-doan-5-bao-cao-dashboard.md) |
 | **G6** | Portal "Về chúng tôi" + "Bản quyền" + Backend config wizard (multi-lang, `gsms.website.config`) | Portal + Admin (Super Admin wizard) | ✅ Đã triển khai (2026-08-17) | [giai-doan-6-ve-chung-toi-ban-quyen.md](giai-doan-6-ve-chung-toi-ban-quyen.md) |
 | **G7** | Góp ý / khiếu nại từ người dùng thật (`gsms.feedback`) | Admin + Portal | 🟡 Đã code, test pass (2026-08-28) — chờ verify mobile bằng mắt | [giai-doan-7-gop-y-phan-anh.md](giai-doan-7-gop-y-phan-anh.md) |
-| **G8** | Nhắn tin (Chat) Portal 1:1 + Nhóm, tận dụng Discuss | Portal | 🟡 Đã xác nhận, sẵn sàng triển khai (2026-08-16) | [giai-doan-8-nhan-tin.md](giai-doan-8-nhan-tin.md) |
+| **G8** | Nhắn tin (Chat) Portal 1:1 + Nhóm, tận dụng Discuss | Portal | 🟡 Đã code, test pass (2026-08-28) — chờ verify mobile bằng mắt | [giai-doan-8-nhan-tin.md](giai-doan-8-nhan-tin.md) |
 | **G9** | Bổ sung Kanban (Class/Student/Teacher) + Calendar (Session Instance) cho Admin | Admin | ✅ Đã triển khai (2026-08-28) | [giai-doan-9-kanban-calendar-admin.md](giai-doan-9-kanban-calendar-admin.md) |
 | **G10+** | OTP/SMS, kênh học online (Level, trắc nghiệm), QR điểm danh, AI nhận xét, học phí... | Mở rộng | Ngoài phạm vi hiện tại | xem mục 9 |
 

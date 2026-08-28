@@ -249,3 +249,21 @@ class TestGsmsWebsite(HttpCase, GsmsTestMixin):
         self.assertEqual(self.teacher_profile.email, 'yen@example.com')
         self.teacher_user.invalidate_recordset()
         self.assertEqual(self.teacher_user.lang, 'vi_VN')
+
+    def test_messages_tab_in_navbar_after_home(self):
+        # Giai đoạn 8' — tab "Messages" chèn giữa Home và Classes trong cả
+        # subnav desktop lẫn bottom tab bar mobile (vị trí đã chốt
+        # 2026-08-16, xem docs/giai-doan-8-nhan-tin.md mục 2).
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        response = self.url_open('/gsms')
+        self.assertEqual(response.status_code, 200)
+        home_pos = response.text.index('href="/gsms"')
+        messages_pos = response.text.index('href="/gsms/messages"')
+        classes_pos = response.text.index('href="/gsms/classes"')
+        self.assertTrue(home_pos < messages_pos < classes_pos)
+
+    def test_messages_list_empty_for_new_user(self):
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        response = self.url_open('/gsms/messages')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('No conversations yet.', response.text)

@@ -28,6 +28,7 @@ data model/security.
             'gsms_portal/static/src/js/gsms_report_card.js',
             'gsms_portal/static/src/js/gsms_quick_attendance.js',
             'gsms_portal/static/src/js/gsms_notification.js',
+            'gsms_portal/static/src/js/gsms_chat.js',
         ],
     },
     'installable': True,

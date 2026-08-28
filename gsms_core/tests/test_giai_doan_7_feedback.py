@@ -187,7 +187,9 @@ class TestGiaiDoan7FeedbackRbac(TransactionCase, GsmsTestMixin):
         super().setUpClass()
         cls.company = cls.env.ref('base.main_company')
         cls._gsms_setup_company(cls.company)
-        cls.other_company = cls.env['res.company'].create({'name': 'Xứ đoàn khác G7'})
+        cls.other_company = cls.env['res.company'].create({
+            'name': 'Xứ đoàn khác G7', 'code': 'GX02G7',
+        })
 
         group_school_admin = cls.env.ref('gsms_core.group_school_admin')
         group_cha_xu = cls.env.ref('gsms_core.group_cha_xu')
