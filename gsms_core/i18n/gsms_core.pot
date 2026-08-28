@@ -1459,6 +1459,78 @@ msgid "Present %"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Report Cards Pending"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Class Attendance Ranking"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "No attendance data this month"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Students of Concern"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "MSHS"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "No students of concern."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Conduct Distribution"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Previous month"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Next month"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "No attendance data today"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_dashboard.py:0
+msgid "Absent %(count)s times"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_dashboard.py:0
+msgid "Weak conduct"
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__conclusion__promoted
 msgid "Promoted"
 msgstr ""
@@ -2373,7 +2445,103 @@ msgstr ""
 #. module: gsms_core
 #. odoo-javascript
 #: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "No attendance data yet"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
 msgid "Academic Rank Distribution"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "No report cards yet"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "No conduct records yet"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "vs last year"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Teachers Without Class Assignment"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Conclusion Distribution"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Average Score by Subject"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "No grades yet"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Report Cards Aging"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Under 3 days"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "3-7 days"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Over 7 days"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Avg. approval time"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "days"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Grade Entry Rate"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "classes complete"
 msgstr ""
 
 #. module: gsms_core

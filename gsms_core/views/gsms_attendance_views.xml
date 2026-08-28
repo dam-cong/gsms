@@ -70,6 +70,19 @@
         </field>
     </record>
 
+    <record id="view_gsms_attendance_calendar" model="ir.ui.view">
+        <field name="name">gsms.attendance.calendar</field>
+        <field name="model">gsms.attendance</field>
+        <field name="arch" type="xml">
+            <calendar string="Attendance" date_start="date"
+                      color="state" quick_create="0" event_open_popup="true">
+                <field name="state" invisible="1"/>
+                <field name="student_id"/>
+                <field name="class_id" filters="1"/>
+            </calendar>
+        </field>
+    </record>
+
     <record id="view_gsms_attendance_pivot" model="ir.ui.view">
         <field name="name">gsms.attendance.pivot</field>
         <field name="model">gsms.attendance</field>
@@ -96,6 +109,6 @@
     <record id="action_gsms_attendance" model="ir.actions.act_window">
         <field name="name">Attendance</field>
         <field name="res_model">gsms.attendance</field>
-        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="view_mode">list,calendar,pivot,graph,form</field>
     </record>
 </odoo>

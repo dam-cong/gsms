@@ -15,6 +15,37 @@
         </field>
     </record>
 
+    <record id="view_gsms_teacher_kanban" model="ir.ui.view">
+        <field name="name">gsms.teacher.kanban</field>
+        <field name="model">gsms.teacher</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong><field name="name"/></strong>
+                                <div class="text-muted small"><field name="ms_gv"/></div>
+                            </div>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'active'"
+                                   decoration-muted="state == 'inactive'"/>
+                        </div>
+                        <div class="text-muted small mt-1">
+                            <field name="phone" widget="phone"/>
+                        </div>
+                        <div class="text-muted small">
+                            <field name="email" widget="email"/>
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge text-bg-info"><i class="fa fa-graduation-cap me-1" title="Classes"/><field name="class_count"/> Classes</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="view_gsms_teacher_form" model="ir.ui.view">
         <field name="name">gsms.teacher.form</field>
         <field name="model">gsms.teacher</field>
@@ -87,6 +118,7 @@
     <record id="action_gsms_teacher" model="ir.actions.act_window">
         <field name="name">Teachers</field>
         <field name="res_model">gsms.teacher</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_group_by_state': 1}</field>
     </record>
 </odoo>

@@ -225,6 +225,7 @@
     margin-bottom: 0.75rem;
     font-size: 0.9rem;
     color: var(--gsms-text-muted);
+    text-align: center;
 
     a {
         color: var(--gsms-primary);
@@ -572,6 +573,77 @@
 .o_gsms_badge--submitted { background-color: var(--gsms-primary); }
 .o_gsms_badge--approved { background-color: var(--gsms-present); }
 .o_gsms_badge--rejected { background-color: var(--gsms-absent); }
+
+// Trạng thái + phân loại góp ý/phản ánh (Giai đoạn 7').
+.o_gsms_badge--new { background-color: var(--gsms-primary); }
+.o_gsms_badge--in_progress { background-color: var(--gsms-late); }
+.o_gsms_badge--resolved { background-color: var(--gsms-present); }
+.o_gsms_badge--closed { background-color: var(--gsms-text-muted); }
+.o_gsms_badge--category { background-color: var(--gsms-text-muted); }
+
+// Nội dung góp ý/phản ánh do người dùng tự gõ, có thể là chuỗi dài
+// không dấu cách — bắt buộc break-word để không tràn ngang ở 375px.
+.o_gsms_feedback_description {
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+// Nút "New Feedback" đầu trang danh sách — cách khoảng với card/list bên
+// dưới (không có header FAB như trang Notifications nên cần margin riêng).
+.o_gsms_feedback_new_btn {
+    margin-bottom: 1rem;
+}
+
+// Trang chi tiết feedback (giống bố cục o_gsms_notif_detail_header):
+// badge + title trên 1 dòng, title xuống hàng riêng khi hẹp.
+.o_gsms_feedback_detail_header {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6rem;
+
+    .o_gsms_card_title {
+        font-size: 1.4rem;
+        margin: 0;
+        flex-basis: 100%;
+    }
+
+    .o_gsms_badge {
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        flex-shrink: 0;
+    }
+}
+
+// Lưới ảnh đính kèm — ô vuông, bấm mở ảnh gốc ở tab mới.
+.o_gsms_feedback_gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.o_gsms_feedback_gallery_item {
+    display: block;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--gsms-radius-card);
+    overflow: hidden;
+    border: 1px solid var(--gsms-border);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.o_gsms_feedback_detail_footer {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    font-size: 0.8rem;
+    color: var(--gsms-text-muted);
+}
 
 .o_gsms_footer {
     background-color: var(--gsms-footer-bg);
@@ -1250,5 +1322,118 @@
     &:hover {
         text-decoration: underline;
     }
+}
+
+// ======================================================================
+// Login / Sign up / Reset Password (web.login_layout) — xem
+// docs/giai-doan-6-ve-chung-toi-ban-quyen.md mục 7. 1 card duy nhất căn
+// giữa trang (không phải layout 2 cột full-height) — rút đúng bố cục ảnh
+// tham khảo (mockup app mobile: minh họa/logo nhỏ trên đầu, tiêu đề, ô
+// nhập có icon, nút pill tối màu) nhưng dùng token màu GSMS sẵn có
+// (--gsms-footer-bg thay cho màu navy trong ảnh — cùng tông, không bịa
+// màu mới) thay vì copy y nguyên màu/ảnh minh họa.
+// ======================================================================
+.o_gsms_login_page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--gsms-bg);
+
+    // 2 vòng tròn mờ phía sau card — gợi lại bố cục trang trí của ảnh
+    // tham khảo mà không copy hình minh họa thật.
+    &::before, &::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background-color: rgba(11, 36, 71, 0.06);
+        z-index: 0;
+    }
+    &::before { width: 420px; height: 420px; top: -180px; right: -160px; }
+    &::after { width: 260px; height: 260px; bottom: -120px; left: -100px; }
+}
+
+.o_gsms_login_card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 400px;
+    background-color: var(--gsms-card-bg);
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(11, 36, 71, 0.12);
+    padding: 2rem 1.75rem;
+
+    @media (max-width: 400px) {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        border-color: var(--gsms-border);
+        padding-top: 0.55rem;
+        padding-bottom: 0.55rem;
+
+        &:focus {
+            border-color: var(--gsms-footer-bg);
+            box-shadow: 0 0 0 0.2rem rgba(11, 36, 71, 0.12);
+        }
+    }
+
+    .input-group-text {
+        background-color: #fff;
+        border-color: var(--gsms-border);
+        color: var(--gsms-text-muted);
+    }
+
+    a {
+        color: var(--gsms-footer-bg);
+    }
+
+    // Nút submit chính (Log in/Sign up/Reset Password) — pill tối màu
+    // theo ảnh tham khảo, tái dùng token --gsms-footer-bg đã có (không
+    // đụng .o_gsms_btn_primary dùng chung toàn Portal, vốn màu xanh
+    // sáng cho các trang /gsms/* khác).
+    .oe_login_buttons button.btn-primary {
+        background-color: var(--gsms-footer-bg);
+        border-color: var(--gsms-footer-bg);
+        border-radius: var(--gsms-radius-btn);
+        padding: 0.7rem 1rem;
+        font-weight: 600;
+
+        &:hover, &:focus {
+            background-color: var(--gsms-primary-dark);
+            border-color: var(--gsms-primary-dark);
+        }
+    }
+}
+
+.o_gsms_login_logo_wrap {
+    text-align: center;
+    margin-bottom: 1.25rem;
+}
+
+.o_gsms_login_logo {
+    max-height: 56px;
+    width: auto;
+}
+
+.o_gsms_login_head {
+    margin-bottom: 1.5rem;
+}
+
+.o_gsms_login_title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gsms-text);
+    margin: 0;
+}
+
+.o_gsms_login_subtitle {
+    color: var(--gsms-text-muted);
+    font-size: 0.9rem;
+    margin: 0.25rem 0 0;
 }
 

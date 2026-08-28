@@ -100,6 +100,13 @@
         sequence="70"/>
 
     <menuitem
+        id="menu_galilee_feedback"
+        name="Feedback &amp; Suggestions"
+        parent="menu_galilee_root"
+        action="action_gsms_feedback"
+        sequence="80"/>
+
+    <menuitem
         id="menu_galilee_configuration"
         name="Configuration"
         parent="menu_galilee_root"

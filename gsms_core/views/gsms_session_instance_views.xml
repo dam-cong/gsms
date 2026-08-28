@@ -19,6 +19,18 @@
         </field>
     </record>
 
+    <record id="view_gsms_session_instance_calendar" model="ir.ui.view">
+        <field name="name">gsms.session.instance.calendar</field>
+        <field name="model">gsms.session.instance</field>
+        <field name="arch" type="xml">
+            <calendar string="Session Instances" date_start="date"
+                      color="state" quick_create="0" event_open_popup="true">
+                <field name="state" invisible="1"/>
+                <field name="session_id"/>
+            </calendar>
+        </field>
+    </record>
+
     <record id="view_gsms_session_instance_form" model="ir.ui.view">
         <field name="name">gsms.session.instance.form</field>
         <field name="model">gsms.session.instance</field>
@@ -74,6 +86,6 @@
     <record id="action_gsms_session_instance" model="ir.actions.act_window">
         <field name="name">Session Instances</field>
         <field name="res_model">gsms.session.instance</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,calendar,form</field>
     </record>
 </odoo>

@@ -52,6 +52,19 @@
         </field>
     </record>
 
+    <record id="view_gsms_session_calendar" model="ir.ui.view">
+        <field name="name">gsms.session.calendar</field>
+        <field name="model">gsms.session</field>
+        <field name="arch" type="xml">
+            <calendar string="Sessions" date_start="date_start"
+                      color="class_id" quick_create="0" event_open_popup="true">
+                <field name="class_id" filters="1"/>
+                <field name="teacher_id"/>
+                <field name="weekday"/>
+            </calendar>
+        </field>
+    </record>
+
     <record id="view_gsms_session_search" model="ir.ui.view">
         <field name="name">gsms.session.search</field>
         <field name="model">gsms.session</field>
@@ -75,6 +88,6 @@
     <record id="action_gsms_session" model="ir.actions.act_window">
         <field name="name">Sessions</field>
         <field name="res_model">gsms.session</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,calendar,form</field>
     </record>
 </odoo>

@@ -1507,11 +1507,10 @@ selection/menu/view-term **không bị ảnh hưởng** vì đi qua ORM-write
 
 ## 16. Bổ sung — Thiết kế lại Dashboard Admin theo góc nhìn Hiệu trưởng (2026-08-24)
 
-> **Trạng thái mục này: Phase 1 đã triển khai (2026-08-24)** — 3 điểm mở
-> mục 16.9 đã được xác nhận (vòng 2, mục 16.14.1), code + test đã verify
-> `0 failed`/`0 error` ngoài đúng 1 test đã biết trước ngoài phạm vi (mục
-> 15.0). Phase 2/Backlog (mục 16.10) **chưa triển khai**, chờ quyết định
-> tiếp theo — xem mục 16.14.
+> **Trạng thái mục này: Phase 1 đã triển khai (2026-08-24); Phase 2 đã
+> code xong (2026-08-28), test pass — chờ verify bằng mắt trong browser
+> thật trước khi coi là "Đã triển khai" hoàn tất** (xem mục 16.15). Backlog
+> (mục 16.10) vẫn chưa triển khai.
 
 ### 16.0 Bối cảnh — vì sao viết lại
 
@@ -1992,9 +1991,100 @@ sau; (2) đổi tiêu chí "học sinh cần quan tâm" trên Admin khớp Porta
 
 #### 16.14.5 Còn lại
 
-- **Phase 2** (mục 16.10) — breakdown theo khối sâu hơn, so sánh YoY,
-  tỷ lệ lên lớp/xét lại/ở lại, điểm trung bình theo môn, SLA duyệt học
-  bạ (field `submitted_date`/`approved_date` đã đồng ý mục 16.14.1 nhưng
-  **chưa code**), giáo lý viên chưa phân lớp, tỷ lệ nhập điểm đúng hạn —
-  chưa triển khai, làm sau khi Phase 1 được xác nhận verify bằng mắt.
+- **Phase 2** (mục 16.10) — đã code, xem mục 16.15.
 - **Backlog** (mục 16.10) — giữ nguyên, chưa đổi.
+
+### 16.15 Đã code Phase 2 (2026-08-28)
+
+Toàn bộ 7 mục Phase 2 (mục 16.10) đã code, không còn điểm mở nào chặn vì
+cả 3 quyết định mục 16.9 đã được xác nhận trước đó (mục 16.14.1).
+
+#### 16.15.1 Backend (`gsms_core/models/gsms_dashboard.py`)
+
+- `get_conduct_distribution(year_id, level_id)` — **sửa**: bản Phase 1
+  không lọc theo năm học/khối (khác mọi method khác đã có filter), nay
+  thêm domain `academic_year_id`/`class_id.level_id` giống các method
+  còn lại (mục 16.10 điểm 1).
+- `get_enrollment_yoy(year_id)` — **mới**: so sánh số học sinh (qua
+  enrollment active) năm hiện tại vs năm học liền trước (theo
+  `date_start`); trả `previous: None` nếu chưa đủ 2 năm dữ liệu (ẩn ở
+  frontend theo đúng quyết định đã chốt mục 2, giai-doan gốc).
+- `get_conclusion_distribution(year_id)` — **mới**: `read_group`
+  `gsms.report.card` theo `conclusion`.
+- `get_subject_average(year_id, term_id)` — **mới**: `read_group`
+  `gsms.grade` theo `subject_id`, `avg(score)`; mặc định `term_id` dùng
+  `_get_current_term()` sẵn có nếu không truyền.
+- `get_pending_report_cards_aging(year_id)` — **mới**: cần 2 field mới
+  trên `gsms.report.card` (xem 16.15.2) — bucket `<3/3-7/>7 ngày` theo
+  `submitted_date`; `avg_approval_hours` = trung bình
+  `approved_date - submitted_date` của học bạ đã duyệt.
+- `get_teachers_without_class()` — **mới**: lọc bằng Python qua
+  `class_teacher_ids` (không `search()` trực tiếp trên `class_count` vì
+  field này compute suông, không store được — phát hiện lúc code, đã
+  sửa ngay, xem 16.15.3).
+- `get_grade_entry_rate(year_id, term_id)` — **mới**: môn kỳ vọng =
+  `gsms.subject` cùng `level_id` với lớp; môn đã nhập = `subject_id` có
+  ít nhất 1 `gsms.grade` của lớp đó trong kỳ; trả `{done, total, pct}`
+  (`pct=None` nếu không xác định được kỳ hiện tại, cùng tinh thần
+  `get_concern_students()`).
+
+#### 16.15.2 Model — 2 field mới trên `gsms.report.card`
+
+- `submitted_date`/`approved_date` (Datetime, readonly) — set trong
+  `action_submit()`/`action_approve()` (đổi từ gán thuộc tính đơn sang
+  `write({...})` để set đồng thời `state` + field mới trong cùng 1 lệnh
+  ghi). Thêm vào form view (`invisible` khi rỗng). Nhãn field
+  ("Ngày nộp"/"Ngày duyệt") thêm vào `FIELD_DESCRIPTION_FIXES` ở
+  `hooks.py` — đã áp dụng thủ công qua `odoo shell`
+  (`post_init_fix_translations(env)`) cho DB dev vì `post_init_hook` chỉ
+  chạy lúc cài mới, không chạy lại khi `-u` (đúng cảnh báo có sẵn trong
+  docstring `hooks.py`).
+
+#### 16.15.3 Frontend (`admin_dashboard.{js,xml,scss}`)
+
+- Thẻ KPI "Students" thêm dòng phụ YoY delta (tái dùng
+  `.o_gsms_stat_delta` đã có từ Phase 1).
+- 2 hàng card mới ngoài lưới 2x2 (class `.o_gsms_row_2col` mới, khác
+  `.o_gsms_grid` — đây là 1 hàng đơn không co giãn theo viewport, mỗi
+  card giữ nguyên `.o_gsms_chart_card_wide` height:280px):
+  - "Conclusion Distribution" (doughnut) + "Average Score by Subject"
+    (bar ngang, tái dùng pattern `.o_gsms_ranking_wrap` cuộn dọc).
+  - "Report Cards Aging" (3 bucket dạng hàng, widget mới không phải
+    Chart.js) + "Grade Entry Rate" (số lớn + nhãn phụ).
+- Card cảnh báo mới "Teachers Without Class Assignment" (mẫu giống hệt
+  "Classes Without Homeroom Teacher" đã có), ẩn khi rỗng.
+- i18n: 13 nhãn JS/XML mới + 2 field label mới, verify qua
+  `/web/webclient/translations` và bảng `ir_model_fields` (đúng quy
+  trình mục 7/15.5, không chỉ tin `.po`).
+
+#### 16.15.4 Bug phát hiện lúc code (đã vá ngay)
+
+- `get_teachers_without_class()` bản nháp đầu dùng
+  `search([('class_count', '=', 0)])` — lỗi `ValueError: Cannot convert
+  gsms.teacher.class_count to SQL because it is not stored` vì field này
+  compute suông. Đã sửa sang lọc Python qua `class_teacher_ids` (cùng
+  cách `get_classes_without_homeroom()` đã làm cho field tương tự).
+
+#### 16.15.5 Kiểm thử
+
+- Thêm 9 test mới vào `test_giai_doan_5_dashboard_admin.py` (1 cho
+  level-filter của `get_conduct_distribution`, 2 cho `get_enrollment_yoy`,
+  1 cho `get_conclusion_distribution`, 1 cho `get_subject_average`, 2 cho
+  `get_pending_report_cards_aging`, 1 cho `get_teachers_without_class`, 1
+  cho `get_grade_entry_rate`).
+- `-u gsms_core,gsms_portal --test-enable --stop-after-init`: **0
+  failed, 0 error(s) of 222 tests** (chạy lại 2 lần liên tiếp để xác
+  nhận ổn định — lần đầu ngay sau khi thêm test có 1 lần báo "1 failed,
+  11 error(s)" nhưng toàn bộ đều là lỗi duplicate-key ở các model không
+  liên quan đến thay đổi lần này, do trạng thái DB dev bị nhiễu từ 1 lần
+  chạy test trước đó bị ngắt giữa chừng — chạy lại sạch, không liên quan
+  code Phase 2).
+- Đã verify JS (`node --check`)/XML (parse Python)/SCSS (đếm `{`/`}`)
+  hợp lệ trước khi `-u`.
+- **Chưa verify bằng mắt trong browser thật** (không có công cụ browser
+  automation trong phiên làm việc này) — cần người dùng tự mở
+  `http://localhost:8019/odoo` → Dashboard, xác nhận layout 2 hàng card
+  mới + card cảnh báo giáo lý viên + delta YoY hiển thị đúng, không tràn
+  ở màn hình hẹp, trước khi coi mục 16 (Phase 2) là "Đã triển khai" hoàn
+  tất theo đúng mục 6 `CLAUDE.md`.
+- Còn lại: **Backlog** (mục 16.10) — giữ nguyên, chưa đổi.

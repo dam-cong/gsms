@@ -71,6 +71,8 @@ class GsmsReportCard(models.Model):
         string='Academic Rank', compute='_compute_academic_rank', store=True,
     )
     active = fields.Boolean(default=True)
+    submitted_date = fields.Datetime(string='Submitted On', readonly=True)
+    approved_date = fields.Datetime(string='Approved On', readonly=True)
 
     _student_academic_year_uniq = models.Constraint(
         'unique(student_id, academic_year_id)',
@@ -149,7 +151,10 @@ class GsmsReportCard(models.Model):
         for card in self:
             if card.state not in ('draft', 'rejected'):
                 raise UserError(_("Only draft or rejected report cards can be submitted."))
-            card.with_context(**{ALLOW_STATE_WRITE_KEY: True}).state = 'submitted'
+            card.with_context(**{ALLOW_STATE_WRITE_KEY: True}).write({
+                'state': 'submitted',
+                'submitted_date': fields.Datetime.now(),
+            })
             card._recompute_academic_rank()
             # sudo() vì Teacher (Portal, chỉ có base.group_portal) không
             # có quyền tạo mail.activity theo ACL chuẩn của module mail
@@ -168,7 +173,10 @@ class GsmsReportCard(models.Model):
         for card in self:
             if card.state != 'submitted':
                 raise UserError(_("Only submitted report cards can be approved."))
-            card.with_context(**{ALLOW_STATE_WRITE_KEY: True}).state = 'approved'
+            card.with_context(**{ALLOW_STATE_WRITE_KEY: True}).write({
+                'state': 'approved',
+                'approved_date': fields.Datetime.now(),
+            })
             card._recompute_academic_rank()
             card.activity_ids.sudo().action_feedback(feedback=_('Approved'))
 

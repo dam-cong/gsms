@@ -857,6 +857,13 @@
                        href="/gsms/legal">
                         Copyright<i class="fa fa-copyright" t-translation="off"/>
                     </a>
+                    <!-- Giai đoạn 7' — "Feedback &amp; Suggestions": đặt cùng
+                         khu vực Info/Về chúng tôi/Bản quyền, trước Log out
+                         (luôn cuối cùng). -->
+                    <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/gsms/feedback">
+                        Feedback &amp; Suggestions<i class="fa fa-comment" t-translation="off"/>
+                    </a>
                     <a class="o_gsms_btn o_gsms_btn_danger_outline o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
                        href="/web/session/logout?redirect=/web/login">
                         Log out<i class="fa fa-sign-out" t-translation="off"/>
@@ -922,6 +929,147 @@
                         <div class="o_gsms_form_static" t-esc="legal_hotline"/>
                     </div>
                 </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Danh sách phản ánh/góp ý của user hiện tại (Giai đoạn 7') — ir.rule
+         (gsms_core) đã tự lọc chỉ phản ánh của chính user, controller
+         không lọc tay theo user_id. -->
+    <template id="gsms_feedback_list" name="GSMS Feedback List">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Feedback &amp; Suggestions</t>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/account">Account</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span>Feedback &amp; Suggestions</span>
+            </nav>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">Feedback &amp; Suggestions</h1>
+                </div>
+                <a href="/gsms/feedback/new"
+                   class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg o_gsms_feedback_new_btn">
+                    New Feedback
+                </a>
+                <div t-if="not items" class="o_gsms_empty">
+                    No feedback yet.
+                </div>
+                <div t-if="items" class="o_gsms_list_group">
+                    <a t-foreach="items" t-as="item"
+                       t-attf-href="/gsms/feedback/#{item.id}"
+                       class="o_gsms_list_item">
+                        <span class="o_gsms_list_item_main">
+                            <span class="o_gsms_list_item_title" t-esc="item.subject"/>
+                            <span class="o_gsms_list_item_sub">
+                                <span class="o_gsms_badge o_gsms_badge--category" t-field="item.category"/>
+                                <span t-attf-class="o_gsms_badge o_gsms_badge--#{item.state}" t-field="item.state"/>
+                                <span t-esc="item.create_date.strftime('%d/%m')"/>
+                            </span>
+                        </span>
+                        <i class="fa fa-chevron-right"/>
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Chi tiết 1 phản ánh/góp ý (Giai đoạn 7') — chỉ xem được khi thuộc
+         chính user hiện tại (ir.rule gsms_core). MVP: chỉ hiển thị trạng
+         thái xử lý, chưa có luồng trả lời qua lại (mục 6). -->
+    <template id="gsms_feedback_detail" name="GSMS Feedback Detail">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="feedback.subject"/>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms/feedback">Feedback &amp; Suggestions</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span t-esc="feedback.subject"/>
+            </nav>
+            <div class="o_gsms_card o_gsms_feedback_detail">
+                <div class="o_gsms_card_header o_gsms_feedback_detail_header">
+                    <span class="o_gsms_badge o_gsms_badge--category" t-field="feedback.category"/>
+                    <span t-attf-class="o_gsms_badge o_gsms_badge--#{feedback.state}" t-field="feedback.state"/>
+                    <h1 class="o_gsms_card_title" t-esc="feedback.subject"/>
+                </div>
+                <div class="o_gsms_feedback_description" t-esc="feedback.description"/>
+                <div t-if="attachments" class="o_gsms_feedback_gallery">
+                    <a t-foreach="attachments" t-as="attachment"
+                       t-attf-href="/web/image/#{attachment.id}" target="_blank"
+                       class="o_gsms_feedback_gallery_item">
+                        <img t-attf-src="/web/image/#{attachment.id}" t-att-alt="attachment.name"/>
+                    </a>
+                </div>
+                <div class="o_gsms_feedback_detail_footer">
+                    <span>Submitted on</span>
+                    <span class="o_gsms_notif_date" t-esc="feedback.create_date"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Form gửi phản ánh/góp ý mới (Giai đoạn 7', mọi vai trò Portal) —
+         category chọn qua &lt;select&gt; (gọn hơn radio ở màn hẹp, đúng
+         thiết kế mục 6.1). -->
+    <template id="gsms_feedback_new" name="GSMS New Feedback">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">New Feedback</t>
+            <div class="o_gsms_card o_gsms_feedback_compose">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title">New Feedback</h1>
+                </div>
+                <div t-if="error" class="o_gsms_form_error" t-esc="error"/>
+                <form method="post" action="/gsms/feedback/new" class="o_gsms_form"
+                      enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_feedback_category">Category</label>
+                        <select id="gsms_feedback_category" name="category" class="o_gsms_form_input"
+                                required="required">
+                            <option value="">-- Select --</option>
+                            <option value="academic"
+                                    t-att-selected="'selected' if values['category'] == 'academic' else None">
+                                Academic
+                            </option>
+                            <option value="pastoral"
+                                    t-att-selected="'selected' if values['category'] == 'pastoral' else None">
+                                Pastoral
+                            </option>
+                            <option value="youth_group"
+                                    t-att-selected="'selected' if values['category'] == 'youth_group' else None">
+                                Youth Group Activities
+                            </option>
+                            <option value="technical"
+                                    t-att-selected="'selected' if values['category'] == 'technical' else None">
+                                Technical
+                            </option>
+                            <option value="other"
+                                    t-att-selected="'selected' if values['category'] == 'other' else None">
+                                Other
+                            </option>
+                        </select>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_feedback_subject">Subject</label>
+                        <input type="text" id="gsms_feedback_subject" name="subject" class="o_gsms_form_input"
+                               required="required" t-att-value="values['subject']"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_feedback_description">Description</label>
+                        <textarea id="gsms_feedback_description" name="description" class="o_gsms_form_input"
+                                  rows="5" required="required"><t t-esc="values['description']"/></textarea>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_feedback_images">Photos (optional)</label>
+                        <input type="file" id="gsms_feedback_images" name="images" class="o_gsms_form_input"
+                               accept="image/*" multiple="multiple"/>
+                    </div>
+                    <div class="o_gsms_btn_row">
+                        <button type="submit"
+                                class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg">
+                            Submit
+                        </button>
+                    </div>
+                </form>
             </div>
         </t>
     </template>

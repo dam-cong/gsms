@@ -15,6 +15,7 @@ data model/security.
     'depends': ['gsms_core', 'website', 'bus'],
     'data': [
         'views/gsms_website_templates.xml',
+        'views/gsms_login_templates.xml',
     ],
     'assets': {
         'web.assets_frontend': [

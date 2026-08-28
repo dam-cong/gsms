@@ -54,5 +54,23 @@
             (LOPxxxxxx) không bị ảnh hưởng; xem docs mục 13.
         -->
 
+        <!--
+            Mã phiếu góp ý/phản ánh (Giai đoạn 7', chốt với người dùng
+            2026-08-28): TICKET-<YYMMDD>-<STT 3 số>, vd TICKET-260828-001.
+            STT là bộ đếm chung tăng dần (no_gap, giống MSHS/GLV/LOP —
+            không reset theo ngày, tránh phức tạp hoá bằng date_range của
+            ir.sequence khi chưa có nhu cầu cụ thể).
+        -->
+        <record id="seq_gsms_feedback" model="ir.sequence">
+            <field name="name">Feedback Ticket No.</field>
+            <field name="code">gsms.feedback</field>
+            <field name="prefix">TICKET-%(y)s%(month)s%(day)s-</field>
+            <field name="padding">3</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">no_gap</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
     </data>
 </odoo>

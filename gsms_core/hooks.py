@@ -62,6 +62,16 @@ FIELD_DESCRIPTION_FIXES = {
     ('gsms.notification', 'sent_date'): 'Ngày gửi',
     ('gsms.notification', 'recipient_count'): 'Số người nhận',
     ('gsms.notification', 'read_count'): 'Số đã đọc',
+    ('gsms.feedback', 'code'): 'Mã phiếu',
+    ('gsms.feedback', 'subject'): 'Tiêu đề',
+    ('gsms.feedback', 'description'): 'Nội dung',
+    ('gsms.feedback', 'category'): 'Phân loại',
+    ('gsms.feedback', 'state'): 'Trạng thái',
+    ('gsms.feedback', 'user_id'): 'Người gửi',
+    ('gsms.feedback', 'assigned_user_id'): 'Người phụ trách',
+    ('gsms.feedback', 'image_ids'): 'Hình ảnh đính kèm',
+    ('gsms.report.card', 'submitted_date'): 'Ngày nộp',
+    ('gsms.report.card', 'approved_date'): 'Ngày duyệt',
     ('res.partner', 'gsms_student_ids'): 'Thiếu nhi',
     ('res.partner', 'relationship'): 'Quan hệ',
     ('res.partner', 'student_count'): 'Số thiếu nhi',
@@ -88,6 +98,7 @@ MODEL_NAME_FIXES = {
     'gsms.conduct': 'Hạnh kiểm',
     'gsms.report.card': 'Học bạ',
     'gsms.notification': 'Thông báo',
+    'gsms.feedback': 'Góp ý & Phản ánh',
 }
 
 MENU_NAME_FIXES = {
@@ -102,6 +113,7 @@ MENU_NAME_FIXES = {
     'menu_galilee_report_cards': 'Học bạ',
     'menu_galilee_notifications': 'Thông báo',
     'menu_galilee_report_cards_pending': 'Học bạ cần duyệt',
+    'menu_galilee_feedback': 'Góp ý & Phản ánh',
 }
 
 ACTION_WINDOW_NAME_FIXES = {
@@ -114,6 +126,7 @@ ACTION_WINDOW_NAME_FIXES = {
     'action_gsms_report_card': 'Học bạ',
     'action_gsms_notification': 'Thông báo',
     'action_gsms_report_card_pending': 'Học bạ cần duyệt',
+    'action_gsms_feedback': 'Góp ý & Phản ánh',
 }
 
 ACTION_REPORT_NAME_FIXES = {
@@ -156,6 +169,15 @@ SELECTION_FIXES = {
     ('gsms.report.card', 'academic_rank', 'good'): 'Khá',
     ('gsms.report.card', 'academic_rank', 'average'): 'Trung bình',
     ('gsms.report.card', 'academic_rank', 'weak'): 'Yếu',
+    ('gsms.feedback', 'category', 'academic'): 'Học vụ',
+    ('gsms.feedback', 'category', 'pastoral'): 'Mục vụ',
+    ('gsms.feedback', 'category', 'youth_group'): 'Sinh hoạt xứ đoàn',
+    ('gsms.feedback', 'category', 'technical'): 'Kỹ thuật',
+    ('gsms.feedback', 'category', 'other'): 'Khác',
+    ('gsms.feedback', 'state', 'new'): 'Mới',
+    ('gsms.feedback', 'state', 'in_progress'): 'Đang xử lý',
+    ('gsms.feedback', 'state', 'resolved'): 'Đã giải quyết',
+    ('gsms.feedback', 'state', 'closed'): 'Đã đóng',
 }
 
 # Cụm nguồn -> tiếng Việt, áp dụng bằng cách thay thế chuỗi con lên TỪNG
@@ -201,6 +223,16 @@ VIEW_TERM_REPLACEMENTS = {
         'Những người chưa đọc thông báo này',
     'Partners who have read this notification':
         'Những người đã đọc thông báo này',
+    'Search Feedback': 'Tìm kiếm Góp ý & Phản ánh',
+    'Feedback': 'Góp ý & Phản ánh',
+    'In Progress': 'Đang xử lý',
+    'Resolved': 'Đã giải quyết',
+    'Closed': 'Đã đóng',
+    'Start': 'Bắt đầu xử lý',
+    'Resolve': 'Giải quyết',
+    'Close': 'Đóng',
+    'Reopen': 'Mở lại',
+    'New': 'Mới',
 }
 
 VIEW_XMLIDS = [
@@ -214,6 +246,7 @@ VIEW_XMLIDS = [
     'view_gsms_notification_tree', 'view_gsms_notification_form',
     'view_gsms_notification_search',
     'view_gsms_res_config_settings_form', 'view_company_form_inherit_gsms_core',
+    'view_gsms_feedback_list', 'view_gsms_feedback_form', 'view_gsms_feedback_search',
 ]
 
 

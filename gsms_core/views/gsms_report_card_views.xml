@@ -60,6 +60,8 @@
                                    decoration-warning="academic_rank == 'average'"
                                    decoration-danger="academic_rank == 'weak'"/>
                             <field name="conclusion"/>
+                            <field name="submitted_date" invisible="not submitted_date"/>
+                            <field name="approved_date" invisible="not approved_date"/>
                         </group>
                     </group>
                     <notebook>

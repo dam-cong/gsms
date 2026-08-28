@@ -15,6 +15,7 @@ from . import gsms_grade
 from . import gsms_conduct
 from . import gsms_report_card
 from . import gsms_notification
+from . import gsms_feedback
 from . import res_partner
 from . import res_users
 from . import res_company

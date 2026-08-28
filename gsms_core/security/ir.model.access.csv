@@ -121,3 +121,10 @@ access_gsms_dashboard_super_admin,gsms.dashboard.super_admin,model_gsms_dashboar
 access_gsms_dashboard_school_admin,gsms.dashboard.school_admin,model_gsms_dashboard,gsms_core.group_school_admin,1,1,1,1
 access_gsms_dashboard_cha_xu,gsms.dashboard.cha_xu,model_gsms_dashboard,gsms_core.group_cha_xu,1,1,1,1
 access_gsms_dashboard_truong_xu_doan,gsms.dashboard.truong_xu_doan,model_gsms_dashboard,gsms_core.group_truong_xu_doan,1,1,1,1
+access_gsms_feedback_super_admin,gsms.feedback.super_admin,model_gsms_feedback,gsms_core.group_super_admin,1,1,1,0
+access_gsms_feedback_school_admin,gsms.feedback.school_admin,model_gsms_feedback,gsms_core.group_school_admin,1,1,1,0
+access_gsms_feedback_cha_xu,gsms.feedback.cha_xu,model_gsms_feedback,gsms_core.group_cha_xu,1,1,1,0
+access_gsms_feedback_truong_xu_doan,gsms.feedback.truong_xu_doan,model_gsms_feedback,gsms_core.group_truong_xu_doan,1,1,1,0
+access_gsms_feedback_teacher,gsms.feedback.teacher,model_gsms_feedback,gsms_core.group_teacher,1,0,1,0
+access_gsms_feedback_student,gsms.feedback.student,model_gsms_feedback,gsms_core.group_student,1,0,1,0
+access_gsms_feedback_parent,gsms.feedback.parent,model_gsms_feedback,gsms_core.group_parent,1,0,1,0

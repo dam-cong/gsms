@@ -151,7 +151,15 @@
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0.75rem;
     flex: 1;
-    min-height: 0;
+    // Sàn chiều cao tối thiểu — thiếu dòng này, khi 2 card cố định
+    // 280px (Attendance Trend/Sacrament Progress) chiếm hết chỗ trong
+    // viewport thấp, khối 2x2 này (flex:1, không flex-shrink:0) bị ép
+    // co gần về 0, kéo theo doughnut (aspect-ratio:1) co theo xuống vài
+    // chục px — chữ placeholder tràn lên cạnh tiêu đề (đã xảy ra thực
+    // tế). 480px đủ cho 2 hàng x (doughnut 220px + tiêu đề/padding).
+    // Container cha (.o_gsms_dashboard_container) đã overflow-y:auto
+    // sẵn — viewport quá thấp thì cuộn, không bóp méo nội dung.
+    min-height: 480px;
 }
 
 .o_gsms_grid_cell {
@@ -232,12 +240,14 @@
     overflow-x: hidden;
 
     canvas { width: 100% !important; }
+}
 
-    &.o_gsms_chart_empty {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
+// Modifier dùng chung cho mọi wrap biểu đồ (doughnut/line/ranking) khi
+// không có dữ liệu — căn giữa placeholder thay vì để canvas trống trơn.
+.o_gsms_chart_empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .o_gsms_chart_placeholder {
@@ -387,6 +397,79 @@
 .o_gsms_chart_card_wide {
     flex-shrink: 0;
     height: 280px;
+}
+
+// Hàng 2 card cố định cạnh nhau (Conclusion/Subject Average, Report
+// Cards Aging/Grade Entry Rate — Phase 2 mục 16.10) — khác .o_gsms_grid
+// (lưới 2x2 co giãn theo viewport): đây chỉ là 1 hàng đơn, mỗi card giữ
+// nguyên height cố định của .o_gsms_chart_card_wide, không cần
+// min-height riêng.
+.o_gsms_row_2col {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+
+    > .o_gsms_chart_card { flex: 1 1 300px; min-width: 0; }
+}
+
+// Report Cards Aging — 3 hàng bucket đơn giản (không phải Chart.js)
+.o_gsms_aging_wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.o_gsms_aging_row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0.6rem;
+    background: #f8fafc;
+    border-radius: 8px;
+
+    &.o_gsms_aging_row_danger {
+        background: #fef2f2;
+        .o_gsms_aging_value { color: #dc2626; }
+    }
+}
+
+.o_gsms_aging_label {
+    font-size: 0.8rem;
+    color: #475569;
+}
+
+.o_gsms_aging_value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.o_gsms_aging_avg {
+    font-size: 0.75rem;
+    color: #64748b;
+    text-align: center;
+    margin-top: 0.25rem;
+}
+
+// Grade Entry Rate — số lớn + nhãn phụ, cùng tinh thần stat card
+.o_gsms_entry_rate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.o_gsms_entry_rate_value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.o_gsms_entry_rate_label {
+    font-size: 0.8rem;
+    color: #64748b;
 }
 
 .o_gsms_line_wrap {

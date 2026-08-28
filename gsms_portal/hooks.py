@@ -71,6 +71,24 @@ VIEW_TERM_REPLACEMENTS = {
     'Version': 'Phiên bản',
     'Support Email': 'Email hỗ trợ',
     'Hotline': 'Đường dây nóng',
+    # get_trans_terms() trả về term với entity XML CHƯA decode (xác minh
+    # qua odoo shell 2026-08-28) — phải khớp đúng '&amp;' literal, không
+    # phải ký tự '&' thật, khác với các key khác trong dict này (không
+    # chứa dấu &).
+    'Feedback &amp; Suggestions': 'Góp ý & Phản ánh',
+    'New Feedback': 'Góp ý mới',
+    'Category': 'Phân loại',
+    'Subject': 'Tiêu đề',
+    'Description': 'Nội dung',
+    '-- Select --': '-- Chọn --',
+    'Academic': 'Học vụ',
+    'Pastoral': 'Mục vụ',
+    'Youth Group Activities': 'Sinh hoạt xứ đoàn',
+    'Technical': 'Kỹ thuật',
+    'Other': 'Khác',
+    'No feedback yet.': 'Bạn chưa có phản ánh nào.',
+    'Photos (optional)': 'Hình ảnh (không bắt buộc)',
+    'Submitted on': 'Đã gửi lúc',
 }
 
 VIEW_XMLIDS = [
@@ -82,6 +100,7 @@ VIEW_XMLIDS = [
     'gsms_notifications', 'gsms_notification_new',
     'gsms_notification_detail', 'nav_item_notifications_content',
     'gsms_about', 'gsms_legal',
+    'gsms_feedback_list', 'gsms_feedback_new', 'gsms_feedback_detail',
 ]
 
 

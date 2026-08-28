@@ -602,3 +602,18 @@ msgstr ""
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "weak"
 msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid "Please sign in to continue."
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_signup_form
+msgid "Please enter your details to sign up."
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_reset_password_form
+msgid "Enter your email to reset your password."
+msgstr ""

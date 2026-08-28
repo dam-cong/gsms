@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Restyle /web/login, /web/signup, /web/reset_password (dùng chung
+         web.login_layout) theo hệ thống thiết kế GSMS — xem
+         docs/giai-doan-6-ve-chung-toi-ban-quyen.md mục 7. Module `website`
+         (dependency của gsms_portal) ghi đè web.login_layout để bọc trong
+         website.layout (chrome menu/footer công khai); priority cao hơn
+         (30 > 20) để thay thế node đó bằng layout riêng GSMS: 1 card duy
+         nhất căn giữa (logo nhỏ trên đầu + nội dung form), cùng cơ chế
+         gsms_portal.layout đã dùng cho /gsms/* (gọi thẳng
+         web.frontend_layout, không kế thừa website.layout). -->
+    <template id="gsms_login_layout" name="GSMS Login Layout" inherit_id="web.login_layout" priority="30">
+        <xpath expr="t[@t-call]" position="replace">
+            <t t-call="web.frontend_layout">
+                <t t-set="no_header" t-value="True"/>
+                <t t-set="no_footer" t-value="True"/>
+                <div class="o_gsms_page o_gsms_login_page">
+                    <div class="o_gsms_login_card">
+                        <div class="o_gsms_login_logo_wrap">
+                            <img t-attf-src="/web/binary/company_logo{{ '?dbname='+db if db else '' }}"
+                                 alt="" class="o_gsms_login_logo"
+                                 onerror="this.style.display='none'"/>
+                        </div>
+                        <t t-out="0"/>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Màn Login (web.login): thêm tiêu đề + icon trong ô Username/
+         Password, nút submit đổi màu qua CSS scoped .o_gsms_login_page
+         (không đụng .o_gsms_btn_primary dùng chung toàn Portal). -->
+    <template id="gsms_login_form" name="GSMS Login Form" inherit_id="web.login">
+        <xpath expr="//form[@role='form']" position="before">
+            <div class="o_gsms_login_head">
+                <h1 class="o_gsms_login_title">Log in</h1>
+                <p class="o_gsms_login_subtitle">Please sign in to continue.</p>
+            </div>
+        </xpath>
+        <xpath expr="//input[@id='login']" position="replace">
+            <div class="input-group">
+                <span class="input-group-text o_gsms_input_icon"><i class="fa fa-user" aria-hidden="true"/></span>
+                <input type="text" placeholder="Enter your email" name="login" t-att-value="login" id="login"
+                       class="form-control" required="required" autocapitalize="off" autocomplete="username"/>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('input-group')]/input[@id='password']" position="before">
+            <span class="input-group-text o_gsms_input_icon"><i class="fa fa-lock" aria-hidden="true"/></span>
+        </xpath>
+    </template>
+
+    <!-- Màn Sign up (auth_signup.signup): chỉ thêm tiêu đề — tái dùng
+         nguyên chuỗi "Sign up" đã có sẵn bản dịch tiếng Việt ở module lõi
+         auth_signup (msgid "Sign up" -> "Đăng ký"), không tạo msgid mới
+         trùng nghĩa. -->
+    <template id="gsms_signup_form" name="GSMS Signup Form" inherit_id="auth_signup.signup">
+        <xpath expr="//form[hasclass('oe_signup_form')]" position="before">
+            <div class="o_gsms_login_head">
+                <h1 class="o_gsms_login_title">Sign up</h1>
+                <p class="o_gsms_login_subtitle">Please enter your details to sign up.</p>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Màn Reset Password (auth_signup.reset_password): chỉ thêm tiêu
+         đề — tái dùng chuỗi "Reset Password" đã có bản dịch ở auth_signup. -->
+    <template id="gsms_reset_password_form" name="GSMS Reset Password Form" inherit_id="auth_signup.reset_password">
+        <xpath expr="//div[@id='oe_structure_reset_password_top']" position="after">
+            <div class="o_gsms_login_head">
+                <h1 class="o_gsms_login_title">Reset Password</h1>
+                <p class="o_gsms_login_subtitle">Enter your email to reset your password.</p>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

@@ -1,7 +1,7 @@
 # Giai đoạn 9' — Bổ sung Kanban/Calendar cho Admin
 
-> **Trạng thái:** Đã xác nhận (2026-08-16) — sẵn sàng triển khai, kế
-> hoạch chi tiết ở mục 6. **Chưa code.**
+> **Trạng thái:** Đã triển khai (2026-08-28) — đã verify bằng mắt trong
+> browser thật, test pass (236 tests, 0 failed).
 
 Tài liệu tham khảo: [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) mục 7,
 `CLAUDE.md` mục 3.1/3.2/9, [giai-doan-5-bao-cao-dashboard.md](giai-doan-5-bao-cao-dashboard.md)
@@ -174,3 +174,119 @@ chỉ là loại view khác trên cùng model, dùng đúng quyền `read` hiệ
    (`gsms.report.card`/`gsms.feedback`): Kanban chỉ để xem, tắt kéo-thả
    — dù đã verify việc kéo-thả không thực sự bypass được bảo mật (nhờ
    `write()` guard sẵn có), vẫn tắt để tránh trải nghiệm lỗi khó hiểu.
+
+## 8. Đã code (2026-08-28)
+
+### 8.1 Chi tiết đã triển khai
+
+- **Kanban `gsms.class`** (`view_gsms_class_kanban`): thẻ hiện
+  `name`/`ms_lop`, badge `level_id`, `academic_year_id`, tags
+  `class_teacher_ids`, badge `student_count`/`teacher_count`. Action
+  `action_gsms_class` → `view_mode = 'kanban,list,form'`,
+  `context = {'search_default_group_by_level': 1}` (dùng lại filter
+  `group_by_level` đã có sẵn trong search view — không thêm filter mới).
+- **Kanban `gsms.student`**: thẻ hiện `name`/`mshs`, badge `state` (4
+  màu theo đúng Selection, khớp list view hiện có), tags
+  `enrollment_ids`, badge `guardian_count`/`attendance_count`. Action →
+  `context = {'search_default_group_by_state': 1}`.
+- **Kanban `gsms.teacher`**: thẻ hiện `name`/`ms_gv`, badge `state`,
+  `phone`/`email`, badge `class_count`. Action →
+  `context = {'search_default_group_by_state': 1}`.
+- **Calendar `gsms.session.instance`** (`view_gsms_session_instance_calendar`):
+  `date_start="date"`, `color="state"`, `quick_create="0"` (đúng mục
+  4.4 — tắt quick-create, tránh tạo thiếu field `session_id` bắt buộc).
+  Action → `view_mode = 'list,calendar,form'`.
+
+### 8.2 Sai khác so với thiết kế ban đầu (mục 4.1/4.2) — quyết định lúc code
+
+- **Không lọc `class_teacher_ids` chỉ còn "giáo viên chủ nhiệm"** như
+  mục 4.1 đề xuất — đã rà soát: Odoo Kanban (view arch tĩnh, không sửa
+  model) không có cách filter hiển thị 1 field One2many theo điều kiện
+  sub-field (vd. `role == 'homeroom'`) mà không thêm field/view mới
+  ngoài phạm vi "0 model/field mới" đã chốt ở mục 3 — không tìm thấy
+  tiền lệ nào cho cách làm này trong core Odoo (`grep` toàn bộ
+  `odoo/addons/*/views/*.xml`). Thay vào đó: hiện **toàn bộ**
+  `class_teacher_ids` dạng tags (cả homeroom lẫn assistant) — vẫn đúng
+  tinh thần "hiển thị giáo viên của lớp trên thẻ", chỉ khác là không lọc
+  riêng vai trò. Tương tự cho `enrollment_ids` trên thẻ Student (hiện
+  tag "Tên học sinh - Tên lớp" thay vì chỉ tên lớp, do nhãn hiển thị của
+  `gsms.enrollment` ghép cả 2 tên).
+- **Nhãn text tĩnh trên thẻ Kanban** ("Students"/"Teachers"/
+  "Guardians"/"Attendance"/"Classes" cạnh icon, thêm để sửa cảnh báo
+  accessibility "`<i>` fa-icon phải có title") **để tiếng Anh, không
+  đưa vào `.po`** — đã rà soát: mọi view Admin khác trong `gsms_core`
+  (list/form/search — filter string, button string...) đều chưa từng
+  được dịch (chỉ dashboard JS/Portal/report PDF có bản dịch), đúng tinh
+  thần `CLAUDE.md` mục 4 "Admin dùng Odoo Web Client gốc" — nhất quán
+  với hiện trạng, không tạo ngoại lệ riêng cho 4 nhãn này.
+
+### 8.3 Kiểm thử
+
+- `gsms_core/tests/test_giai_doan_9_kanban_calendar.py` (mới, 10 test):
+  xác nhận `view_mode` của 4 action, 4 view mới đăng ký đúng
+  `type`/`model`, đọc được field Kanban dùng với dữ liệu thật, calendar
+  dùng đúng field `date`.
+- Phát hiện phụ khi chạy full suite: `test_get_grade_entry_rate`
+  (thêm ở Giai đoạn 5 Phase 2) giả định sai "0 môn học có sẵn cho khối
+  Khai Tâm" — vỡ giả định sau khi seed dữ liệu học vụ demo (tạo môn thật
+  cho khối này). Đã sửa test để lấy động số môn hiện có thay vì giả định
+  cố định (không liên quan Kanban/Calendar, chỉ là data-dependency giữa
+  2 lần làm việc).
+- `-u gsms_core,gsms_portal --test-enable --stop-after-init`: **0
+  failed, 0 error(s) of 232 tests** — chạy 2 lần liên tiếp ổn định.
+- **Chưa verify bằng mắt trong browser thật** (không có công cụ browser
+  automation) — cần người dùng tự mở `localhost:8019/odoo` → Classes/
+  Students/Teachers (chuyển sang tab Kanban) và Session Instances
+  (tab Calendar), xác nhận hiển thị đúng, không lỗi JS, trước khi coi
+  mục này "Đã triển khai" hoàn tất theo đúng mục 6 `CLAUDE.md`.
+
+### 8.4 Bổ sung theo yêu cầu người dùng (2026-08-28)
+
+- **Filter mặc định "Năm học hiện tại"** cho Kanban `gsms.class` (dùng
+  lại `filter_current_year` có sẵn) và `gsms.student` (thêm filter mới
+  `filter_current_year`, domain
+  `enrollment_ids.class_id.academic_year_id.is_current` — student không
+  có field năm học trực tiếp, chỉ có qua enrollment). Set qua
+  `search_default_filter_current_year: 1` trong context của action,
+  cùng với `search_default_group_by_*` đã có. **Không** áp dụng cho
+  `gsms.teacher` — theo đúng quyết định thiết kế đã chốt ở Giai đoạn 5'
+  (giáo lý viên là thực thể xuyên năm, không gắn 1 năm học cụ thể).
+- **Calendar cho menu "Attendance"** (`gsms.attendance`, action chính
+  đang dùng cho menu điểm danh) — `view_gsms_attendance_calendar`:
+  `date_start="date"` (field `date` có sẵn, related lưu từ
+  `session_instance_id.date`), `color="state"`, `quick_create="0"`,
+  `class_id` khai báo `filters="1"` (sidebar lọc theo lớp, cùng pattern
+  `holiday_status_id` ở `hr_leave_view_dashboard` lõi Odoo). Action →
+  `view_mode = 'list,calendar,pivot,graph,form'`.
+- Test: thêm 2 test (`test_action_attendance_has_calendar_view_mode`,
+  `test_attendance_calendar_view_registered`).
+
+### 8.5 Bổ sung theo yêu cầu người dùng (2026-08-28, vòng 2) — Calendar cho "Sessions"
+
+Ban đầu (mục 8.4) quyết định **không** thêm Calendar cho `gsms.session`
+(lịch học hàng tuần) vì model không có field ngày cụ thể — chỉ có
+`weekday` + `time_start`/`time_end` (template lặp lại), khác
+`gsms.session.instance` (buổi học thực tế theo ngày, đã có Calendar).
+Người dùng yêu cầu lại — đã hỏi rõ hướng làm (3 lựa chọn: dùng
+`date_start` sẵn có làm mốc / thêm recurrence thật kiểu `calendar.event`
+/ bỏ qua, chỉ dùng Session Instances) — **đã chọn: dùng `date_start`**
+(ngày bắt đầu hiệu lực, field có sẵn, không sửa model):
+
+- `view_gsms_session_calendar`: `date_start="date_start"`,
+  `color="class_id"` (phân biệt lịch của từng lớp), `quick_create="0"`
+  (session thiếu `class_id`/`term_id` bắt buộc nếu tạo nhanh, cùng lý do
+  đã áp dụng cho `session.instance`/`attendance`), `class_id`
+  khai báo `filters="1"` (sidebar lọc theo lớp).
+- **Giới hạn đã biết** (đúng lựa chọn người dùng, không phải bug): mỗi
+  session chỉ hiện **1 điểm duy nhất** trên Calendar tại đúng
+  `date_start` — **không** tự lặp lại hiển thị mỗi tuần theo `weekday`
+  (Odoo Calendar view không tự suy diễn recurrence nếu model không có
+  hạ tầng rrule/recurrence thật như `calendar.event`). Muốn xem đầy đủ
+  từng buổi học theo từng tuần thực tế, dùng Calendar của "Session
+  Instances" (mục 8.1) — nơi mỗi buổi thực tế đã có bản ghi riêng theo
+  ngày.
+- Action `action_gsms_session` → `view_mode = 'list,calendar,form'`.
+- Test: thêm 2 test (`test_action_session_has_calendar_view_mode`,
+  `test_session_calendar_view_registered`).
+- `-u gsms_core,gsms_portal --test-enable --stop-after-init`: **0
+  failed, 0 error(s) of 236 tests**.

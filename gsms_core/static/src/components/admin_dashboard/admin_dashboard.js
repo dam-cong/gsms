@@ -21,16 +21,22 @@ class GsmsAdminDashboard extends Component {
         this.pieConductRef = useRef("pie-conduct");
         this.linePieTrendRef = useRef("line-trend");
         this.pieAcademicRankRef = useRef("pie-academic-rank");
+        this.pieConclusionRef = useRef("pie-conclusion");
+        this.barSubjectRef = useRef("bar-subject");
         this.pieAttendanceInstance = null;
         this.barRankingInstance = null;
         this.pieConductInstance = null;
         this.lineTrendInstance = null;
         this.pieAcademicRankInstance = null;
+        this.pieConclusionInstance = null;
+        this.barSubjectInstance = null;
         this._pieAttKey = "";
         this._barKey = "";
         this._pieCondKey = "";
         this._lineTrendKey = "";
         this._pieRankKey = "";
+        this._pieConclusionKey = "";
+        this._barSubjectKey = "";
 
         this.currentMonthAnchor = null;
 
@@ -51,6 +57,12 @@ class GsmsAdminDashboard extends Component {
             years: [],
             selectedMonth: { year: 0, month: 0 },
             filters: { levelId: '', yearId: false },
+            yoy: { current: 0, previous: null, delta_pct: null },
+            conclusion: { promoted: 0, reconsider: 0, held_back: 0 },
+            subjectAverage: [],
+            reportCardAging: { buckets: { under_3d: 0, from_3_to_7d: 0, over_7d: 0 }, avg_approval_hours: null },
+            teachersWithoutClass: [],
+            gradeEntryRate: { done: 0, total: 0, pct: null },
         });
 
         onWillStart(async () => {
@@ -77,7 +89,8 @@ class GsmsAdminDashboard extends Component {
             for (const instance of [
                 this.pieAttendanceInstance, this.barRankingInstance,
                 this.pieConductInstance, this.lineTrendInstance,
-                this.pieAcademicRankInstance,
+                this.pieAcademicRankInstance, this.pieConclusionInstance,
+                this.barSubjectInstance,
             ]) {
                 if (instance) instance.destroy();
             }
@@ -94,6 +107,8 @@ class GsmsAdminDashboard extends Component {
         this.renderPieConduct();
         this.renderLineTrend();
         this.renderPieAcademicRank();
+        this.renderPieConclusion();
+        this.renderBarSubject();
     }
 
     async loadFilterOptions() {
@@ -116,17 +131,27 @@ class GsmsAdminDashboard extends Component {
 
     async loadAllData() {
         const kwargs = this._yearLevelKwargs;
-        const [att, summary, concern, cards, ranking, conduct, academicRank, trend, noHomeroom, sacraments] = await Promise.all([
+        const [
+            att, summary, concern, cards, ranking, conduct, academicRank, trend,
+            noHomeroom, sacraments, yoy, conclusion, subjectAverage, aging,
+            teachersWithoutClass, gradeEntryRate,
+        ] = await Promise.all([
             this.orm.call("gsms.dashboard", "get_attendance_by_month", []),
             this.orm.call("gsms.dashboard", "get_summary_counts", [], { year_id: kwargs.year_id }),
             this.orm.call("gsms.dashboard", "get_concern_students", [], kwargs),
             this.orm.call("gsms.dashboard", "get_pending_report_cards", []),
             this.orm.call("gsms.dashboard", "get_class_attendance_ranking", [], { level_id: kwargs.level_id }),
-            this.orm.call("gsms.dashboard", "get_conduct_distribution", []),
+            this.orm.call("gsms.dashboard", "get_conduct_distribution", [], kwargs),
             this.orm.call("gsms.dashboard", "get_academic_rank_distribution", [], kwargs),
             this.orm.call("gsms.dashboard", "get_attendance_trend", [], { year_id: kwargs.year_id }),
             this.orm.call("gsms.dashboard", "get_classes_without_homeroom", [], { year_id: kwargs.year_id }),
             this.orm.call("gsms.dashboard", "get_sacrament_progress", []),
+            this.orm.call("gsms.dashboard", "get_enrollment_yoy", [], { year_id: kwargs.year_id }),
+            this.orm.call("gsms.dashboard", "get_conclusion_distribution", [], { year_id: kwargs.year_id }),
+            this.orm.call("gsms.dashboard", "get_subject_average", [], { year_id: kwargs.year_id }),
+            this.orm.call("gsms.dashboard", "get_pending_report_cards_aging", [], { year_id: kwargs.year_id }),
+            this.orm.call("gsms.dashboard", "get_teachers_without_class", []),
+            this.orm.call("gsms.dashboard", "get_grade_entry_rate", [], { year_id: kwargs.year_id }),
         ]);
         this.state.attendance = att;
         this.currentMonthAnchor = { year: att.year, month: att.month };
@@ -140,6 +165,12 @@ class GsmsAdminDashboard extends Component {
         this.state.trend = trend;
         this.state.classesWithoutHomeroom = noHomeroom;
         this.state.sacraments = sacraments;
+        this.state.yoy = yoy;
+        this.state.conclusion = conclusion;
+        this.state.subjectAverage = subjectAverage;
+        this.state.reportCardAging = aging;
+        this.state.teachersWithoutClass = teachersWithoutClass;
+        this.state.gradeEntryRate = gradeEntryRate;
         await this._loadPrevMonthAttendance();
     }
 
@@ -169,18 +200,33 @@ class GsmsAdminDashboard extends Component {
 
     async _reloadFilteredWidgets() {
         const kwargs = this._yearLevelKwargs;
-        const [summary, concern, academicRank, trend, noHomeroom] = await Promise.all([
+        const [
+            summary, concern, academicRank, trend, noHomeroom, conduct, yoy,
+            conclusion, subjectAverage, aging, gradeEntryRate,
+        ] = await Promise.all([
             this.orm.call("gsms.dashboard", "get_summary_counts", [], { year_id: kwargs.year_id }),
             this.orm.call("gsms.dashboard", "get_concern_students", [], kwargs),
             this.orm.call("gsms.dashboard", "get_academic_rank_distribution", [], kwargs),
             this.orm.call("gsms.dashboard", "get_attendance_trend", [], { year_id: kwargs.year_id }),
             this.orm.call("gsms.dashboard", "get_classes_without_homeroom", [], { year_id: kwargs.year_id }),
+            this.orm.call("gsms.dashboard", "get_conduct_distribution", [], kwargs),
+            this.orm.call("gsms.dashboard", "get_enrollment_yoy", [], { year_id: kwargs.year_id }),
+            this.orm.call("gsms.dashboard", "get_conclusion_distribution", [], { year_id: kwargs.year_id }),
+            this.orm.call("gsms.dashboard", "get_subject_average", [], { year_id: kwargs.year_id }),
+            this.orm.call("gsms.dashboard", "get_pending_report_cards_aging", [], { year_id: kwargs.year_id }),
+            this.orm.call("gsms.dashboard", "get_grade_entry_rate", [], { year_id: kwargs.year_id }),
         ]);
         this.state.summary = summary;
         this.state.concernStudents = concern;
         this.state.academicRank = academicRank;
         this.state.trend = trend;
         this.state.classesWithoutHomeroom = noHomeroom;
+        this.state.conduct = conduct;
+        this.state.yoy = yoy;
+        this.state.conclusion = conclusion;
+        this.state.subjectAverage = subjectAverage;
+        this.state.reportCardAging = aging;
+        this.state.gradeEntryRate = gradeEntryRate;
     }
 
     get monthLabel() {
@@ -206,6 +252,35 @@ class GsmsAdminDashboard extends Component {
 
     get maxConcernSeverity() {
         return Math.max(1, ...this.state.concernStudents.map((s) => s.severity || 1));
+    }
+
+    get hasTrendData() {
+        return this.state.trend.some((r) => r.pct !== null && r.pct !== undefined);
+    }
+
+    get hasAcademicRankData() {
+        const r = this.state.academicRank;
+        return !!(r.excellent || r.good || r.average || r.weak);
+    }
+
+    get hasConductData() {
+        const c = this.state.conduct;
+        return !!(c.good || c.fair || c.average || c.weak);
+    }
+
+    get hasConclusionData() {
+        const c = this.state.conclusion;
+        return !!(c.promoted || c.reconsider || c.held_back);
+    }
+
+    get gradeEntryRateLabel() {
+        const r = this.state.gradeEntryRate;
+        return r.pct !== null && r.pct !== undefined ? r.pct + '%' : '-';
+    }
+
+    get avgApprovalDaysLabel() {
+        const hours = this.state.reportCardAging.avg_approval_hours;
+        return hours !== null && hours !== undefined ? Math.round(hours / 24 * 10) / 10 : null;
     }
 
     async changeMonth(delta) {
@@ -344,7 +419,7 @@ class GsmsAdminDashboard extends Component {
         }
         if (this.lineTrendInstance) { this.lineTrendInstance.destroy(); this.lineTrendInstance = null; }
         const canvas = this.linePieTrendRef.el;
-        if (!canvas || !this.state.trend.length) return;
+        if (!canvas || !this.hasTrendData) return;
         try {
             this._lineTrendKey = JSON.stringify(this.state.trend);
             this.lineTrendInstance = new Chart(canvas, {
@@ -409,6 +484,78 @@ class GsmsAdminDashboard extends Component {
         } catch (e) { console.warn("Pie academic rank failed:", e); }
     }
 
+    renderPieConclusion() {
+        if (this.pieConclusionInstance) {
+            const key = JSON.stringify(this.state.conclusion);
+            if (key === this._pieConclusionKey) return;
+        }
+        if (this.pieConclusionInstance) { this.pieConclusionInstance.destroy(); this.pieConclusionInstance = null; }
+        const canvas = this.pieConclusionRef.el;
+        if (!canvas) return;
+        const c = this.state.conclusion;
+        const data = [c.promoted, c.reconsider, c.held_back].filter(v => v > 0);
+        if (!data.length) return;
+        const labels = [];
+        const colors = [];
+        if (c.promoted) { labels.push(_t("Promoted")); colors.push("#22c55e"); }
+        if (c.reconsider) { labels.push(_t("Reconsider")); colors.push("#f59e0b"); }
+        if (c.held_back) { labels.push(_t("Held Back")); colors.push("#ef4444"); }
+        try {
+            this._pieConclusionKey = JSON.stringify(this.state.conclusion);
+            this.pieConclusionInstance = new Chart(canvas, {
+                type: "doughnut",
+                data: {
+                    labels: labels,
+                    datasets: [{ data, backgroundColor: colors, borderWidth: 0, hoverOffset: 6 }],
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: "bottom", labels: { usePointStyle: true, padding: 10, font: { size: 12 }, color: "#475569", boxWidth: 12 } },
+                    },
+                },
+            });
+        } catch (e) { console.warn("Pie conclusion failed:", e); }
+    }
+
+    renderBarSubject() {
+        if (this.barSubjectInstance) {
+            const key = JSON.stringify(this.state.subjectAverage);
+            if (key === this._barSubjectKey) return;
+        }
+        if (this.barSubjectInstance) { this.barSubjectInstance.destroy(); this.barSubjectInstance = null; }
+        const canvas = this.barSubjectRef.el;
+        if (!canvas || !this.state.subjectAverage.length) return;
+        try {
+            this._barSubjectKey = JSON.stringify(this.state.subjectAverage);
+            const rowHeight = 32;
+            const minHeight = canvas.parentElement.clientHeight || 200;
+            canvas.style.height = Math.max(minHeight, this.state.subjectAverage.length * rowHeight) + "px";
+            this.barSubjectInstance = new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: this.state.subjectAverage.map(r => r.subject_name),
+                    datasets: [{
+                        label: _t("Average Score"),
+                        data: this.state.subjectAverage.map(r => r.avg_score),
+                        backgroundColor: this.state.subjectAverage.map(r =>
+                            r.avg_score >= 8 ? "#0d9488" : r.avg_score >= 6.5 ? "#22c55e"
+                                : r.avg_score >= 5 ? "#f59e0b" : "#ef4444"),
+                        barThickness: 28,
+                    }],
+                },
+                options: {
+                    indexAxis: "y", responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, max: 10, ticks: { color: "#64748b" }, grid: { color: "#f1f5f9" } },
+                        y: { ticks: { color: "#1e293b", font: { weight: "bold", size: 12 } }, grid: { display: false } },
+                    },
+                },
+            });
+        } catch (e) { console.warn("Bar subject failed:", e); }
+    }
+
     sacramentLabel(sacType) {
         const fn = SACRAMENT_LABELS[sacType];
         return fn ? fn() : sacType;
@@ -460,6 +607,13 @@ class GsmsAdminDashboard extends Component {
     openClassForm(id) {
         this.action.doAction({
             type: "ir.actions.act_window", res_model: "gsms.class",
+            res_id: id, view_mode: "form", target: "new",
+        });
+    }
+
+    openTeacherForm(id) {
+        this.action.doAction({
+            type: "ir.actions.act_window", res_model: "gsms.teacher",
             res_id: id, view_mode: "form", target: "new",
         });
     }

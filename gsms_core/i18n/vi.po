@@ -2100,6 +2100,16 @@ msgstr "MSHS"
 msgid "No students of concern."
 msgstr "Không có học sinh cần quan tâm."
 
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_dashboard.py:0
+msgid "Absent %(count)s times"
+msgstr "Vắng %(count)s lần"
+
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_dashboard.py:0
+msgid "Weak conduct"
+msgstr "Hạnh kiểm Yếu"
+
 #. odoo-javascript
 #: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
 msgid "Conduct Distribution"
@@ -2197,8 +2207,88 @@ msgstr "Xu hướng chuyên cần (năm học này)"
 
 #. odoo-javascript
 #: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "No attendance data yet"
+msgstr "Chưa có dữ liệu điểm danh"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
 msgid "Academic Rank Distribution"
 msgstr "Phân bổ học lực"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "No report cards yet"
+msgstr "Chưa có học bạ"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "No conduct records yet"
+msgstr "Chưa có dữ liệu hạnh kiểm"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "vs last year"
+msgstr "so với năm trước"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Teachers Without Class Assignment"
+msgstr "Giáo lý viên chưa được phân lớp"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Conclusion Distribution"
+msgstr "Kết luận lên lớp"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Average Score by Subject"
+msgstr "Điểm trung bình theo môn"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "No grades yet"
+msgstr "Chưa có điểm"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Report Cards Aging"
+msgstr "Học bạ chờ duyệt theo thời gian"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Under 3 days"
+msgstr "Dưới 3 ngày"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "3-7 days"
+msgstr "3-7 ngày"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Over 7 days"
+msgstr "Trên 7 ngày"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Avg. approval time"
+msgstr "Thời gian duyệt trung bình"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "days"
+msgstr "ngày"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "Grade Entry Rate"
+msgstr "Tỷ lệ nhập điểm"
+
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
+msgid "classes complete"
+msgstr "lớp đã nhập đủ"
 
 #. odoo-javascript
 #: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0

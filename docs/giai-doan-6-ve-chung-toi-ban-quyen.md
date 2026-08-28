@@ -267,3 +267,206 @@ tồn tại, translations lưu JSONB inline):
 
 Gom kết quả vào `gsms_portal/README.md` (mục Route + Design system + ghi
 chú Giai đoạn 6').
+
+## 7. Bổ sung — Restyle màn hình đăng nhập `/web/login` (2026-08-28)
+
+> **Trạng thái:** Đã triển khai (2026-08-28)
+
+### 7.1 Context
+
+Khi vào `http://localhost:8019/gsms` chưa đăng nhập, Odoo redirect sang
+`/web/login` (route `/gsms` khai báo `auth='user'` —
+`gsms_portal/controllers/gsms_website.py:25`, đã có test
+`test_unauthenticated_gsms_redirects_to_login`). Người dùng muốn restyle
+màn login này theo phong cách rút ra từ ảnh tham khảo
+`docs/image/9a13cc0bf059737149d27c18885a6f20.webp` (mockup app mobile:
+minh họa trên, card bo tròn, nút pill lớn) — **không dùng ảnh làm literal**
+(đúng nguyên tắc đã áp dụng cho theme "X-Math" ở
+`giai-doan-2-auth-portal-diem-danh.md` mục 1.1), rút phong cách rồi map
+vào token/class GSMS đã có.
+
+Đã điều tra và xác nhận nguyên nhân màn login hiện tại không có branding
+GSMS: `web.login_layout` gốc (`addons/web/views/webclient_templates.xml:110`)
+bị module `website` (dependency bắt buộc của `gsms_portal` qua `website`)
+ghi đè (`addons/website/views/website_templates.xml:1623`, priority 20) để
+bọc login/signup/reset-password trong `website.layout` (chrome menu/footer
+website công khai) — thay vì card trắng gọn của `web`. Đây đúng tình
+huống mà mục 1.1 của giai-doan-2 đã né cho `/gsms/*` (`gsms_portal.layout`
+gọi thẳng `web.frontend_layout`, không kế thừa `website.layout`/
+`portal.portal_layout`) nhưng chưa áp dụng cho login.
+
+CSS `gsms_theme.scss` (bundle `web.assets_frontend`) **đã** load sẵn ở
+`/web/login` (`web.frontend_layout` gọi
+`t-call-assets="web.assets_frontend" t-js="false"` —
+`addons/web/views/webclient_templates.xml:44`), chỉ JS gsms không chạy ở
+đây (gotcha đã ghi ở giai-doan-2) — nghĩa là toàn bộ token
+(`--gsms-primary`...) và class (`.o_gsms_card`, `.o_gsms_btn_primary`...)
+dùng lại được ngay, không cần đăng ký bundle mới cho phần CSS.
+
+**Quyết định đã chốt cùng người dùng (qua `AskUserQuestion`, 2026-08-28):**
+
+1. Khu vực minh họa: dùng **logo công ty phóng to**, không vẽ minh họa
+   mới, không cần asset ngoài.
+2. **Không thêm** toggle "remember me" của ảnh mẫu — chỉ restyle giao
+   diện, không thêm cơ chế session mới ngoài phạm vi yêu cầu.
+3. Áp dụng style mới cho **cả 3 màn** dùng chung `web.login_layout`:
+   Login, Sign up (`auth_signup.signup`), Reset Password — vì đây là 1
+   template layout dùng chung, sửa 1 lần ảnh hưởng cả 3, cần nhất quán
+   thương hiệu thay vì lệch nhau.
+
+### 7.2 Phạm vi thay đổi
+
+Chỉ thêm QWeb template kế thừa (`inherit_id`) + CSS trong `gsms_portal` —
+**không** viết controller/route mới, **không** đổi cơ chế auth (vẫn dùng
+nguyên `/web/login` chuẩn của Odoo, giữ nguyên toàn bộ logic
+auth_signup/captcha/CSRF).
+
+| File | Thay đổi |
+|---|---|
+| `gsms_portal/views/gsms_login_templates.xml` (mới) | Template `inherit_id="web.login_layout"`, `priority="30"` (cao hơn `website.login_layout` priority 20) — thay `expr="t[@t-call]" position="replace"` bằng layout riêng GSMS (bố cục 2 cột: khối thương hiệu trái nền `--gsms-primary-dark` + logo công ty lớn, form phải trong `.o_gsms_card`), cùng cơ chế `gsms_portal.layout` đã dùng (gọi `web.frontend_layout`, `no_header`/`no_footer`). Thêm 1 template nhỏ `inherit_id="web.login"` chỉ thêm class cho nút submit để tái dùng `.o_gsms_btn`. |
+| `gsms_portal/static/src/scss/gsms_theme.scss` | Thêm block mới cuối file: `.o_gsms_login_page`, `.o_gsms_login_split`, `.o_gsms_login_brand`, `.o_gsms_login_panel`/`.o_gsms_login_card`, override scoped `.form-control`/`.btn-primary` bên trong `.o_gsms_login_page` (bo góc, focus border `--gsms-primary`, pill button) — không đụng CSS cũ. |
+| `gsms_portal/__manifest__.py` | Thêm `'views/gsms_login_templates.xml'` vào `'data'` (không cần đổi `'assets'`). |
+| `gsms_portal/tests/test_gsms_website.py` | Thêm test `GET /web/login` trả 200 và HTML chứa `o_gsms_login_page`. |
+
+### 7.3 Thiết kế mobile
+
+Theo `CLAUDE.md` mục 5: bố cục 2 cột chỉ ở `≥768px`; ở mobile khối
+thương hiệu thu gọn thành dải trên cùng (không phải cột trái) để không
+tràn ngang ở 375px — dùng breakpoint đã có convention trong
+`gsms_theme.scss` (`767.98px`).
+
+### 7.4 Kiểm thử / DoD
+
+- `HttpCase`: `GET /web/login` trả 200, HTML chứa class
+  `o_gsms_login_page` (xác nhận layout mới được áp dụng, không rơi về
+  `website.layout` gốc).
+- Không regression flow đăng nhập (login POST vẫn hoạt động, redirect
+  Portal user về `/my` như cũ).
+- Kiểm tra thủ công qua Docker dev (`docker/docker-compose.yml`, quy
+  trình mục 7 `CLAUDE.md` gốc): mở `/web/login`, `/web/signup`,
+  `/web/reset_password` — xác nhận bố cục mới áp dụng nhất quán cả 3
+  trang, responsive đúng ở 375px và ≥1024px, không tràn ngang.
+- Không có regression trên toàn bộ test suite hiện có (`0 failed`).
+- Sau khi verify xong, đổi trạng thái mục 7 này thành "Đã triển khai".
+
+### 7.5 Kết quả verify (2026-08-28)
+
+- Upgrade `gsms_portal` (`-u gsms_portal`) qua Docker dev stack
+  (`_build/docker-compose.yml`) — load XML thành công, không lỗi.
+- `curl /web/login`: HTML chứa `o_gsms_login_page`/`o_gsms_login_split`/
+  `o_gsms_login_brand`/`o_gsms_login_card`/`o_gsms_btn_primary`, **không**
+  còn `oe_website_login_container` (chrome `website.layout` mặc định) —
+  xác nhận override `priority=30` đã thắng bản vá `website.login_layout`
+  (priority 20).
+- `curl /web/reset_password`: cùng layout `o_gsms_login_page` áp dụng
+  nhất quán.
+- `curl /web/signup`: trả `404` — do tính năng đăng ký (`auth_signup`)
+  chưa được bật trong Settings ở DB dev này, **không liên quan** đến thay
+  đổi lần này (route bị chặn từ trước ở tầng controller, chưa tới lúc
+  render template).
+- Test suite `gsms_portal` đầy đủ: **70 tests, 0 failed, 0 error** (bao
+  gồm test mới `test_login_page_uses_gsms_layout`).
+- **Còn lại (chưa làm, không chặn)**: kiểm tra bằng mắt trên trình duyệt
+  thật ở 375px/≥1024px (resize/devtools) và trên thiết bị mobile thật —
+  người dùng tự xem trực tiếp tại `http://localhost:8019/web/login`.
+
+### 7.6 Redesign lần 2 (2026-08-28) — bám sát ảnh tham khảo hơn
+
+Người dùng phản hồi kết quả 7.1-7.5 (layout 2 cột full-height + logo bị
+vỡ ảnh) lệch quá xa ảnh tham khảo, yêu cầu bám sát hơn về **màu chủ đạo,
+bố cục, nội dung** — không chỉ rút "tinh thần" chung chung. Redesign lại:
+
+- **Bố cục**: bỏ layout 2 cột full-height (`o_gsms_login_split`/
+  `o_gsms_login_brand`/`o_gsms_login_panel`) — đổi thành **1 card duy
+  nhất căn giữa trang** (max-width 400px, bo góc 20px, shadow), đúng cấu
+  trúc từng màn trong ảnh tham khảo (mỗi màn = 1 khối card độc lập, không
+  phải bổ dọc thành 2 nửa màn hình).
+- **Logo**: chuyển vào bên trong card (không còn dải màu riêng), thu nhỏ
+  (`max-height: 56px`), thêm `onerror="this.style.display='none'"` để ẩn
+  gọn nếu ảnh lỗi thay vì hiện icon vỡ ảnh to như trước.
+- **Màu chủ đạo nút submit**: đổi từ `--gsms-primary` (xanh sáng) sang
+  `--gsms-footer-bg` (navy đậm `#0B2447`, token có sẵn trong hệ thống) —
+  bám sát tông màu tối của nút trong ảnh tham khảo, đồng thời không đụng
+  `.o_gsms_btn_primary` dùng chung cho các nút hành động chính khắp
+  `/gsms/*` (chỉ scope trong `.o_gsms_login_card .oe_login_buttons
+  button.btn-primary`).
+- **Nội dung**: thêm tiêu đề + phụ đề trên mỗi màn (theo đúng ảnh mẫu:
+  "Login"/"Please Sign in to continue.", "Register"/"Please register to
+  login.") — tái dùng nguyên chuỗi lõi Odoo đã có bản dịch tiếng Việt
+  (`web` msgid "Log in" → "Đăng nhập", `auth_signup` msgid "Sign up" →
+  "Đăng ký", "Reset Password" → "Đặt lại mật khẩu") cho tiêu đề, chỉ thêm
+  3 msgid mới cho phần phụ đề vào `gsms_portal/i18n/vi.po` +
+  `gsms_portal.pot`.
+- **Icon trong ô nhập** (chỉ màn Login — trọng tâm phản hồi): thêm icon
+  `fa-user`/`fa-lock` bên trái ô Username/Password qua Bootstrap
+  `input-group` (tái dùng đúng pattern đã có sẵn ở nút hiện/ẩn mật khẩu
+  trong `web.login`), không viết CSS định vị icon tùy biến.
+- **File thay đổi thêm**: `gsms_portal/views/gsms_login_templates.xml`
+  (3 template mới: `gsms_login_form` sửa `web.login`, `gsms_signup_form`
+  sửa `auth_signup.signup`, `gsms_reset_password_form` sửa
+  `auth_signup.reset_password`), `gsms_theme.scss` (viết lại toàn bộ block
+  login), `gsms_portal/i18n/vi.po` + `.pot` (3 msgid phụ đề mới).
+- **Gotcha phát hiện lúc code**: xpath `//form[hasclass('oe_login_form')]`
+  **không match** được trên `web.login` vì class của form đó là
+  `t-attf-class="oe_login_form ..."` (dynamic), không phải `class` tĩnh —
+  `hasclass()` chỉ đọc được thuộc tính `class` tĩnh lúc parse view, không
+  render `t-attf-class`. Phải đổi sang `//form[@role='form']` (thuộc tính
+  tĩnh, duy nhất trong `web.login`) để xpath tìm thấy node.
+- **Verify**: upgrade `gsms_portal` thành công, `curl /web/login` xác
+  nhận `o_gsms_login_title`/`o_gsms_login_subtitle`/`o_gsms_input_icon`
+  hiện diện; `curl /web/reset_password` xác nhận tiêu đề "Reset Password"
+  + phụ đề đúng. Test suite `gsms_portal`: **70 tests, 0 failed, 0
+  error**.
+- **Còn lại (chưa làm, không chặn)**: người dùng tự xem lại trực tiếp tại
+  `http://localhost:8019/web/login` để xác nhận đã đủ sát ảnh tham khảo
+  trước khi đóng mục này; icon trong ô nhập chưa áp dụng cho màn Sign
+  up/Reset Password (chỉ có ở Login) — mở rộng sau nếu người dùng yêu
+  cầu.
+
+### 7.7 Gotcha hạ tầng — CSS bundle 500 do quyền file filestore (2026-08-28)
+
+Sau redesign lần 2, người dùng báo trang **mất toàn bộ style** (font mặc
+định trình duyệt, không Bootstrap) — không phải do SCSS/template, mà do
+`GET /web/assets/.../web.assets_frontend.min.css` trả **500**:
+```
+PermissionError: [Errno 13] Permission denied:
+  '.../_build/data_dir/filestore/odoo19/checklist/b2/...'
+```
+Nguyên nhân: lệnh upgrade module chạy qua `docker run --user root` (đúng
+hướng dẫn skill `run` mục "Upgrade a module") tạo/ghi file trong
+`_build/data_dir/filestore` với owner `root`; khi container Odoo chạy
+lại bằng user thường cần dọn attachment cũ để build lại bundle CSS, bị
+`Permission denied` → **toàn bộ site mất CSS**, không riêng `/web/login`.
+Đã sửa bằng cách `chmod -R 777 _build/data_dir` (qua 1 container chạy
+`--user root`, tương đương host root) rồi restart. **Ghi chú cho lần
+upgrade sau**: sau bất kỳ `docker run --user root ... -u <module>`, nên
+chạy lại bước `chmod -R 777 _build/data_dir` trước khi restart container
+chạy bằng user thường, để tránh lặp lại lỗi này.
+
+Nhân tiện phát hiện `res.company` DB dev chưa có logo thật — ảnh hiển thị
+ở `o_gsms_login_logo` là placeholder mặc định "Your logo" của Odoo (file
+ảnh thật, không phải lỗi tải ảnh); sẽ hiển thị đúng khi Admin upload logo
+thật ở Settings → Companies.
+
+### 7.8 Fix ngoài phạm vi — bug JS có sẵn `GsmsPushEnable` (2026-08-28)
+
+Trong lúc người dùng xem lại `/gsms/account` (Giai đoạn 4', không liên
+quan login), gặp lỗi console:
+```
+Uncaught Promise > Selector missing for key t-on-click in dynamicContent
+(interaction 'GsmsPushEnable').
+```
+Bug **có sẵn từ trước** (không do redesign login gây ra) ở
+`gsms_portal/static/src/js/gsms_notification.js`: class `GsmsPushEnable`
+khai báo sai cấu trúc `dynamicContent` của framework `Interaction`
+(Odoo 19) — viết thẳng `{ 't-on-click': this.onClick }` thay vì bọc
+trong selector như class `GsmsNotificationCompose` ngay phía trên làm
+đúng (`{ '[name="scope"]': { 't-on-change': ... } }`). `dynamicContent`
+yêu cầu dạng `{ selector: { directive: handler } }`; `_root` là selector
+đặc biệt của framework trỏ về chính element gốc (`this.el`) — xem
+`addons/web/static/src/public/interaction.js:67`.
+
+Đã sửa: `dynamicContent = { '_root': { 't-on-click': this.onClick } }`.
+Restart Odoo, xác nhận bundle `web.assets_frontend_lazy.min.js` được
+build lại (hash đổi). Không cần `-u` module vì chỉ sửa JS, không đổi
+view/data.

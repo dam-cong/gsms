@@ -827,3 +827,101 @@ class GsmsWebsite(http.Controller):
     def notifications_push_register(self, **kwargs):
         request.env['mail.push.device'].register_devices(**kwargs)
         return {'ok': True}
+
+    # ====================================================================
+    # Giai đoạn 7' — Góp ý / Khiếu nại (xem docs/giai-doan-7-gop-y-phan-anh.md)
+    # ====================================================================
+
+    # Whitelist MIME type ảnh đính kèm — chặn upload file khác (vd. SVG có
+    # thể chứa script, hay file thực thi đội lốt ảnh qua Content-Type giả).
+    _FEEDBACK_IMAGE_MIMETYPES = {'image/jpeg', 'image/png', 'image/webp', 'image/gif'}
+
+    def _save_feedback_images(self, feedback):
+        # sudo(): submitter Portal chỉ có perm_create trên gsms.feedback,
+        # không có quyền tạo ir.attachment theo ACL chuẩn — record vừa
+        # tạo thuộc chính request này (feedback.id không nhận từ input
+        # người dùng) nên gắn attachment vào đây là an toàn.
+        for image in request.httprequest.files.getlist('images'):
+            if not image or not image.filename:
+                continue
+            if image.mimetype not in self._FEEDBACK_IMAGE_MIMETYPES:
+                continue
+            request.env['ir.attachment'].sudo().create({
+                'name': image.filename,
+                'res_model': 'gsms.feedback',
+                'res_id': feedback.id,
+                'datas': base64.b64encode(image.read()),
+                'mimetype': image.mimetype,
+            })
+
+    @http.route('/gsms/feedback', type='http', auth='user', website=True, sitemap=False)
+    def feedback_list(self, **kwargs):
+        request.update_context(lang=request.env.user.lang)
+        # ir.rule (gsms_core) đã tự lọc chỉ phản ánh của chính user hiện
+        # tại — không lọc tay theo user_id ở đây.
+        items = request.env['gsms.feedback'].search([])
+        return request.render('gsms_portal.gsms_feedback_list', {
+            'items': items,
+            'active_nav': 'account',
+        })
+
+    @http.route('/gsms/feedback/new', type='http', auth='user', website=True,
+                sitemap=False, methods=['GET'])
+    def feedback_new(self, **kwargs):
+        request.update_context(lang=request.env.user.lang)
+        return request.render('gsms_portal.gsms_feedback_new', {
+            'error': None,
+            'values': {'category': '', 'subject': '', 'description': ''},
+            'active_nav': 'account',
+        })
+
+    @http.route('/gsms/feedback/new', type='http', auth='user', website=True,
+                sitemap=False, methods=['POST'], csrf=True)
+    def feedback_create(self, category=None, subject=None, description=None, **kwargs):
+        request.update_context(lang=request.env.user.lang)
+        values = {
+            'category': category or '',
+            'subject': subject or '',
+            'description': description or '',
+        }
+        error = False
+        categories = dict(request.env['gsms.feedback']._fields['category'].selection)
+        if category not in categories:
+            error = _('Please choose a category.')
+        elif not (subject or '').strip():
+            error = _('Please enter a subject.')
+        elif not (description or '').strip():
+            error = _('Please enter a description.')
+        if not error:
+            feedback = request.env['gsms.feedback'].create({
+                'category': category,
+                'subject': subject.strip(),
+                'description': description.strip(),
+            })
+            self._save_feedback_images(feedback)
+            return request.redirect('/gsms/feedback')
+        return request.render('gsms_portal.gsms_feedback_new', {
+            'error': error,
+            'values': values,
+            'active_nav': 'account',
+        })
+
+    @http.route('/gsms/feedback/<int:feedback_id>', type='http', auth='user', website=True, sitemap=False)
+    def feedback_detail(self, feedback_id, **kwargs):
+        request.update_context(lang=request.env.user.lang)
+        # search() thay vì browse().exists(): ir.rule (submitter chỉ thấy
+        # phản ánh của chính mình) tự chặn truy cập phản ánh của người khác.
+        feedback = request.env['gsms.feedback'].search([('id', '=', feedback_id)])
+        if not feedback:
+            return request.not_found()
+        # sudo(): đã xác nhận quyền xem qua ir.rule ở search() phía trên —
+        # đọc attachment liên kết record này không mở thêm phạm vi nào.
+        attachments = request.env['ir.attachment'].sudo().search([
+            ('res_model', '=', 'gsms.feedback'), ('res_id', '=', feedback.id),
+            ('mimetype', 'like', 'image/%'),
+        ])
+        return request.render('gsms_portal.gsms_feedback_detail', {
+            'feedback': feedback,
+            'attachments': attachments,
+            'active_nav': 'account',
+        })

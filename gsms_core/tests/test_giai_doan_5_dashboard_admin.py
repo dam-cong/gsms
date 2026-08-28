@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from datetime import date
+from datetime import date, timedelta
 
 from odoo import fields
 from odoo.tests import TransactionCase
@@ -463,6 +463,188 @@ class TestGiaiDoan5DashboardAdmin(TransactionCase, GsmsTestMixin):
         self.assertEqual(summary['classes'], 1)
         missing_homeroom = other_Dashboard.get_classes_without_homeroom()
         self.assertEqual([c['id'] for c in missing_homeroom], [other_klass.id])
+
+    # ------------------------------------------------------------------
+    # get_conduct_distribution — level filter (Phase 2, mục 16.3/16.10:
+    # bản Phase 1 không lọc theo năm học/khối, khác các method khác)
+    # ------------------------------------------------------------------
+
+    def test_get_conduct_distribution_filtered_by_year_and_level(self):
+        other_level = self.env['gsms.level'].create({
+            'name': 'Other Level Conduct', 'code': 'OLC',
+            'company_id': self.company.id,
+        })
+        other_klass = self.env['gsms.class'].create({
+            'name': 'Other Level Class Conduct', 'company_id': self.company.id,
+            'level_id': other_level.id, 'academic_year_id': self.year.id,
+        })
+        self.env['gsms.conduct'].create({
+            'student_id': self.student_a.id, 'class_id': self.klass.id,
+            'term_id': self.term.id, 'state': 'weak',
+        })
+        self.env['gsms.conduct'].create({
+            'student_id': self.student_b.id, 'class_id': other_klass.id,
+            'term_id': self.term.id, 'state': 'weak',
+        })
+        dist = self.Dashboard.get_conduct_distribution(
+            year_id=self.year.id, level_id=self.level.id)
+        self.assertEqual(dist['weak'], 1)
+
+    # ------------------------------------------------------------------
+    # get_enrollment_yoy (Phase 2, mục 16.4 nhóm A/16.10)
+    # ------------------------------------------------------------------
+
+    def test_get_enrollment_yoy_no_previous_year_returns_none(self):
+        yoy = self.Dashboard.get_enrollment_yoy(year_id=self.year.id)
+        self.assertIsNone(yoy['previous'])
+        self.assertIsNone(yoy['delta_pct'])
+        self.assertEqual(yoy['current'], 2)
+
+    def test_get_enrollment_yoy_computes_delta(self):
+        prev_year = self.env['gsms.academic.year'].create({
+            'name': '2025-2026 DASH', 'company_id': self.company.id,
+            'date_start': '2025-09-01', 'date_end': '2026-06-30',
+        })
+        prev_klass = self.env['gsms.class'].create({
+            'name': 'Prev Year Class Dash', 'company_id': self.company.id,
+            'level_id': self.level.id, 'academic_year_id': prev_year.id,
+        })
+        self.env['gsms.enrollment'].create({
+            'student_id': self.student_a.id, 'class_id': prev_klass.id,
+        })
+        yoy = self.Dashboard.get_enrollment_yoy(year_id=self.year.id)
+        self.assertEqual(yoy['previous'], 1)
+        self.assertEqual(yoy['current'], 2)
+        self.assertEqual(yoy['delta_pct'], 100.0)
+
+    # ------------------------------------------------------------------
+    # get_conclusion_distribution (Phase 2, mục 16.4 nhóm C/16.10)
+    # ------------------------------------------------------------------
+
+    def test_get_conclusion_distribution(self):
+        self.env['gsms.report.card'].create({
+            'student_id': self.student_a.id, 'class_id': self.klass.id,
+            'academic_year_id': self.year.id, 'conclusion': 'promoted',
+        })
+        self.env['gsms.report.card'].create({
+            'student_id': self.student_b.id, 'class_id': self.klass.id,
+            'academic_year_id': self.year.id, 'conclusion': 'held_back',
+        })
+        dist = self.Dashboard.get_conclusion_distribution(year_id=self.year.id)
+        self.assertEqual(dist['promoted'], 1)
+        self.assertEqual(dist['held_back'], 1)
+        self.assertEqual(dist['reconsider'], 0)
+
+    # ------------------------------------------------------------------
+    # get_subject_average (Phase 2, mục 16.4 nhóm C/16.10)
+    # ------------------------------------------------------------------
+
+    def test_get_subject_average(self):
+        subject = self.env['gsms.subject'].create({
+            'name': 'Subject Avg Dash', 'level_id': self.level.id,
+        })
+        self.env['gsms.grade'].create({
+            'student_id': self.student_a.id, 'class_id': self.klass.id,
+            'subject_id': subject.id, 'term_id': self.term.id, 'score': 8.0,
+        })
+        self.env['gsms.grade'].create({
+            'student_id': self.student_b.id, 'class_id': self.klass.id,
+            'subject_id': subject.id, 'term_id': self.term.id, 'score': 6.0,
+        })
+        result = self.Dashboard.get_subject_average(
+            year_id=self.year.id, term_id=self.term.id)
+        row = next(r for r in result if r['subject_name'] == subject.name)
+        self.assertEqual(row['avg_score'], 7.0)
+        self.assertEqual(row['count'], 2)
+
+    # ------------------------------------------------------------------
+    # get_pending_report_cards_aging (Phase 2, mục 16.9.1/16.10)
+    # ------------------------------------------------------------------
+
+    def test_get_pending_report_cards_aging_buckets(self):
+        card_recent = self.env['gsms.report.card'].create({
+            'student_id': self.student_a.id, 'class_id': self.klass.id,
+            'academic_year_id': self.year.id,
+        })
+        card_old = self.env['gsms.report.card'].create({
+            'student_id': self.student_b.id, 'class_id': self.klass.id,
+            'academic_year_id': self.year.id,
+        })
+        now = fields.Datetime.now()
+        card_recent.with_context(gsms_report_card_allow_state_write=True).write({
+            'state': 'submitted', 'submitted_date': now,
+        })
+        card_old.with_context(gsms_report_card_allow_state_write=True).write({
+            'state': 'submitted',
+            'submitted_date': now - timedelta(days=10),
+        })
+        aging = self.Dashboard.get_pending_report_cards_aging(year_id=self.year.id)
+        self.assertGreaterEqual(aging['buckets']['under_3d'], 1)
+        self.assertGreaterEqual(aging['buckets']['over_7d'], 1)
+
+    def test_get_pending_report_cards_aging_avg_approval_time(self):
+        card = self.env['gsms.report.card'].create({
+            'student_id': self.student_a.id, 'class_id': self.klass.id,
+            'academic_year_id': self.year.id,
+        })
+        now = fields.Datetime.now()
+        card.with_context(gsms_report_card_allow_state_write=True).write({
+            'state': 'approved',
+            'submitted_date': now - timedelta(hours=48),
+            'approved_date': now,
+        })
+        aging = self.Dashboard.get_pending_report_cards_aging(year_id=self.year.id)
+        self.assertIsNotNone(aging['avg_approval_hours'])
+        self.assertGreaterEqual(aging['avg_approval_hours'], 47)
+
+    # ------------------------------------------------------------------
+    # get_teachers_without_class (Phase 2, mục 16.4 nhóm D/16.10)
+    # ------------------------------------------------------------------
+
+    def test_get_teachers_without_class(self):
+        teacher_no_class = self.env['gsms.teacher'].create({
+            'name': 'Teacher No Class Dash', 'company_id': self.company.id,
+        })
+        teacher_with_class = self.env['gsms.teacher'].create({
+            'name': 'Teacher With Class Dash', 'company_id': self.company.id,
+        })
+        self.env['gsms.class.teacher'].create({
+            'class_id': self.klass.id, 'teacher_id': teacher_with_class.id,
+            'role': 'assistant',
+        })
+        result = self.Dashboard.get_teachers_without_class()
+        ids = [t['id'] for t in result]
+        self.assertIn(teacher_no_class.id, ids)
+        self.assertNotIn(teacher_with_class.id, ids)
+
+    # ------------------------------------------------------------------
+    # get_grade_entry_rate (Phase 2, mục 16.4 nhóm D/16.10)
+    # ------------------------------------------------------------------
+
+    def test_get_grade_entry_rate(self):
+        # DB dev không rỗng — có thể đã có sẵn môn học khác cho
+        # `self.level` (vd. seed demo học vụ) — không giả định "chỉ có
+        # đúng 1 môn" mà lấy hết môn hiện có của khối rồi nhập điểm đủ
+        # cho tất cả, đúng tinh thần "so delta" đã dùng ở các test khác
+        # trong file này.
+        existing_subjects = self.env['gsms.subject'].search([('level_id', '=', self.level.id)])
+        new_subject = self.env['gsms.subject'].create({
+            'name': 'Subject Entry Rate Dash', 'level_id': self.level.id,
+        })
+        all_subjects = existing_subjects | new_subject
+        result_before = self.Dashboard.get_grade_entry_rate(
+            year_id=self.year.id, term_id=self.term.id)
+        self.assertEqual(result_before['done'], 0)
+        for subject in all_subjects:
+            self.env['gsms.grade'].create({
+                'student_id': self.student_a.id, 'class_id': self.klass.id,
+                'subject_id': subject.id, 'term_id': self.term.id, 'score': 8.0,
+            })
+        result_after = self.Dashboard.get_grade_entry_rate(
+            year_id=self.year.id, term_id=self.term.id)
+        self.assertEqual(result_after['done'], result_before['done'] + 1)
+        self.assertEqual(result_after['pct'], 100.0)
+        self.assertEqual(result_after['pct'], 100.0)
 
     # ------------------------------------------------------------------
     # menu visibility

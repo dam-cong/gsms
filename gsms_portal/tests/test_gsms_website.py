@@ -80,6 +80,14 @@ class TestGsmsWebsite(HttpCase, GsmsTestMixin):
         response = self.url_open('/gsms')
         self.assertIn('/web/login', response.url)
 
+    def test_login_page_uses_gsms_layout(self):
+        # docs/giai-doan-6-ve-chung-toi-ban-quyen.md mục 7 — /web/login
+        # phải dùng layout riêng GSMS (o_gsms_login_page), không rơi về
+        # website.layout mặc định (chrome menu/footer công khai).
+        response = self.url_open('/web/login')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('o_gsms_login_page', response.text)
+
     def test_teacher_login_redirects_to_my_not_backend(self):
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self.url_open('/web')

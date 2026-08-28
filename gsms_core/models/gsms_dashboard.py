@@ -249,14 +249,165 @@ class GsmsDashboard(models.TransientModel):
         return ranking
 
     @api.model
-    def get_conduct_distribution(self):
-        Conduct = self.env['gsms.conduct']
+    def get_conduct_distribution(self, year_id=None, level_id=None):
+        year = self._resolve_academic_year(year_id)
+        domain = []
+        if year:
+            domain.append(('academic_year_id', '=', year.id))
+        if level_id:
+            domain.append(('class_id.level_id', '=', level_id))
         result = {}
         for state_val, _label in self.env['gsms.conduct'].fields_get(
                 allfields=['state'])['state']['selection']:
-            result[state_val] = Conduct.search_count(
-                [('state', '=', state_val)])
+            result[state_val] = 0
+        for state_val, count in self.env['gsms.conduct']._read_group(
+                domain, ['state'], ['__count']):
+            if state_val in result:
+                result[state_val] = count
         return result
+
+    @api.model
+    def get_enrollment_yoy(self, year_id=None):
+        """So sánh số học sinh (qua enrollment active) năm nay/năm trước
+        (mục 16.4 nhóm A, Phase 2) — ẩn ở frontend nếu previous là None
+        (chưa đủ 2 năm dữ liệu, đúng quyết định đã chốt)."""
+        year = self._resolve_academic_year(year_id)
+        if not year:
+            return {'current': 0, 'previous': None, 'delta_pct': None}
+        prev_year = self.env['gsms.academic.year'].search([
+            ('company_id', '=', year.company_id.id),
+            ('date_start', '<', year.date_start),
+        ], order='date_start desc', limit=1)
+
+        def _count(y):
+            classes = self.env['gsms.class'].search([('academic_year_id', '=', y.id)])
+            enrollments = self.env['gsms.enrollment'].search([
+                ('class_id', 'in', classes.ids), ('active', '=', True),
+            ])
+            return len(enrollments.mapped('student_id'))
+
+        current = _count(year)
+        if not prev_year:
+            return {'current': current, 'previous': None, 'delta_pct': None}
+        previous = _count(prev_year)
+        delta_pct = round((current - previous) / previous * 100, 1) if previous else None
+        return {'current': current, 'previous': previous, 'delta_pct': delta_pct}
+
+    @api.model
+    def get_conclusion_distribution(self, year_id=None):
+        year = self._resolve_academic_year(year_id)
+        domain = [('conclusion', '!=', False)]
+        if year:
+            domain.append(('academic_year_id', '=', year.id))
+        result = {'promoted': 0, 'reconsider': 0, 'held_back': 0}
+        for conclusion, count in self.env['gsms.report.card']._read_group(
+                domain, ['conclusion'], ['__count']):
+            if conclusion in result:
+                result[conclusion] = count
+        return result
+
+    @api.model
+    def get_subject_average(self, year_id=None, term_id=None):
+        year = self._resolve_academic_year(year_id)
+        term = self.env['gsms.term'].browse(term_id) if term_id else self._get_current_term(year)
+        domain = []
+        if year:
+            domain.append(('academic_year_id', '=', year.id))
+        if term:
+            domain.append(('term_id', '=', term.id))
+        result = []
+        for subject, avg_score, count in self.env['gsms.grade']._read_group(
+                domain, ['subject_id'], ['score:avg', '__count']):
+            if not subject:
+                continue
+            result.append({
+                'subject_name': subject.name,
+                'avg_score': round(avg_score, 2),
+                'count': count,
+            })
+        result.sort(key=lambda r: r['avg_score'])
+        return result
+
+    @api.model
+    def get_pending_report_cards_aging(self, year_id=None):
+        """Tuổi chờ duyệt (bucket <3/3-7/>7 ngày) + thời gian duyệt trung
+        bình (mục 16.9.1, Phase 2) — dựa trên submitted_date/approved_date."""
+        year = self._resolve_academic_year(year_id)
+        now = fields.Datetime.now()
+        pending_domain = [('state', '=', 'submitted')]
+        if year:
+            pending_domain.append(('academic_year_id', '=', year.id))
+        buckets = {'under_3d': 0, 'from_3_to_7d': 0, 'over_7d': 0}
+        for card in self.env['gsms.report.card'].search(pending_domain):
+            if not card.submitted_date:
+                buckets['under_3d'] += 1
+                continue
+            age_days = (now - card.submitted_date).total_seconds() / 86400
+            if age_days < 3:
+                buckets['under_3d'] += 1
+            elif age_days <= 7:
+                buckets['from_3_to_7d'] += 1
+            else:
+                buckets['over_7d'] += 1
+
+        approved_domain = [
+            ('state', '=', 'approved'),
+            ('submitted_date', '!=', False),
+            ('approved_date', '!=', False),
+        ]
+        if year:
+            approved_domain.append(('academic_year_id', '=', year.id))
+        approved = self.env['gsms.report.card'].search(approved_domain)
+        avg_hours = None
+        if approved:
+            total_hours = sum(
+                (c.approved_date - c.submitted_date).total_seconds() / 3600
+                for c in approved
+            )
+            avg_hours = round(total_hours / len(approved), 1)
+        return {'buckets': buckets, 'avg_approval_hours': avg_hours}
+
+    @api.model
+    def get_teachers_without_class(self):
+        # class_count không store được (compute suông) -> không search()
+        # trực tiếp trên field này; lọc bằng Python qua class_teacher_ids
+        # (stored), cùng cách get_classes_without_homeroom() đã làm.
+        teachers = self.env['gsms.teacher'].search([('active', '=', True)])
+        missing = teachers.filtered(lambda t: not t.class_teacher_ids)
+        return [{'id': t.id, 'name': t.name} for t in missing]
+
+    @api.model
+    def get_grade_entry_rate(self, year_id=None, term_id=None):
+        """Tỷ lệ lớp đã nhập đủ điểm mọi môn của khối mình trong kỳ (mục
+        16.4 nhóm D, Phase 2) — môn kỳ vọng = gsms.subject cùng level_id
+        với lớp; môn đã nhập = subject_id có ít nhất 1 gsms.grade của lớp
+        đó trong kỳ đang xét."""
+        year = self._resolve_academic_year(year_id)
+        term = self.env['gsms.term'].browse(term_id) if term_id else self._get_current_term(year)
+        class_domain = [('active', '=', True)]
+        if year:
+            class_domain.append(('academic_year_id', '=', year.id))
+        classes = self.env['gsms.class'].search(class_domain)
+        if not classes or not term:
+            return {'done': 0, 'total': len(classes), 'pct': None}
+        expected_by_level = {}
+        for level, count in self.env['gsms.subject']._read_group(
+                [('level_id', 'in', classes.mapped('level_id').ids)],
+                ['level_id'], ['__count']):
+            expected_by_level[level.id] = count
+        entered_by_class = {}
+        for klass, subject, _cnt in self.env['gsms.grade']._read_group(
+                [('class_id', 'in', classes.ids), ('term_id', '=', term.id)],
+                ['class_id', 'subject_id'], ['__count']):
+            entered_by_class.setdefault(klass.id, set()).add(subject.id)
+        done = 0
+        for klass in classes:
+            expected = expected_by_level.get(klass.level_id.id, 0)
+            entered = len(entered_by_class.get(klass.id, set()))
+            if expected and entered >= expected:
+                done += 1
+        total = len(classes)
+        return {'done': done, 'total': total, 'pct': round(done / total * 100, 1) if total else None}
 
     @api.model
     def get_classes_without_homeroom(self, year_id=None):

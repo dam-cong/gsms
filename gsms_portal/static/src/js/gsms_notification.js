@@ -45,7 +45,7 @@ export class GsmsNotificationCompose extends Interaction {
 export class GsmsPushEnable extends Interaction {
     static selector = '.o_gsms_push_button';
     dynamicContent = {
-        't-on-click': this.onClick,
+        '_root': { 't-on-click': this.onClick },
     };
 
     async onClick() {

@@ -1,7 +1,8 @@
 # Giai đoạn 7' — Góp ý / Khiếu nại từ người dùng thật
 
-> **Trạng thái:** Đã xác nhận (2026-08-16) — sẵn sàng triển khai, kế
-> hoạch chi tiết ở mục 8. **Chưa code.**
+> **Trạng thái:** Đã code xong (2026-08-28), test pass (0 failed) — chờ
+> verify mobile bằng mắt trên trình duyệt thật (375px + thiết bị thật,
+> mục 6.1/8) trước khi coi là "Đã triển khai" hoàn tất. Xem mục 10.
 
 Tài liệu tham khảo: [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) mục 7,
 `CLAUDE.md` mục 3.1/3.2/9. Tái dùng hạ tầng thông báo của Giai đoạn 4'
@@ -331,3 +332,119 @@ Giai đoạn 3'/5' (không tin `.po`/`-u` nạp đúng ngay — dùng
 3. Người xử lý: theo `category` (Học vụ/Kỹ thuật/Khác → School Admin;
    Mục vụ → Cha xứ; Sinh hoạt xứ đoàn → Trưởng xứ đoàn) — không cần
    phân quyền Manager/User riêng.
+
+## 10. Đã triển khai (2026-08-28) — ghi chú
+
+Toàn bộ phạm vi thay đổi mục 8 đã code đúng theo file này (model +
+security + view + menu Admin; 4 route + 3 template Portal; hub Account;
+i18n; test). Một số điểm phát sinh lúc code, khác/chi tiết hơn kế hoạch
+ban đầu:
+
+- **Gotcha mới trong `_fix_view_terms` (khác các giai đoạn trước)**: khi
+  cụm từ nguồn trong template Portal chứa `&` (ví dụ "Feedback &
+  Suggestions"), `get_trans_terms()` trả về term với entity XML **chưa
+  decode** (`'Feedback &amp; Suggestions'`, không phải `'Feedback &
+  Suggestions'`) — xác minh trực tiếp qua `odoo shell`. Key trong
+  `VIEW_TERM_REPLACEMENTS` phải viết đúng dạng `&amp;` literal mới khớp;
+  đây là gotcha i18n **mới** chưa từng gặp ở các giai đoạn trước (không
+  dự án nào trước đó có cụm nguồn chứa `&`) — đã ghi chú ngay tại key
+  liên quan trong `gsms_portal/hooks.py`.
+- **`gsms.notification._check_teacher_scope()` xung đột khi Teacher tự
+  gửi feedback**: nếu Teacher (Portal) tự gửi phản ánh, `create_uid`
+  của `gsms.notification` tạo ra trong `_notify_responsible()` sẽ là
+  chính Teacher đó — khiến `_check_teacher_scope()` (Giai đoạn 4') hiểu
+  nhầm đây là thông báo Teacher tự soạn cho lớp mình và chặn
+  `AccessError` (vì partner nhận là School Admin/Cha xứ, không thuộc lớp
+  Teacher). Khắc phục bằng
+  `self.env['gsms.notification'].with_user(SUPERUSER_ID).create(...)`
+  trong `gsms_feedback.py` — không sửa `gsms_notification.py` (ngoài
+  phạm vi Giai đoạn 7'). Có test regression riêng
+  (`test_teacher_submitter_feedback_notifies_without_access_error`).
+- **Search view `<group expand="0" string="Group By">` không hợp lệ** ở
+  RNG schema Odoo 19 hiện tại của dự án (khác pattern quen thuộc ở Odoo
+  cũ) — sửa theo đúng mẫu `gsms_notification_views.xml` đã có sẵn
+  (`<group>` không kèm `expand`/`string`).
+- **Kiểm thử**: `gsms_core` (`test_giai_doan_7_feedback.py`, 3 test
+  class — state machine, notify nhóm phụ trách theo category, RBAC/
+  company isolation) + `gsms_portal`
+  (`test_giai_doan_7_feedback_portal.py`, HttpCase cả 3 vai trò Portal
+  gửi được, submitter chỉ thấy phản ánh của mình, hub Account có link).
+  Chạy `-u gsms_core,gsms_portal --test-enable --stop-after-init`: **0
+  failed** (1 error log không liên quan — test có sẵn từ Giai đoạn 4'
+  `test_push_register_rejects_wrong_vapid_key` cố ý kích lỗi VAPID phía
+  server, Odoo log ERROR dù test tự bắt đúng exception — tiền lệ đã có
+  từ trước, không phải do thay đổi của Giai đoạn 7').
+- **i18n đã verify qua DB** (không chỉ tin `.po`/hook chạy không lỗi,
+  đúng mục 7): model name, field label, 2 selection (category/state),
+  menu, action, toàn bộ view term Admin + Portal (kể cả nút
+  Start/Resolve/Close/Reopen, 5 category, hub Account) đã kiểm tra trực
+  tiếp bằng SQL/`odoo shell` sau khi chạy lại `post_init_fix_translations`
+  thủ công (DB `odoo19` đã cài `gsms_core`/`gsms_portal` từ trước, hook
+  `post_init_hook` không tự chạy lại khi `-u`, đúng cảnh báo trong
+  `hooks.py`).
+- **Còn thiếu để đóng hẳn giai đoạn**: verify mobile bằng mắt (375px +
+  ≥1024px + ít nhất 1 thiết bị thật) theo checklist mục 6.1/8 — chưa làm
+  trong lượt này, cần người dùng xác nhận hoặc tự test trên
+  http://localhost:8019/gsms/feedback (đăng nhập 1 tài khoản Portal bất
+  kỳ).
+
+## 11. Bổ sung theo yêu cầu người dùng (2026-08-28, vòng 2) — Upload ảnh + làm đẹp trang chi tiết
+
+- **Upload ảnh khi gửi phản ánh** (`/gsms/feedback/new`): dùng
+  `ir.attachment` (`res_model='gsms.feedback'`, đúng CLAUDE.md mục 3.1 —
+  không tự dựng storage riêng), gắn vào record vừa tạo trong cùng
+  request (`feedback.id` không nhận từ input người dùng nên an toàn khi
+  ghi dưới `sudo()`). Whitelist MIME type
+  (`image/jpeg,png,webp,gif`) — chặn upload file khác đội lốt ảnh (SVG có
+  thể chứa script, hay file bất kỳ giả `Content-Type`); file không hợp
+  lệ bị bỏ qua âm thầm, không chặn toàn bộ phản ánh. Không giới hạn số
+  lượng/kích thước ảnh (chưa có nhu cầu cụ thể, tránh over-engineer).
+- **Trang chi tiết** (`/gsms/feedback/<id>`): làm lại bố cục theo đúng
+  pattern đã có của `/gsms/notifications/<id>` (badge + title trên 1
+  dòng, footer ngày gửi) — không sáng tạo layout mới; thêm lưới ảnh đính
+  kèm (`o_gsms_feedback_gallery`, 3 cột vuông, bấm mở ảnh gốc tab mới qua
+  `/web/image/<attachment_id>`) — 3 class CSS mới
+  (`o_gsms_feedback_detail_header`/`o_gsms_feedback_gallery`/
+  `o_gsms_feedback_gallery_item`/`o_gsms_feedback_detail_footer`) vì đây
+  là thành phần UI (gallery ảnh) chưa từng có trong Portal.
+- Đọc attachment qua `sudo()` sau khi đã xác nhận quyền xem chính record
+  `gsms.feedback` qua `ir.rule` (mục 4) — không mở thêm phạm vi truy cập.
+- Test bổ sung (`gsms_portal/tests/test_giai_doan_7_feedback_portal.py`):
+  upload ảnh hợp lệ → tạo `ir.attachment`, hiển thị đúng trong trang chi
+  tiết; upload file không phải ảnh (`text/html`) → bị bỏ qua, phản ánh
+  vẫn tạo được bình thường (không văng lỗi).
+- **Chưa làm trong lượt này**: cho phép thêm/xoá ảnh sau khi đã gửi
+  (ngoài phạm vi yêu cầu — MVP chỉ đính kèm lúc tạo mới), verify mobile
+  bằng mắt cho phần gallery ảnh mới (gộp chung với việc verify mobile
+  còn thiếu ở mục 10).
+- **Xem ảnh trong form Admin** (`view_gsms_feedback_form`, bổ sung cùng
+  ngày sau khi người dùng test): thêm field computed
+  `image_ids` (`Many2many('ir.attachment', compute=...)`, lọc theo
+  `res_model`/`res_id`/`mimetype like 'image/%'` — không có field lưu
+  thật, không phải model cấu hình mới) + `widget="many2many_binary"
+  readonly="1"` trong sheet, chỉ hiển thị khi có ảnh
+  (`invisible="not image_ids"`). Chỉ xem, **chưa cho Admin tự thêm/xoá**
+  từ đây (tránh over-engineer, ngoài phạm vi yêu cầu ban đầu).
+- **Gotcha hạ tầng phát hiện lúc verify (không phải bug code)**: sau khi
+  chạy `docker run --user root ...` để upgrade/test module, các file
+  asset bundle mới trong `_build/data_dir/filestore` bị ghi với owner
+  `root`, khiến container Odoo chạy thường (`uid 100`) không xoá được
+  file cũ khi build lại CSS → `web.assets_frontend.min.css` trả 500 →
+  **toàn bộ trang Portal mất hết style** (không riêng gì feedback). Khắc
+  phục: `chown -R 100:101 _build/data_dir` sau mỗi lần chạy lệnh
+  `docker run --user root` rồi mới restart container thường — cần lặp
+  lại bước này ở các lượt dev sau nếu còn dùng `--user root` cho upgrade/
+  test.
+- **Mã phiếu `code`** (bổ sung cùng ngày, chốt với người dùng 2026-08-28):
+  format `TICKET-<YYMMDD>-<STT 3 số>` (vd. `TICKET-260828-001`), sinh qua
+  `ir.sequence` (`seq_gsms_feedback`, code `gsms.feedback`, giống hệt
+  pattern MSHS/GLV — xem `gsms_core/data/gsms_sequence_data.xml`), gán
+  trong `create()` (mẫu `with_company(...).next_by_code(...)` copy từ
+  `gsms_teacher.py`). STT là bộ đếm chung tăng dần (`no_gap`), **không**
+  reset theo ngày (chưa dùng `date_range` của `ir.sequence` — chưa có
+  nhu cầu cụ thể, tránh phức tạp hoá).
+- **Sắp xếp lại form Admin**: `code` hiển thị đầu sheet (trên tiêu đề
+  `subject`, kiểu "Reference" chuẩn Odoo), nhóm field còn lại chia đều 2
+  cột (`category`/`user_id` trái, `assigned_user_id`/`company_id` phải —
+  trước đó lệch cột vì `company_id` là field duy nhất bên phải và bị ẩn
+  khi single-company).

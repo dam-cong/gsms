@@ -47,6 +47,10 @@
                     <div class="o_gsms_stat_card" t-on-click="() => this.openConcernStudents()">
                         <span class="o_gsms_stat_value" t-esc="state.summary.students"/>
                         <span class="o_gsms_stat_label" t-esc="t('Students')"/>
+                        <span t-if="state.yoy.delta_pct !== null" t-attf-class="o_gsms_stat_delta {{ state.yoy.delta_pct >= 0 ? 'o_gsms_stat_delta_up' : 'o_gsms_stat_delta_down' }}">
+                            <i t-attf-class="fa fa-arrow-{{ state.yoy.delta_pct >= 0 ? 'up' : 'down' }}"/>
+                            <t t-esc="Math.abs(state.yoy.delta_pct)"/>% <t t-esc="t('vs last year')"/>
+                        </span>
                     </div>
                     <div class="o_gsms_stat_card">
                         <span class="o_gsms_stat_value" t-esc="state.summary.classes"/>
@@ -78,8 +82,11 @@
                 <div class="o_gsms_chart_card o_gsms_chart_card_wide">
                     <div class="o_gsms_chart_title" t-esc="t('Attendance Trend (This Academic Year)')"/>
                     <div class="o_gsms_chart_body">
-                        <div class="o_gsms_line_wrap">
+                        <div t-attf-class="o_gsms_line_wrap {{ !hasTrendData ? 'o_gsms_chart_empty' : '' }}">
                             <canvas t-ref="line-trend"/>
+                            <t t-if="!hasTrendData">
+                                <div class="o_gsms_chart_placeholder" t-esc="t('No attendance data yet')"/>
+                            </t>
                         </div>
                     </div>
                 </div>
@@ -133,8 +140,11 @@
                         <div class="o_gsms_chart_card o_gsms_chart_card_full">
                             <div class="o_gsms_chart_title" t-esc="t('Academic Rank Distribution')"/>
                             <div class="o_gsms_chart_body o_gsms_chart_body_center">
-                                <div class="o_gsms_doughnut_wrap">
+                                <div t-attf-class="o_gsms_doughnut_wrap {{ !hasAcademicRankData ? 'o_gsms_chart_empty' : '' }}">
                                     <canvas t-ref="pie-academic-rank"/>
+                                    <t t-if="!hasAcademicRankData">
+                                        <div class="o_gsms_chart_placeholder" t-esc="t('No report cards yet')"/>
+                                    </t>
                                 </div>
                             </div>
                         </div>
@@ -144,8 +154,11 @@
                         <div class="o_gsms_chart_card o_gsms_chart_card_full">
                             <div class="o_gsms_chart_title" t-esc="t('Conduct Distribution')"/>
                             <div class="o_gsms_chart_body o_gsms_chart_body_center">
-                                <div class="o_gsms_doughnut_wrap">
+                                <div t-attf-class="o_gsms_doughnut_wrap {{ !hasConductData ? 'o_gsms_chart_empty' : '' }}">
                                     <canvas t-ref="pie-conduct"/>
+                                    <t t-if="!hasConductData">
+                                        <div class="o_gsms_chart_placeholder" t-esc="t('No conduct records yet')"/>
+                                    </t>
                                 </div>
                             </div>
                         </div>
@@ -162,6 +175,83 @@
                     <div class="o_gsms_alert_list">
                         <span t-foreach="state.classesWithoutHomeroom" t-as="klass" t-key="klass.id"
                               class="o_gsms_alert_chip" t-on-click="() => this.openClassForm(klass.id)" t-esc="klass.name"/>
+                    </div>
+                </div>
+
+                <!-- Teachers without class assignment — cảnh báo vệ sinh dữ
+                     liệu (mục 16.4 nhóm D, Phase 2), ẩn khi rỗng -->
+                <div t-if="state.teachersWithoutClass.length" class="o_gsms_alert_card">
+                    <div class="o_gsms_chart_title">
+                        <i class="fa fa-exclamation-triangle text-danger"/>
+                        <t t-esc="t('Teachers Without Class Assignment')"/>
+                        <span class="badge bg-danger ms-2" t-esc="state.teachersWithoutClass.length"/>
+                    </div>
+                    <div class="o_gsms_alert_list">
+                        <span t-foreach="state.teachersWithoutClass" t-as="teacher" t-key="teacher.id"
+                              class="o_gsms_alert_chip" t-on-click="() => this.openTeacherForm(teacher.id)" t-esc="teacher.name"/>
+                    </div>
+                </div>
+
+                <!-- Conclusion + Subject Average (mục 16.4 nhóm C, Phase 2) -->
+                <div class="o_gsms_row_2col">
+                    <div class="o_gsms_chart_card o_gsms_chart_card_wide">
+                        <div class="o_gsms_chart_title" t-esc="t('Conclusion Distribution')"/>
+                        <div class="o_gsms_chart_body o_gsms_chart_body_center">
+                            <div t-attf-class="o_gsms_doughnut_wrap {{ !hasConclusionData ? 'o_gsms_chart_empty' : '' }}">
+                                <canvas t-ref="pie-conclusion"/>
+                                <t t-if="!hasConclusionData">
+                                    <div class="o_gsms_chart_placeholder" t-esc="t('No report cards yet')"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="o_gsms_chart_card o_gsms_chart_card_wide">
+                        <div class="o_gsms_chart_title" t-esc="t('Average Score by Subject')"/>
+                        <div class="o_gsms_chart_body">
+                            <div t-attf-class="o_gsms_ranking_wrap {{ !state.subjectAverage.length ? 'o_gsms_chart_empty' : '' }}">
+                                <canvas t-ref="bar-subject"/>
+                                <t t-if="!state.subjectAverage.length">
+                                    <div class="o_gsms_chart_placeholder" t-esc="t('No grades yet')"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report Cards Aging + Grade Entry Rate (mục 16.4 nhóm D/E, Phase 2) -->
+                <div class="o_gsms_row_2col">
+                    <div class="o_gsms_chart_card o_gsms_chart_card_wide">
+                        <div class="o_gsms_chart_title" t-esc="t('Report Cards Aging')"/>
+                        <div class="o_gsms_chart_body">
+                            <div class="o_gsms_aging_wrap">
+                                <div class="o_gsms_aging_row">
+                                    <span class="o_gsms_aging_label" t-esc="t('Under 3 days')"/>
+                                    <span class="o_gsms_aging_value" t-esc="state.reportCardAging.buckets.under_3d"/>
+                                </div>
+                                <div class="o_gsms_aging_row">
+                                    <span class="o_gsms_aging_label" t-esc="t('3-7 days')"/>
+                                    <span class="o_gsms_aging_value" t-esc="state.reportCardAging.buckets.from_3_to_7d"/>
+                                </div>
+                                <div t-attf-class="o_gsms_aging_row {{ state.reportCardAging.buckets.over_7d ? 'o_gsms_aging_row_danger' : '' }}">
+                                    <span class="o_gsms_aging_label" t-esc="t('Over 7 days')"/>
+                                    <span class="o_gsms_aging_value" t-esc="state.reportCardAging.buckets.over_7d"/>
+                                </div>
+                                <div class="o_gsms_aging_avg" t-if="avgApprovalDaysLabel !== null">
+                                    <t t-esc="t('Avg. approval time')"/>: <t t-esc="avgApprovalDaysLabel"/> <t t-esc="t('days')"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="o_gsms_chart_card o_gsms_chart_card_wide">
+                        <div class="o_gsms_chart_title" t-esc="t('Grade Entry Rate')"/>
+                        <div class="o_gsms_chart_body o_gsms_chart_body_center">
+                            <div class="o_gsms_entry_rate">
+                                <span class="o_gsms_entry_rate_value" t-esc="gradeEntryRateLabel"/>
+                                <span class="o_gsms_entry_rate_label">
+                                    <t t-esc="state.gradeEntryRate.done"/>/<t t-esc="state.gradeEntryRate.total"/> <t t-esc="t('classes complete')"/>
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
