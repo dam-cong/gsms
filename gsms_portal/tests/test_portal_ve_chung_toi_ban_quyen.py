@@ -91,6 +91,26 @@ class TestPortalVeChungToiBanQuyen(HttpCase, GsmsTestMixin):
             legal = self.url_open('/gsms/legal')
             self.assertEqual(legal.status_code, 200, user.login)
 
+    def test_about_legal_back_button_scoped_by_role(self):
+        # G10: nút quay lại của About Us / Copyright phải đưa về đúng trang
+        # tài khoản theo vai trò — student/parent -> /student/account,
+        # teacher -> /gsms/account (trước đây hardcode /gsms/account nên
+        # student bị đưa nhầm sang trang tài khoản của Teacher).
+        pages = ('/gsms/about', '/gsms/legal')
+        for login, account in (('teacher_g6_p', '/gsms/account'),
+                               ('student_g6_p', '/student/account'),
+                               ('parent_g6_p', '/student/account')):
+            self.authenticate(login, login)
+            for page in pages:
+                resp = self.url_open(page)
+                self.assertIn(account, resp.text, '%s %s' % (login, page))
+        # Student/parent không được còn dính link tài khoản Teacher.
+        self.authenticate('student_g6_p', 'student_g6_p')
+        for page in pages:
+            resp = self.url_open(page)
+            self.assertNotIn('href="/gsms/account"', resp.text, page)
+
+
     def test_about_page_shows_intro_and_developer(self):
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self.url_open('/gsms/about')

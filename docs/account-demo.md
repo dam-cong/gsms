@@ -1,7 +1,9 @@
 # Tài khoản demo GSMS theo role
 
-> **Cập nhật:** 2026-08-12 — tạo trên DB dev `gsms-dev` (docker stack trong
+> **Cập nhật:** 2026-08-29 — tạo trên DB dev `gsms-dev` (docker stack trong
 > `docker/`). Đã verify đăng nhập + scope `ir.rule` cho từng tài khoản.
+> Bổ sung cùng ngày: tài khoản `phuhuynh_2con` (phụ huynh có 2 con khác
+> lớp) để verify child switcher Giai đoạn 10 bằng mắt (xem mục 5).
 
 ## 1. Môi trường
 
@@ -14,8 +16,11 @@
 | Năm học demo | `2026 - 2027` (is_current, 2 học kỳ) |
 | Dữ liệu demo | 6 lớp (Khai Tâm 1, Rước Lễ 1, Bao Đồng 1, Nghĩa sỹ 2, Thêm Sức 1, Vào Đời 1), 26 học sinh, 5 giáo lý viên, buổi học/điểm danh seed tay |
 
-**Mật khẩu mặc định:** các tài khoản demo dùng chung mật khẩu
-`demo12345` (riêng `admin` giữ mặc định Odoo là `admin`).
+**Mật khẩu:** khi kiểm tra bằng mắt Giai đoạn 10 (2026-08-29), các tài
+khoản sau đã được **đặt lại mật khẩu = login** (để đăng nhập thật qua web)
+trên DB dev: `admin`, `giaovien`, `hocsinh_an`, `hocsinh_mai`,
+`phuhuynh_an`, `phuhuynh_mai`. Các tài khoản còn lại vẫn giữ mật khẩu cũ
+`demo12345`.
 
 ## 2. Tài khoản Admin (vào thẳng Odoo Web Client `/web`)
 
@@ -30,7 +35,7 @@
 
 | Login | Mật khẩu | Giáo lý viên | Lớp phụ trách (chủ nhiệm) |
 |---|---|---|---|
-| `giaovien` | `demo12345` | Đàm Công Hiến | Thêm Sức 1 (+ Nghĩa sỹ 2) |
+| `giaovien` | `giaovien` | Đàm Công Hiến | Thêm Sức 1 (+ Nghĩa sỹ 2) |
 | `giaovien_khaitam` | `demo12345` | Trần Thị Lan | Khai Tâm 1 |
 | `giaovien_ruocle` | `demo12345` | Nguyễn Văn Hùng | Rước Lễ 1 |
 | `giaovien_baodong` | `demo12345` | Lê Thị Hồng | Bao Đồng 1 |
@@ -40,15 +45,16 @@
 
 | Login | Mật khẩu | Học sinh | Lớp |
 |---|---|---|---|
-| `hocsinh_an` | `demo12345` | Nguyễn Văn An (MSHS 000002) | Khai Tâm 1 |
-| `hocsinh_mai` | `demo12345` | Nguyễn Thị Mai (MSHS 000007) | Rước Lễ 1 |
+| `hocsinh_an` | `hocsinh_an` | Nguyễn Văn An (MSHS 000002) | Khai Tâm 1 |
+| `hocsinh_mai` | `hocsinh_mai` | Nguyễn Thị Mai (MSHS 000007) | Rước Lễ 1 |
 
 ## 5. Tài khoản Parent (Portal)
 
 | Login | Mật khẩu | Người giám hộ | Con (liên kết qua `guardian_ids`) |
 |---|---|---|---|
-| `phuhuynh_an` | `demo12345` | Nguyễn Văn Hòa (father) | Nguyễn Văn An — Khai Tâm 1 |
-| `phuhuynh_mai` | `demo12345` | Nguyễn Thị Hà (mother) | Nguyễn Thị Mai — Rước Lễ 1 |
+| `phuhuynh_an` | `phuhuynh_an` | Nguyễn Văn Hòa (father) | Nguyễn Văn An — Khai Tâm 1 |
+| `phuhuynh_mai` | `phuhuynh_mai` | Nguyễn Thị Hà (mother) | Nguyễn Thị Mai — Rước Lễ 1 |
+| `phuhuynh_2con` | `phuhuynh_2con` | Trần Văn Bình (father) | Trần Minh Quân — Khai Tâm 1; Trần Ngọc Ánh — Rước Lễ 1 (2 con khác lớp, dùng verify child switcher) |
 
 ## 6. Lưu ý truy cập & phân quyền
 

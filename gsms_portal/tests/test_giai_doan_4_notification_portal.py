@@ -288,10 +288,11 @@ class TestGiaiDoan4NotificationPortal(HttpCase, GsmsTestMixin):
 
     def test_student_cannot_submit_new_notification(self):
         self.authenticate(self.student_user.login, self.student_user.login)
-        # Lấy csrf token hợp lệ từ modal quick-attendance (có trong layout
-        # mọi trang) để POST tới /new — route vẫn phải chặn bằng 404 vì
-        # _is_teacher() False.
-        home = self.url_open('/gsms')
+        # Lấy csrf token hợp lệ từ trang tài khoản student (/student/account
+        # có form POST) — từ Giai đoạn 10, Quick Actions modal (nguồn token
+        # cũ) đã bị ẩn với student/parent trong layout. Route vẫn phải chặn
+        # bằng 404 vì _is_teacher() False.
+        home = self.url_open('/student/account')
         match = re.search(r'name="csrf_token" value="([^"]+)"', home.text)
         self.assertTrue(match)
         response = self.url_open('/gsms/notifications/new', data={

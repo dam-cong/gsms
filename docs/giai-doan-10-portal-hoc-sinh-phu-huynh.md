@@ -1,7 +1,7 @@
 # Giai đoạn 10 — Portal Học sinh & Phụ huynh + Chọn vai trò trước đăng nhập
 
-> **Trạng thái:** Dự thảo — chưa code. Tài liệu này là **kế hoạch triển
-> khai chi tiết** để bàn giao cho dev khác thực hiện.
+> **Trạng thái:** Đã triển khai (2026-08-29). Tài liệu này là **kế hoạch
+> triển khai chi tiết** để bàn giao cho dev khác thực hiện.
 
 Tài liệu tham khảo bắt buộc đọc trước khi code:
 [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) mục 3/7,
@@ -348,3 +348,110 @@ docker rm -f gsms-odoo; docker compose -f docker/docker-compose.yml up -d gsms-o
 - Đã kiểm tra bằng mắt trong browser thật (mục 7.4).
 - Cập nhật dòng trạng thái đầu file này thành `Đã triển khai` kèm ngày,
   ghi chú sai khác so với kế hoạch nếu có (đúng `CLAUDE.md` mục 6).
+
+---
+
+## Kết quả triển khai (2026-08-29)
+
+Đã code đầy đủ theo kế hoạch và verify (không còn là "Dự thảo"):
+
+- **Tệp mới:** `controllers/gsms_common.py` (`GsmsPortalTermMixin`),
+  `controllers/gsms_login.py` (override `web_login` + `_ROLE_GROUPS`/
+  `_ROLE_REDIRECT`), `controllers/gsms_student_portal.py`
+  (`GsmsStudentPortal`), `views/gsms_student_portal_templates.xml`,
+  `tests/test_giai_doan_10_student_portal.py`.
+- **Sửa đổi:** `views/gsms_login_templates.xml` (role selector + hidden
+  role), `views/gsms_website_templates.xml` (`gsms_portal.layout` rẽ
+  nhánh nav Teacher vs Student/Parent, ẩn FAB/Quick Actions modal,
+  `portal_my_home_gsms` thêm nhánh student/parent),
+  `static/src/scss/gsms_theme.scss` (SCSS login role + student portal),
+  `hooks.py` (`VIEW_TERM_REPLACEMENTS`), `i18n/vi.po` + `.pot`,
+  `controllers/gsms_website.py` (kế thừa mixin dùng chung term).
+- **Verify:**
+  - `-u gsms_portal` load thành công (các template `gsms_portal.student_*`
+    tồn tại trong DB).
+  - Test suite `gsms_portal`: **0 failed, 0 error(s) của 126 tests** —
+    gồm 16 test mới của Giai đoạn 10.
+  - HTTP smoke `/web/login`: hiện đúng role selector; SCSS bundle
+    `web.assets_frontend` compile 200, có đủ class G10 mới.
+  - **Kiểm tra bằng mắt qua HTTP thật** (4 loại account trên DB dev): đã
+    xác nhận redirect đúng đích cho cả 4 vai trò (student/parent→`/student`,
+    teacher→`/gsms`, admin→`/web`); sai vai trò → `role_mismatch` và bị
+    chặn; student/parent chỉ thấy dữ liệu của mình/con (hồ sơ, lịch, điểm,
+    học bạ), không lọt dữ liệu học sinh khác; student `404` khi vào
+    `/gsms/notifications/new`; teacher `404` khi vào `/student`; trang
+    student render đủ bottom-tabbar + nút "Chuyển" (switch child) và
+    KHÔNG hiển thị bất kỳ route/UI nào của Teacher; học bạ chỉ hiện
+    `approved` (rỗng khi chưa duyệt); không có lỗi server trong log.
+- **Sai khác / ghi chú so với kế hoạch:**
+  - Test G4 cũ `test_student_cannot_submit_new_notification` vốn lấy csrf
+    token từ modal Quick Attendance trên `/gsms` — từ G10 modal này đã ẩn
+    với student/parent nên test lấy token từ `/student/account` thay thế
+    (giữ nguyên mục đích: student vẫn bị chặn POST tới
+    `/gsms/notifications/new`). Không sửa model/route.
+  - Template id dùng prefix `gsms_portal.` (không phải
+    `gsms_student_portal.`) cho khớp tên module.
+  - **Chỉ mật khẩu demo là tạm thời:** để đăng nhập thật bằng mắt, đã set
+    lại mật khẩu các tài khoản demo (`hocsinh_an`, `hocsinh_mai`,
+    `phuhuynh_an`, `phuhuynh_mai`, `giaovien`, `admin`) = **login** trên DB
+    dev `gsms-dev` (được người dùng cho phép). Nếu cần khôi phục mật khẩu
+    gốc thì đặt lại trên DB dev.
+  - **Follow-up sửa lỗi (2026-08-29):** nút quay lại trên 2 trang "Về chúng
+    tôi" (`/gsms/about`) và "Bản quyền" (`/gsms/legal`) vốn hardcode
+    `href="/gsms/account"` (trang tài khoản của Teacher) nên student/parent
+    từ `/student/account` bấm vào About Us/Copyright rồi quay lại bị đưa
+    nhầm sang `/gsms/account`. Đã sửa `gsms_about`/`gsms_legal` rẽ nhánh
+    theo vai trò: student/parent → `/student/account`, teacher →
+    `/gsms/account` (cùng biểu thức `has_group` như layout). Thêm test
+    `test_about_legal_back_button_scoped_by_role` vào
+    `test_portal_ve_chung_toi_ban_quyen.py`.
+  - **Follow-up đóng gap demo phụ huynh ≥2 con (2026-08-29):** cảnh báo ⚠️
+    ở mục 3 đã xử lý — dữ liệu demo trước đó mỗi phụ huynh chỉ có 1 con
+    nên child switcher chưa verify được bằng mắt qua tài khoản demo thật
+    (chỉ verify qua unit test tự dựng dữ liệu). Đã sửa `_seed_demo_accounts.py`
+    (`parent_accounts` nhận list học sinh thay vì 1 học sinh) và thêm demo
+    `phuhuynh_2con` (Trần Văn Bình — 2 con khác lớp: Trần Minh Quân/Khai
+    Tâm 1, Trần Ngọc Ánh/Rước Lễ 1, xem `docs/account-demo.md` mục 5). Đã
+    verify bằng mắt qua HTTP thật trên DB dev: màn chọn con hiện đúng 2
+    con, chọn từng con thì Hồ sơ/Lịch/Điểm danh/Điểm đổi đúng theo lớp
+    tương ứng, nút "Switch" (`?reset=1`) quay lại đúng màn chọn con. Test
+    suite chạy lại: `0 failed, 0 error(s) of 321 tests`.
+  - **Follow-up ngôn ngữ — vá thiếu bản dịch + đổi cơ chế theo URL
+    (2026-08-29):** người dùng báo `/vi/student/account` hiện toàn tiếng
+    Anh. Nguyên nhân: view `gsms_portal.student_account` (và ~29 template
+    khác trong `gsms_portal`, gồm cả tính năng Feedback/Nhắn tin) chưa
+    từng được đưa vào `vi.po` — đã export lại `.pot` bằng
+    `odoo i18n export`, merge giữ bản dịch cũ theo msgid, dịch bổ sung
+    phần thiếu. Đồng thời đổi hẳn cơ chế xác định ngôn ngữ Portal sang
+    theo URL chuẩn Odoo (`/` = `en_US`, `/vi/...` = `vi_VN`) thay vì ép
+    theo `res.users.lang` như trước — chi tiết đầy đủ (lý do, thiết kế,
+    verify) ghi ở `docs/giai-doan-2-auth-portal-diem-danh.md` mục 10 (nơi
+    quyết định cũ được chốt ban đầu). Cũng tiện sửa 1 bug nhỏ phát hiện
+    qua đợt audit này: avatar chữ cái đầu ở `/student` hiện tooltip literal
+    "student.name" thay vì tên thật (`t-attf-title` thiếu `#{}` → đổi
+    `t-att-title`).
+  - **Follow-up bỏ tab "Schedule" trùng lặp trên nav (2026-08-29):**
+    người dùng báo tab "Lịch học" trên subnav desktop và bottom tab bar
+    mobile (`gsms_portal.layout`) bị trùng vì trang chủ Student/Parent
+    đã có sẵn ô lưới "Lịch học" (cùng 3 ô Điểm danh/Điểm số/Học bạ —
+    3 ô này không có tab riêng trên nav, chỉ Schedule có, không nhất
+    quán). Đã bỏ khối `<a href="/student/schedule">` khỏi cả
+    `o_gsms_subnav` và `o_gsms_bottom_tabbar` — Student/Parent giờ có 4
+    tab (Home/Messages/Notifications/Account), vào Lịch học qua ô lưới
+    trang chủ hoặc nút "Back" từ trang con. Route `/student/schedule`
+    không đổi. Verify: `0 failed, 0 error(s) of 321 tests`.
+  - **Follow-up nhãn Selection chưa dịch — "Wednesday" ở Lịch học
+    (2026-08-29):** người dùng báo thứ trong tuần vẫn tiếng Anh dù
+    `ir.model.fields.selection` của `gsms.session.weekday` đã có sẵn bản
+    dịch (`Thứ Hai`...`Chủ Nhật`, set từ trước qua ORM theo gotcha đã
+    biết ở `CLAUDE.md` mục 7). Nguyên nhân: `gsms_student_portal.py`
+    route `schedule()` đọc nhãn qua `_fields['weekday'].selection` —
+    thuộc tính TĨNH trả về đúng list gốc viết trong code Python
+    (`gsms_core/models/gsms_session.py: WEEKDAYS`), bỏ qua hoàn toàn bản
+    dịch đã lưu. Cách đúng là gọi `_fields['weekday']._description_selection(env)`
+    (API chính thức của Odoo để lấy nhãn Selection đã dịch theo
+    `env.context['lang']`). Rà soát phát hiện thêm 3 chỗ cùng lỗi trong
+    `report_card()` (`academic_rank`, `gsms.conduct.state`,
+    `conclusion`) — đã sửa cả 4. Verify: `/vi/student/schedule` hiện
+    đúng "Thứ Tư"; test suite `0 failed, 0 error(s) of 321 tests`.
+

@@ -31,13 +31,59 @@
 
     <!-- Màn Login (web.login): thêm tiêu đề + icon trong ô Username/
          Password, nút submit đổi màu qua CSS scoped .o_gsms_login_page
-         (không đụng .o_gsms_btn_primary dùng chung toàn Portal). -->
+         (không đụng .o_gsms_btn_primary dùng chung toàn Portal).
+
+         Giai đoạn 10' (xem docs/giai-doan-10-portal-hoc-sinh-phu-huynh.
+         md mục 4.1): thêm bước CHỌN VAI TRÒ (4 nút) trước khi hiện form
+         đăng nhập. `role` lấy từ query param (qua thẻ chọn vai trò) hoặc
+         hidden input khi POST. Nếu chưa chọn role (not role) -> chỉ hiện
+         các nút vai trò, ẩn form; nếu đã chọn -> hiện form kèm lỗi
+         role_mismatch (nếu có). -->
     <template id="gsms_login_form" name="GSMS Login Form" inherit_id="web.login">
         <xpath expr="//form[@role='form']" position="before">
-            <div class="o_gsms_login_head">
+            <t t-set="role" t-value="request.params.get('role')"/>
+            <!-- Bước 1: chọn vai trò -->
+            <div class="o_gsms_login_head" t-if="not role">
+                <h1 class="o_gsms_login_title">Sign in to Galilee</h1>
+                <p class="o_gsms_login_subtitle">Choose your role to continue.</p>
+                <div class="mt-3 o_gsms_login_role_grid">
+                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=admin">
+                        <i class="fa fa-shield" aria-hidden="true"/>
+                        <span>Administrator</span>
+                    </a>
+                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=teacher">
+                        <i class="fa fa-graduation-cap" aria-hidden="true"/>
+                        <span>Teacher</span>
+                    </a>
+                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=student">
+                        <i class="fa fa-child" aria-hidden="true"/>
+                        <span>Student</span>
+                    </a>
+                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=parent">
+                        <i class="fa fa-users" aria-hidden="true"/>
+                        <span>Parent</span>
+                    </a>
+                </div>
+                <p class="o_gsms_login_role_hint mt-3">Sign in with your existing account based on your role.</p>
+            </div>
+            <!-- Bước 2: form đăng nhập (khi đã chọn role) -->
+            <div class="o_gsms_login_head" t-if="role">
                 <h1 class="o_gsms_login_title">Log in</h1>
                 <p class="o_gsms_login_subtitle">Please sign in to continue.</p>
+                <p t-if="request.params.get('error') == 'role_mismatch'"
+                   class="alert alert-danger o_gsms_login_alert mb-0 mt-3" role="alert">
+                    This account does not belong to the role you selected.
+                    Please choose again.
+                </p>
+                <a class="o_gsms_login_back" href="/web/login">&#8592; Back to choose role</a>
             </div>
+        </xpath>
+        <xpath expr="//form[@role='form']" position="attributes">
+            <!-- Ẩn form khi chưa chọn vai trò: ghi đè `t-attf-class` gốc
+                 của web.login (`oe_login_form #{'' if login else 'd-none'}`)
+                 thay điều kiện hiện/ẩn theo `role` cho khớp bước chọn vai
+                 trò (Giai đoạn 10'). -->
+            <attribute name="t-attf-class">oe_login_form #{'' if role else 'd-none'}</attribute>
         </xpath>
         <xpath expr="//input[@id='login']" position="replace">
             <div class="input-group">
@@ -48,6 +94,9 @@
         </xpath>
         <xpath expr="//div[hasclass('input-group')]/input[@id='password']" position="before">
             <span class="input-group-text o_gsms_input_icon"><i class="fa fa-lock" aria-hidden="true"/></span>
+        </xpath>
+        <xpath expr="//form[@role='form']" position="inside">
+            <input type="hidden" name="role" t-att-value="role"/>
         </xpath>
     </template>
 

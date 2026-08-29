@@ -904,3 +904,46 @@ vị trí hiển thị icon trái/text phải do CSS
   `views/gsms_website_templates.xml` (row bỏ wrapper `row_header`),
   `static/src/scss/gsms_theme.scss` (row flex ngang, nút icon-only
   mobile). JS `gsms_attendance.js` không đổi (generic theo `data-state`).
+
+## 10. Đảo ngược "Gotcha thứ 2" (mục 8) — ngôn ngữ Portal theo URL `/vi/...` thay vì `res.users.lang` (2026-08-29)
+
+> **Trạng thái mục này:** Đã triển khai (2026-08-29).
+
+**Bối cảnh đảo ngược quyết định cũ**: mục 8 "Gotcha thứ 2" (2026-08-11)
+từng chốt ép `request.update_context(lang=request.env.user.lang)` **đầu
+mỗi route** để bỏ qua hẳn cơ chế đa ngôn ngữ chuẩn của Website Odoo
+(URL `/vi/...` + cookie `frontend_lang` + `website.language_ids`), do
+tại thời điểm đó `vi_VN` chưa phải `default_lang_id` của website và
+cookie cũ "dính" `en_US`. Người dùng báo bug `/vi/student/account` vẫn
+hiện tiếng Anh (2026-08-29) — điều tra cho thấy nguyên nhân THẬT là 1
+view (`gsms_portal.student_account`) chưa từng được đưa vào `vi.po`
+(bug thiếu bản dịch, xem `docs/giai-doan-10-portal-hoc-sinh-phu-huynh.md`
+mục "Follow-up ngôn ngữ"), không phải do cơ chế `update_context` cũ —
+nhưng nhân dịp này người dùng yêu cầu đổi hẳn sang **ưu tiên dùng cơ chế
+ngôn ngữ chuẩn của Odoo qua URL** (`/` = mặc định site `en_US`, `/vi/...`
+= `vi_VN`), không phụ thuộc `res.users.lang` nữa — đúng tinh thần
+"dùng base Odoo có sẵn" (CLAUDE.md mục 3.1), thay vì tiếp tục vá thêm
+lên cơ chế ép context cũ.
+
+**Thay đổi**:
+- Xoá toàn bộ `request.update_context(lang=request.env.user.lang)` ở
+  `gsms_website.py`/`gsms_student_portal.py` — để framework
+  `website=True` tự quyết theo URL/cookie/session (không ép nữa).
+- Thêm `GsmsPortalTermMixin._apply_portal_lang`/`_lang_prefixed_url`
+  (`gsms_portal/controllers/gsms_common.py`) + route dùng chung
+  `GET /gsms/lang/<lang_code>` (`gsms_website.py`) cho nút chuyển ngôn
+  ngữ EN/VI mới trên nav (`gsms_portal.layout`).
+- Dropdown "Language" ở `/gsms/account`/`/student/account` **giữ
+  nguyên** (theo yêu cầu người dùng) — sau khi lưu, redirect thẳng tới
+  URL có đúng tiền tố `/vi` tương ứng để phản ánh ngay, **không** dựa
+  vào cookie/session "nhớ" cho các request bare-URL sau đó (đã thử và
+  xác nhận không ổn định — xem comment chi tiết trong
+  `_apply_portal_lang`, để tránh người sau lặp lại cùng cách tiếp cận).
+- **`website.language_ids`/`default_lang_id`**: không cần sửa — đã có
+  sẵn `en_US` (default) + `vi_VN` từ trước, hoạt động đúng qua URL
+  prefix (verify: `/vi/...` luôn đúng ngôn ngữ; bare URL luôn mặc định
+  `en_US`, không phụ thuộc `res.users.lang` nữa).
+- Verify: `0 failed, 0 error(s) of 321 tests`; verify bằng mắt qua HTTP
+  thật (dropdown đổi → redirect đúng `/vi/...` → nội dung đổi ngôn ngữ
+  ngay; nút switcher nav 2 chiều đúng; bare URL không còn "dính" ngôn
+  ngữ đã lưu trong hồ sơ).

@@ -16,6 +16,7 @@ data model/security.
     'data': [
         'views/gsms_website_templates.xml',
         'views/gsms_login_templates.xml',
+        'views/gsms_student_portal_templates.xml',
     ],
     'assets': {
         'web.assets_frontend': [

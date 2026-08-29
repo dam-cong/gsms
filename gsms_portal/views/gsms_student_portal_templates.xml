@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Khối chọn học sinh (child switcher) cho Student nhiều hồ sơ /
+         Parent nhiều con (docs/giai-doan-10-portal-hoc-sinh-phu-huynh.md
+         mục 5.1). Render khi _get_current_student không resolve được 1 học
+         sinh duy nhất. click đi tới cùng route kèm ?student_id=. Session
+         nhớ lựa chọn (controller) để các subpage sau giữ nguyên con đang
+         xem. -->
+    <template id="gsms_portal.student_child_selector"
+              name="GSMS Student Portal - Choose Child">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title">Choose a profile</h1>
+                </div>
+                <div class="o_gsms_list_group">
+                    <t t-foreach="students" t-as="student">
+                        <a class="o_gsms_list_item o_gsms_list_item--link"
+                           t-attf-href="/student?student_id=#{student.id}">
+                            <span class="o_gsms_list_item_main">
+                                <span class="o_gsms_list_item_title" t-esc="student.name"/>
+                                <span class="o_gsms_list_item_sub" t-esc="student.mshs"/>
+                            </span>
+                            <i class="fa fa-chevron-right o_gsms_list_item_chevron"/>
+                        </a>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Trang chủ Student/Phụ huynh (/student). -->
+    <template id="gsms_portal.student_home" name="GSMS Student Portal - Home">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card">
+                <div class="o_gsms_student_head">
+                    <span class="o_gsms_avatar o_gsms_avatar--lg o_gsms_avatar--initials"
+                          t-att-title="student.name" t-esc="student.name[:1].upper()"/>
+                    <div class="o_gsms_student_head_meta">
+                        <h1 class="o_gsms_student_name" t-esc="student.name"/>
+                        <span class="o_gsms_student_sub" t-esc="student.mshs"/>
+                        <span t-if="classes" class="o_gsms_student_sub">
+                            <t t-foreach="classes" t-as="klass">
+                                <t t-esc="klass.name"/><t t-if="not klass_last">, </t>
+                            </t>
+                        </span>
+                    </div>
+                    <!-- Cho phép đổi con (Parent nhiều con) — ?reset=1 xoá
+                         lựa chọn trong session (controller) để hiện lại
+                         khối chọn con trên cùng trang chủ. -->
+                    <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_sm"
+                       href="/student?reset=1" data-role="switch-child">Switch</a>
+                </div>
+            </div>
+            <div class="o_gsms_grid_2">
+                <a class="o_gsms_card o_gsms_card--tile" href="/student/schedule">
+                    <span class="o_gsms_tile_icon"><i class="fa fa-calendar"/></span>
+                    <span class="o_gsms_tile_label">Schedule</span>
+                </a>
+                <a class="o_gsms_card o_gsms_card--tile" href="/student/attendance">
+                    <span class="o_gsms_tile_icon"><i class="fa fa-check-square-o"/></span>
+                    <span class="o_gsms_tile_label">Attendance</span>
+                </a>
+                <a class="o_gsms_card o_gsms_card--tile" href="/student/grades">
+                    <span class="o_gsms_tile_icon"><i class="fa fa-star"/></span>
+                    <span class="o_gsms_tile_label">Grades</span>
+                </a>
+                <a class="o_gsms_card o_gsms_card--tile" href="/student/report-card">
+                    <span class="o_gsms_tile_icon"><i class="fa fa-file-text-o"/></span>
+                    <span class="o_gsms_tile_label">Report Card</span>
+                </a>
+            </div>
+        </t>
+    </template>
+
+    <!-- Hồ sơ học sinh (đọc) — /student/profile. -->
+    <template id="gsms_portal.student_profile" name="GSMS Student Portal - Profile">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/student" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Profile</h1>
+                </div>
+                <div class="o_gsms_student_section">
+                    <h2 class="o_gsms_section_title">General</h2>
+                    <div class="o_gsms_field_row">
+                        <span class="o_gsms_field_label">Student ID</span>
+                        <span class="o_gsms_field_value" t-esc="student.mshs"/>
+                    </div>
+                    <div t-if="student.date_of_birth" class="o_gsms_field_row">
+                        <span class="o_gsms_field_label">Date of Birth</span>
+                        <span class="o_gsms_field_value" t-esc="student.date_of_birth"/>
+                    </div>
+                    <div t-if="student.gender" class="o_gsms_field_row">
+                        <span class="o_gsms_field_label">Gender</span>
+                        <span class="o_gsms_field_value" t-field="student.gender"/>
+                    </div>
+                    <div t-if="student.place_of_birth" class="o_gsms_field_row">
+                        <span class="o_gsms_field_label">Place of Birth</span>
+                        <span class="o_gsms_field_value" t-esc="student.place_of_birth"/>
+                    </div>
+                    <div t-if="student.identity_number" class="o_gsms_field_row">
+                        <span class="o_gsms_field_label">Birth Certificate / ID</span>
+                        <span class="o_gsms_field_value" t-esc="student.identity_number"/>
+                    </div>
+                    <div t-if="student.address" class="o_gsms_field_row">
+                        <span class="o_gsms_field_label">Address</span>
+                        <span class="o_gsms_field_value" t-esc="student.address"/>
+                    </div>
+                    <div t-if="student.health_note" class="o_gsms_field_row">
+                        <span class="o_gsms_field_label">Health Notes</span>
+                        <span class="o_gsms_field_value" t-esc="student.health_note"/>
+                    </div>
+                </div>
+                <div t-if="student.guardian_ids" class="o_gsms_student_section">
+                    <h2 class="o_gsms_section_title">Guardians</h2>
+                    <t t-foreach="student.guardian_ids" t-as="guardian">
+                        <div class="o_gsms_field_row">
+                            <span class="o_gsms_field_label">Guardian</span>
+                            <span class="o_gsms_field_value" t-esc="guardian.name"/>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Lịch học hằng tuần — /student/schedule. days = [{label, sessions}]
+         theo thứ tự Mon..Sun (controller). -->
+    <template id="gsms_portal.student_schedule" name="GSMS Student Portal - Schedule">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/student" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Schedule</h1>
+                </div>
+            </div>
+            <div t-if="not days" class="o_gsms_card"><div class="o_gsms_empty">No schedule has been set up yet.</div></div>
+            <t t-foreach="days" t-as="day">
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--center">
+                        <h1 class="o_gsms_card_title" t-esc="day['label']"/>
+                    </div>
+                    <div class="o_gsms_list_group">
+                        <t t-foreach="day['sessions']" t-as="session">
+                            <div class="o_gsms_list_item">
+                                <span class="o_gsms_list_item_main">
+                                    <span class="o_gsms_list_item_title" t-esc="session['subject']"/>
+                                    <span class="o_gsms_list_item_sub">
+                                        <t t-esc="session['class_name']"/><t t-if="session['time']"> · <t t-esc="session['time']"/></t>
+                                    </span>
+                                </span>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Điểm danh — /student/attendance. records (SortedDO), summary dict,
+         state_options, terms/term. -->
+    <template id="gsms_portal.student_attendance" name="GSMS Student Portal - Attendance">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/student" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Attendance</h1>
+                </div>
+            </div>
+            <form method="get" action="/student/attendance" class="o_gsms_card">
+                <div class="o_gsms_form_group">
+                    <label>Term</label>
+                    <select name="term_id" class="o_gsms_form_input" onchange="this.form.submit()">
+                        <option value="">All terms</option>
+                        <t t-foreach="terms" t-as="t">
+                            <option t-att-value="t.id"
+                                    t-att-selected="'selected' if term and t.id == term.id else None"
+                                    t-esc="t.name"/>
+                        </t>
+                    </select>
+                </div>
+            </form>
+            <div class="o_gsms_stat_row">
+                <t t-foreach="state_options" t-as="st">
+                    <div class="o_gsms_stat_card">
+                        <span class="o_gsms_stat_value" t-esc="summary.get(st[0], 0)"/>
+                        <span class="o_gsms_stat_label" t-esc="st[1]"/>
+                    </div>
+                </t>
+            </div>
+            <div class="o_gsms_card">
+                <div t-if="not records" class="o_gsms_empty">No attendance records.</div>
+                <div t-if="records" class="o_gsms_list_group">
+                    <t t-foreach="records" t-as="attendance">
+                        <div class="o_gsms_list_item">
+                            <span class="o_gsms_list_item_main">
+                                <span class="o_gsms_list_item_title" t-esc="attendance.date"/>
+                                <span class="o_gsms_list_item_sub" t-esc="attendance.class_id.name"/>
+                            </span>
+                            <span t-attf-class="o_gsms_badge o_gsms_badge--#{attendance.state}"
+                                  t-field="attendance.state"/>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Điểm theo học kỳ — /student/grades. by_term = [(term, [grade,...])]. -->
+    <template id="gsms_portal.student_grades" name="GSMS Student Portal - Grades">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/student" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Grades</h1>
+                </div>
+            </div>
+            <div t-if="not by_term" class="o_gsms_card"><div class="o_gsms_empty">No grades have been recorded yet.</div></div>
+            <t t-foreach="by_term" t-as="group">
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--center">
+                        <h1 class="o_gsms_card_title" t-esc="group[0].name"/>
+                    </div>
+                    <div class="o_gsms_list_group">
+                        <t t-foreach="group[1]" t-as="grade">
+                            <div class="o_gsms_list_item">
+                                <span class="o_gsms_list_item_main">
+                                    <span class="o_gsms_list_item_title" t-esc="grade.subject_id.name"/>
+                                </span>
+                                <span class="o_gsms_list_item_value" t-esc="'%.1f' % grade.score"/>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Học bạ đã duyệt — /student/report-card. cards (exam chỉ approved),
+         rank/conduct/conclusion label dict. -->
+    <template id="gsms_portal.student_report_card" name="GSMS Student Portal - Report Card">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/student" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Report Card</h1>
+                </div>
+            </div>
+            <div t-if="not cards" class="o_gsms_card"><div class="o_gsms_empty">No approved report card is available yet.</div></div>
+            <t t-foreach="cards" t-as="card">
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--center">
+                        <h1 class="o_gsms_card_title" t-esc="card.academic_year_id.name"/>
+                    </div>
+                    <div class="o_gsms_field_row" t-if="card.average_score">
+                        <span class="o_gsms_field_label">Average</span>
+                        <span class="o_gsms_field_value" t-esc="'%.1f' % card.average_score"/>
+                    </div>
+                    <div class="o_gsms_field_row" t-if="card.academic_rank">
+                        <span class="o_gsms_field_label">Academic Rank</span>
+                        <span class="o_gsms_field_value" t-esc="rank_labels.get(card.academic_rank)"/>
+                    </div>
+                    <div class="o_gsms_field_row" t-if="card.conclusion">
+                        <span class="o_gsms_field_label">Conclusion</span>
+                        <span class="o_gsms_field_value" t-esc="conclusion_labels.get(card.conclusion)"/>
+                    </div>
+                    <t t-foreach="card.conduct_ids" t-as="conduct">
+                        <div class="o_gsms_field_row">
+                            <span class="o_gsms_field_label">Conduct · <t t-esc="conduct.term_id.name"/></span>
+                            <span class="o_gsms_field_value" t-esc="conduct_labels.get(conduct.state)"/>
+                        </div>
+                    </t>
+                    <t t-foreach="card.grade_ids" t-as="grade">
+                        <div class="o_gsms_field_row">
+                            <span class="o_gsms_field_label" t-esc="grade.subject_id.name"/>
+                            <span class="o_gsms_field_value" t-esc="'%.1f' % grade.score"/>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Tài khoản Student/Phụ huynh — /student/account. Đổi ngôn ngữ/
+         avatar trên res.users (không ghi gsms.student) + link/đăng xuất. -->
+    <template id="gsms_portal.student_account" name="GSMS Student Portal - Account">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card o_gsms_account_card">
+                <form method="post" action="/student/account" enctype="multipart/form-data"
+                      class="o_gsms_form o_gsms_account_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="o_gsms_avatar_upload">
+                        <img class="o_gsms_avatar o_gsms_avatar--lg"
+                             t-attf-src="/web/image/res.users/#{request.env.user.id}/image_256"/>
+                        <span class="o_gsms_avatar_edit_badge"><i class="fa fa-camera"/></span>
+                        <input type="file" name="avatar" accept="image/*" class="o_gsms_avatar_input"/>
+                    </label>
+                    <span class="o_gsms_account_profile_name" t-esc="request.env.user.name"/>
+                    <div class="o_gsms_form_group">
+                        <label>Language</label>
+                        <select name="lang" class="o_gsms_form_input">
+                            <option t-foreach="langs" t-as="lang_option"
+                                    t-att-value="lang_option.code"
+                                    t-att-selected="'selected' if lang_option.code == request.env.user.lang else None"
+                                    t-esc="lang_option.name"/>
+                        </select>
+                    </div>
+                    <div class="o_gsms_btn_row">
+                        <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_icon_end o_gsms_btn_lg">
+                            Save<i class="fa fa-save" t-translation="off"/>
+                        </button>
+                    </div>
+                </form>
+                <div class="o_gsms_list_group o_gsms_account_menu">
+                    <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/gsms/about">
+                        About Us<i class="fa fa-info-circle" t-translation="off"/>
+                    </a>
+                    <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/gsms/legal">
+                        Copyright<i class="fa fa-copyright" t-translation="off"/>
+                    </a>
+                    <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/gsms/feedback">
+                        Feedback &amp; Suggestions<i class="fa fa-comment" t-translation="off"/>
+                    </a>
+                    <a class="o_gsms_btn o_gsms_btn_danger_outline o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/web/session/logout?redirect=/web/login">
+                        Log out<i class="fa fa-sign-out" t-translation="off"/>
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

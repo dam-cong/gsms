@@ -54,6 +54,11 @@ class TestGiaiDoan3GradesPortal(HttpCase, GsmsTestMixin):
         cls.env['gsms.enrollment'].create({
             'student_id': cls.student.id, 'class_id': cls.klass.id,
         })
+        # Học sinh KHÔNG thuộc lớp của giáo viên này — dùng để test chặn
+        # IDOR khi giáo viên cố ghi điểm/hạnh kiểm cho học sinh ngoài lớp.
+        cls.outside_student = cls.env['gsms.student'].create({
+            'name': 'Học sinh Ngoài Lớp G3 Portal', 'company_id': cls.company.id,
+        })
 
         group_student = cls.env.ref('gsms_core.group_student')
         cls.student_user = cls.env['res.users'].create({
@@ -86,6 +91,34 @@ class TestGiaiDoan3GradesPortal(HttpCase, GsmsTestMixin):
             ('term_id', '=', self.term.id),
         ])
         self.assertEqual(grade.score, 8.5)
+
+    def test_teacher_grades_save_rejects_student_outside_class(self):
+        # Chặn IDOR: student_id trong payload phải thuộc enrollment đang
+        # active của đúng lớp class_id đang thao tác, không chỉ dựa vào
+        # ir.rule của class_id (rule không lọc theo student_id).
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        key = '%s_%s' % (self.outside_student.id, self.subject.id)
+        result = self.make_jsonrpc_request(
+            '/gsms/classes/%s/grades/save' % self.klass.id,
+            {'term_id': self.term.id, 'scores': {key: '10'}},
+        )
+        self.assertFalse(result['ok'])
+        self.assertEqual(result['error'], 'forbidden')
+        self.assertFalse(self.env['gsms.grade'].search([
+            ('student_id', '=', self.outside_student.id), ('subject_id', '=', self.subject.id),
+        ]))
+
+    def test_teacher_conduct_save_rejects_student_outside_class(self):
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        result = self.make_jsonrpc_request(
+            '/gsms/classes/%s/conduct/save' % self.klass.id,
+            {'term_id': self.term.id, 'states': {str(self.outside_student.id): 'good'}},
+        )
+        self.assertFalse(result['ok'])
+        self.assertEqual(result['error'], 'forbidden')
+        self.assertFalse(self.env['gsms.conduct'].search([
+            ('student_id', '=', self.outside_student.id), ('term_id', '=', self.term.id),
+        ]))
 
     def test_grades_page_has_subject_selector_modal(self):
         # Nút "+" trên trang Grades mở popup chọn môn (#gsms_subject_modal,

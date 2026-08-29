@@ -10,25 +10,13 @@ from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 from odoo.modules import get_module_path
 
+from .gsms_common import GsmsPortalTermMixin
 
-class GsmsWebsite(http.Controller):
 
-    def _get_current_term(self, classes):
-        """Find the academic term containing today's date for these classes,
-        or fall back to the latest term."""
-        today = fields.Date.context_today(request.env.user)
-        terms = classes.mapped('academic_year_id.term_ids')
-        current = terms.filtered(
-            lambda t: t.date_start and t.date_end and t.date_start <= today <= t.date_end,
-        )
-        return current[:1] or terms[:1]
+class GsmsWebsite(GsmsPortalTermMixin, http.Controller):
 
     @http.route('/gsms', type='http', auth='user', website=True, sitemap=False)
     def home(self, **kwargs):
-        # website=True mặc định render theo ngôn ngữ của Website (cookie/
-        # config), không theo res.users.lang — ép lại theo ngôn ngữ của
-        # user đang đăng nhập để Portal luôn đúng ngôn ngữ của họ.
-        request.update_context(lang=request.env.user.lang)
         classes = request.env['gsms.class'].search([])
         students = classes.enrollment_ids.filtered('active').student_id
         today = fields.Date.context_today(request.env.user)
@@ -50,6 +38,20 @@ class GsmsWebsite(http.Controller):
             'dashboard_data': dashboard_data,
             'active_nav': 'home',
         })
+
+    @http.route('/gsms/lang/<string:lang_code>', type='http', auth='user',
+                website=True, sitemap=False)
+    def switch_lang(self, lang_code, next='/gsms'):
+        # Nút chuyển ngôn ngữ EN/VI trên nav (gsms_portal.layout) — dùng
+        # chung cho cả Teacher và Student/Parent, không thuộc riêng
+        # controller nào nên đặt ở đây (route chỉ đăng ký 1 lần, tránh
+        # trùng route nếu đặt trong mixin dùng chung cho 2 Controller).
+        if lang_code not in ('en_US', 'vi_VN'):
+            return request.not_found()
+        if not next.startswith('/') or next.startswith('//'):
+            next = '/gsms'
+        self._apply_portal_lang(lang_code)
+        return request.redirect(self._lang_prefixed_url(next, lang_code))
 
     def _compute_dashboard_stats(self, classes, students, today):
         env = request.env
@@ -185,7 +187,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/students-of-concern', type='http', auth='user', website=True, sitemap=False)
     def students_of_concern(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         classes = request.env['gsms.class'].search([])
         term = self._get_current_term(classes)
         students = self._get_students_of_concern(classes, term)
@@ -197,7 +198,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/classes', type='http', auth='user', website=True, sitemap=False)
     def classes(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         classes = request.env['gsms.class'].search([])
         return request.render('gsms_portal.gsms_classes', {
             'classes': classes,
@@ -206,7 +206,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/classes/<int:class_id>', type='http', auth='user', website=True, sitemap=False)
     def class_detail(self, class_id, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         klass = request.env['gsms.class'].search([('id', '=', class_id)])
         if not klass:
             return request.not_found()
@@ -221,7 +220,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/classes/<int:class_id>/students', type='http', auth='user', website=True, sitemap=False)
     def class_students(self, class_id, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         klass = request.env['gsms.class'].search([('id', '=', class_id)])
         if not klass:
             return request.not_found()
@@ -250,7 +248,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/classes/<int:class_id>/sessions', type='http', auth='user', website=True, sitemap=False)
     def class_sessions(self, class_id, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         klass = request.env['gsms.class'].search([('id', '=', class_id)])
         if not klass:
             return request.not_found()
@@ -260,26 +257,8 @@ class GsmsWebsite(http.Controller):
             'active_nav': 'classes',
         })
 
-    def _get_class_term(self, klass, term_id=None):
-        terms = klass.academic_year_id.term_ids
-        if term_id:
-            try:
-                term_id = int(term_id)
-            except (TypeError, ValueError):
-                term_id = None
-        if term_id:
-            requested = terms.filtered(lambda t: t.id == term_id)
-            if requested:
-                return requested
-        today = fields.Date.context_today(request.env.user)
-        current = terms.filtered(
-            lambda t: t.date_start and t.date_end and t.date_start <= today <= t.date_end,
-        )
-        return current[:1] or terms[:1]
-
     @http.route('/gsms/classes/<int:class_id>/grades', type='http', auth='user', website=True, sitemap=False)
     def class_grades(self, class_id, term_id=None, subject_ids=None, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         if not self._can_manage_grades():
             return request.not_found()
         klass = request.env['gsms.class'].search([('id', '=', class_id)])
@@ -321,7 +300,12 @@ class GsmsWebsite(http.Controller):
         term = request.env['gsms.term'].search([('id', '=', term_id)])
         if not klass or not term:
             return {'ok': False, 'error': 'not_found'}
+        allowed_student_ids = set(klass.enrollment_ids.filtered('active').student_id.ids)
         Grade = request.env['gsms.grade']
+        for key in (scores or {}):
+            student_id, _subject_id = (int(part) for part in key.split('_'))
+            if student_id not in allowed_student_ids:
+                return {'ok': False, 'error': 'forbidden'}
         for key, score in (scores or {}).items():
             student_id, subject_id = (int(part) for part in key.split('_'))
             grade = Grade.search([
@@ -347,7 +331,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/classes/<int:class_id>/conduct', type='http', auth='user', website=True, sitemap=False)
     def class_conduct(self, class_id, term_id=None, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         if not self._can_manage_grades():
             return request.not_found()
         klass = request.env['gsms.class'].search([('id', '=', class_id)])
@@ -385,7 +368,11 @@ class GsmsWebsite(http.Controller):
         term = request.env['gsms.term'].search([('id', '=', term_id)])
         if not klass or not term:
             return {'ok': False, 'error': 'not_found'}
+        allowed_student_ids = set(klass.enrollment_ids.filtered('active').student_id.ids)
         Conduct = request.env['gsms.conduct']
+        for student_id in (states or {}):
+            if int(student_id) not in allowed_student_ids:
+                return {'ok': False, 'error': 'forbidden'}
         for student_id, state in (states or {}).items():
             student_id = int(student_id)
             conduct = Conduct.search([
@@ -403,7 +390,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/classes/<int:class_id>/report-cards', type='http', auth='user', website=True, sitemap=False)
     def class_report_cards(self, class_id, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         if not self._can_manage_grades():
             return request.not_found()
         klass = request.env['gsms.class'].search([('id', '=', class_id)])
@@ -437,7 +423,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/attendance/<int:instance_id>', type='http', auth='user', website=True, sitemap=False)
     def attendance(self, instance_id, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         instance = request.env['gsms.session.instance'].search([('id', '=', instance_id)])
         if not instance:
             return request.not_found()
@@ -479,7 +464,6 @@ class GsmsWebsite(http.Controller):
         # diem-danh.md) — Teacher chọn Lớp + nhập Tiêu đề, Ngày cố định
         # = hôm nay (không cho sửa). Nếu có class_id (từ nút "+" trên trang
         # chi tiết lớp/sessions) thì pre-select lớp đó.
-        request.update_context(lang=request.env.user.lang)
         classes = request.env['gsms.class'].search([])
         default_class_id = None
         if class_id:
@@ -497,7 +481,6 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/quick-attendance', type='http', auth='user', website=True,
                 sitemap=False, methods=['POST'], csrf=True)
     def quick_attendance_submit(self, class_id, name=None, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         klass = request.env['gsms.class'].search([('id', '=', int(class_id))])
         if not klass:
             return request.not_found()
@@ -512,7 +495,6 @@ class GsmsWebsite(http.Controller):
         # Tab "Cá nhân" ở bottom tab bar mobile (mục 9) — màn hình hub đưa
         # ra 2 lựa chọn rõ ràng (Info / Đăng xuất trực tiếp), không đăng
         # xuất ngay khi bấm vào tab (phương án người dùng chốt 2026-08-12).
-        request.update_context(lang=request.env.user.lang)
         return request.render('gsms_portal.gsms_account_menu', {
             'active_nav': 'account',
             'teacher': request.env.user.teacher_id,
@@ -524,7 +506,6 @@ class GsmsWebsite(http.Controller):
         # Màn hình sửa hồ sơ Teacher (họ tên/SĐT/email trên gsms.teacher —
         # nguồn dữ liệu chính, không phải res.partner) + avatar/ngôn ngữ
         # trên res.users; không còn nút Đăng xuất (đã chuyển lên hub).
-        request.update_context(lang=request.env.user.lang)
         langs = request.env['res.lang'].search([('active', '=', True)])
         return request.render('gsms_portal.gsms_account', {
             'active_nav': 'account',
@@ -535,7 +516,6 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/account/info', type='http', auth='user', website=True,
                 sitemap=False, methods=['POST'], csrf=True)
     def account_update(self, name=None, phone=None, email=None, lang=None, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         user = request.env.user
         # Teacher chỉ có read trên gsms.teacher (Admin mới ghi được theo
         # ACL) và res.users tự sửa cũng bị giới hạn field cho phép; dùng
@@ -544,11 +524,15 @@ class GsmsWebsite(http.Controller):
         teacher = user.teacher_id
         if teacher:
             teacher.sudo().write({'name': name or teacher.name, 'phone': phone, 'email': email})
-        if lang and lang != user.lang:
+        lang_changed = bool(lang and lang != user.lang)
+        if lang_changed:
             user.sudo().write({'lang': lang})
+            self._apply_portal_lang(lang)
         avatar_file = request.httprequest.files.get('avatar')
         if avatar_file and avatar_file.filename:
             user.sudo().write({'image_1920': base64.b64encode(avatar_file.read())})
+        if lang_changed:
+            return request.redirect(self._lang_prefixed_url('/gsms/account/info', lang))
         return request.redirect('/gsms/account/info')
 
     # Field name -> ir.config_parameter base key.
@@ -570,7 +554,6 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/about', type='http', auth='user', website=True,
                 sitemap=False, methods=['GET'])
     def about(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         lang_code = request.env.user.lang or 'en_US'
         params = request.env['ir.config_parameter'].sudo()
         return request.render('gsms_portal.gsms_about', {
@@ -596,7 +579,6 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/legal', type='http', auth='user', website=True,
                 sitemap=False, methods=['GET'])
     def legal(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         lang_code = request.env.user.lang or 'en_US'
         current_year = fields.Date.context_today(request.env.user).year
         params = request.env['ir.config_parameter'].sudo()
@@ -658,7 +640,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/notifications', type='http', auth='user', website=True, sitemap=False)
     def notifications_list(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         partner = request.env.user.partner_id
         # Nguồn chân lý = mail.notification (tạo lúc action_send), đọc qua
         # sudo vì base rule res.partner ẩn chính phụ huynh của user. Mỗi
@@ -689,7 +670,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/notifications/<int:notif_id>', type='http', auth='user', website=True, sitemap=False)
     def notification_detail(self, notif_id, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         gsms_notif = request.env['gsms.notification'].sudo().search([
             ('id', '=', notif_id),
             ('state', '=', 'sent'),
@@ -716,7 +696,6 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/notifications/new', type='http', auth='user', website=True,
                 sitemap=False, methods=['GET'])
     def notifications_new(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         if not self._is_teacher():
             return request.not_found()
         classes = self._teacher_classes()
@@ -733,7 +712,6 @@ class GsmsWebsite(http.Controller):
                 sitemap=False, methods=['POST'], csrf=True)
     def notifications_create(self, title=None, body=None, scope='class', class_id=None,
                              notification_type='normal', action=None, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         if not self._is_teacher():
             return request.not_found()
         # Checkbox name="partner_ids" gửi nhiều giá trị cùng key — không
@@ -848,32 +826,25 @@ class GsmsWebsite(http.Controller):
         ]))
 
     def _can_chat_with(self, other_partner):
-        # Chính sách an toàn trẻ em (chốt 2026-08-16, xem docs/giai-doan-
-        # 8-nhan-tin.md mục 2): chỉ Teacher<->Parent (cùng lớp) và
-        # Teacher<->Management (cùng company). Student không bao giờ là
-        # 1 bên chat. Parent<->Management ngoài phạm vi (đã có
-        # gsms.feedback — Giai đoạn 7').
+        # MỞ RỘNG CÓ CHỦ Ý (2026-08-29, docs/giai-doan-8-nhan-tin.md mục
+        # 17): đảo ngược chính sách an toàn trẻ em cũ ("Student không bao
+        # giờ chat"). Phạm vi chat 1:1: MỌI user cùng giáo xứ
+        # (teacher/parent/student) chat được với nhau — không còn giới hạn
+        # như G8 (vd. Parent chỉ chat Giáo lý viên của lớp con). Chỉ trừ
+        # Ban điều hành (Management): họ dùng Discuss backend gốc /web, nên
+        # không khởi tạo chat qua route GSMS, và không được chat với họ qua
+        # route GSMS. Giữ cách ly giáo xứ (company_id) — không bao giờ xuyên
+        # sang company khác.
         user = request.env.user
-        if user.has_group('gsms_core.group_student'):
-            return False
         other_user = request.env['res.users'].sudo().search(
             [('partner_id', '=', other_partner.id)], limit=1)
-        if not other_user or other_user.has_group('gsms_core.group_student'):
+        if not other_user:
             return False
         if user.company_id != other_user.company_id:
             return False  # cách ly giáo xứ — Discuss không tự có company_id.
-        my_mgmt, other_mgmt = self._is_management(user), self._is_management(other_user)
-        my_teacher = user.has_group('gsms_core.group_teacher') and not my_mgmt
-        other_teacher = other_user.has_group('gsms_core.group_teacher') and not other_mgmt
-        my_parent, other_parent = (user.has_group('gsms_core.group_parent'),
-                                   other_user.has_group('gsms_core.group_parent'))
-        if (my_teacher and other_mgmt) or (my_mgmt and other_teacher):
-            return True
-        if my_teacher and other_parent:
-            return self._teacher_shares_class_with_parent(user, other_partner)
-        if my_parent and other_teacher:
-            return self._teacher_shares_class_with_parent(other_user, user.partner_id)
-        return False  # gồm Parent<->Management (ngoài scope) và tổ hợp khác.
+        if self._is_management(user) or self._is_management(other_user):
+            return False  # Management dùng Discuss backend gốc (/web).
+        return True  # mọi user còn lại cùng giáo xứ đều chat 1:1 được với nhau.
 
     def _teacher_class_guardians(self, klass):
         # CHỈ phụ huynh — KHÔNG tái dùng _teacher_allowed_partners() (cố ý
@@ -898,14 +869,11 @@ class GsmsWebsite(http.Controller):
         return guardians | management_users.partner_id
 
     def _company_chat_candidates(self):
-        # Mục 16 docs/giai-doan-8-nhan-tin.md — MỞ RỘNG CÓ CHỦ Ý: cho phép
-        # Teacher thêm BẤT KỲ ai cùng công ty (xứ đoàn) vào nhóm chat mới,
-        # KỂ CẢ Thiếu nhi — đảo ngược chính sách "Student không bao giờ
-        # chat" đã chốt 2026-08-16, do người dùng xác nhận rõ ràng qua
-        # AskUserQuestion 2026-08-29 (2 lượt hỏi riêng, xác nhận cả việc
-        # đổi từ "phụ huynh 1 lớp" sang "cả xứ đoàn" và việc gồm cả Thiếu
-        # nhi). CHỈ áp dụng cho việc thêm vào NHÓM lúc tạo mới —
-        # _can_chat_with() (chat 1:1) không đổi, vẫn chặn Student.
+        # Mục 16 + mở rộng (mục 17): danh sách người có thể thêm vào nhóm
+        # chat MỚI = mọi user cùng công ty (xứ đoàn), bất kỳ vai trò nào
+        # (Teacher/Student/Parent/Management) trừ chính mình. Mọi user
+        # (trừ Management — dùng Discuss gốc /web) đều dùng danh sách này
+        # để tạo nhóm mới.
         user = request.env.user
         users = request.env['res.users'].sudo().search([
             ('company_id', '=', user.company_id.id),
@@ -1011,9 +979,21 @@ class GsmsWebsite(http.Controller):
         classes = children.enrollment_ids.filtered('active').class_id
         return classes.class_teacher_ids.teacher_id.user_id.partner_id
 
+    def _student_chat_targets(self):
+        # Mục 17 docs/giai-doan-8-nhan-tin.md: Student chat 1:1 với MỌI
+        # người cùng giáo xứ (trừ ban điều hành — họ dùng Discuss gốc ở
+        # /web, không qua route GSMS, và trừ chính mình). Trả recordset
+        # res.partner khớp định dạng form /new/direct (.id/.name).
+        user = request.env.user
+        other_users = request.env['res.users'].sudo().search([
+            ('company_id', '=', user.company_id.id),
+            ('id', '!=', user.id),
+            ('partner_id', '!=', False),
+        ])
+        return other_users.filtered(lambda u: not self._is_management(u)).mapped('partner_id')
+
     @http.route('/gsms/messages', type='http', auth='user', website=True, sitemap=False)
     def messages_list(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         # Không sudo: ir.rule discuss.channel cho member đọc kênh của
         # chính mình (đã verify 2026-08-28, xem docs/giai-doan-8-nhan-tin.md
         # mục 1).
@@ -1029,7 +1009,10 @@ class GsmsWebsite(http.Controller):
                 'unread': channel.self_member_id.message_unread_counter,
             })
         user = request.env.user
-        can_start_new = not user.has_group('gsms_core.group_student') and not self._is_management(user)
+        # Mục 17 docs/giai-doan-8-nhan-tin.md: Student/Parent giờ chat đầy
+        # đủ như Teacher — chỉ Management không thấy nút tạo mới (dùng
+        # Discuss gốc ở /web, không qua route GSMS).
+        can_start_new = not self._is_management(user)
         return request.render('gsms_portal.gsms_messages', {
             'items': items,
             'can_start_new': can_start_new,
@@ -1039,19 +1022,16 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/messages/new', type='http', auth='user', website=True,
                 sitemap=False, methods=['GET'])
     def messages_new(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         user = request.env.user
-        if user.has_group('gsms_core.group_student') or self._is_management(user):
+        if self._is_management(user):
             return request.not_found()
-        is_teacher = user.has_group('gsms_core.group_teacher') and not self._is_management(user)
-        if is_teacher:
-            partner_options = self._teacher_chat_targets()
-            group_candidates = self._company_chat_candidates()
-        else:
-            partner_options = self._parent_chat_targets()
-            group_candidates = []
+        # Mục 17 (mở rộng): mọi user cùng giáo xứ (trừ Management, đã
+        # not_found phía trên) đều tạo được chat 1:1 và nhóm chat mới —
+        # không còn giới hạn teacher-only hay parent-scope như G8.
+        partner_options = self._student_chat_targets()
+        group_candidates = self._company_chat_candidates()
         return request.render('gsms_portal.gsms_messages_new', {
-            'is_teacher': is_teacher,
+            'is_teacher': True,
             'partner_options': partner_options,
             'group_candidates': group_candidates,
             'active_nav': 'messages',
@@ -1060,7 +1040,6 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/messages/new/direct', type='http', auth='user', website=True,
                 sitemap=False, methods=['POST'], csrf=True)
     def messages_create_direct(self, partner_id=None, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         try:
             partner = request.env['res.partner'].sudo().browse(int(partner_id))
         except (TypeError, ValueError):
@@ -1076,13 +1055,12 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/messages/new/group', type='http', auth='user', website=True,
                 sitemap=False, methods=['POST'], csrf=True)
     def messages_create_group(self, name=None, **kwargs):
-        # Mục 16 docs/giai-doan-8-nhan-tin.md — Teacher tự chọn TỪNG người
-        # muốn thêm (không còn tự động "cả lớp") + tự đặt tên nhóm. Phạm
-        # vi người được chọn = _company_chat_candidates() (cùng công ty,
-        # kể cả Thiếu nhi — thay đổi CÓ CHỦ Ý, xem docstring hàm đó).
-        request.update_context(lang=request.env.user.lang)
+        # Mục 16 + mở rộng (mục 17): mọi user cùng giáo xứ (trừ Management
+        # — dùng Discuss gốc /web) tự chọn TỪNG người muốn thêm vào nhóm
+        # mới + tự đặt tên nhóm. Phạm vi người được chọn =
+        # _company_chat_candidates() (cùng công ty, kể cả Thiếu nhi).
         user = request.env.user
-        if not (user.has_group('gsms_core.group_teacher') and not self._is_management(user)):
+        if self._is_management(user):
             return request.not_found()
         name = (name or '').strip()
         if not name:
@@ -1116,7 +1094,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/messages/<int:channel_id>', type='http', auth='user', website=True, sitemap=False)
     def message_thread(self, channel_id, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         # search() thay vì browse().exists(): ir.rule (member mới đọc
         # được) tự chặn truy cập kênh của người khác.
         channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
@@ -1225,7 +1202,6 @@ class GsmsWebsite(http.Controller):
         # Xem lại toàn bộ ảnh/tệp đã gửi trong cuộc trò chuyện (mục 14,
         # menu "Tệp đính kèm" theo yêu cầu người dùng 2026-08-29) — dữ
         # liệu có sẵn từ mail.message.attachment_ids, không cần model mới.
-        request.update_context(lang=request.env.user.lang)
         channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
         if not channel:
             return request.not_found()
@@ -1268,7 +1244,6 @@ class GsmsWebsite(http.Controller):
         # pinned_message_ids không cần sudo() — ACL mail.message cho
         # Portal đủ quyền đọc khi đã đọc được channel liên kết (đã verify
         # qua khảo sát mã nguồn, không đoán).
-        request.update_context(lang=request.env.user.lang)
         channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
         if not channel:
             return request.not_found()
@@ -1325,7 +1300,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/feedback', type='http', auth='user', website=True, sitemap=False)
     def feedback_list(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         # ir.rule (gsms_core) đã tự lọc chỉ phản ánh của chính user hiện
         # tại — không lọc tay theo user_id ở đây.
         items = request.env['gsms.feedback'].search([])
@@ -1337,7 +1311,6 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/feedback/new', type='http', auth='user', website=True,
                 sitemap=False, methods=['GET'])
     def feedback_new(self, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         return request.render('gsms_portal.gsms_feedback_new', {
             'error': None,
             'values': {'category': '', 'subject': '', 'description': ''},
@@ -1347,7 +1320,6 @@ class GsmsWebsite(http.Controller):
     @http.route('/gsms/feedback/new', type='http', auth='user', website=True,
                 sitemap=False, methods=['POST'], csrf=True)
     def feedback_create(self, category=None, subject=None, description=None, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         values = {
             'category': category or '',
             'subject': subject or '',
@@ -1377,7 +1349,6 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/feedback/<int:feedback_id>', type='http', auth='user', website=True, sitemap=False)
     def feedback_detail(self, feedback_id, **kwargs):
-        request.update_context(lang=request.env.user.lang)
         # search() thay vì browse().exists(): ir.rule (submitter chỉ thấy
         # phản ánh của chính mình) tự chặn truy cập phản ánh của người khác.
         feedback = request.env['gsms.feedback'].search([('id', '=', feedback_id)])

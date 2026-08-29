@@ -1433,12 +1433,16 @@
 
 .o_gsms_login_logo_wrap {
     text-align: center;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
 }
 
 .o_gsms_login_logo {
-    max-height: 56px;
+    max-height: 84px;
     width: auto;
+
+    @media (max-width: 400px) {
+        max-height: 68px;
+    }
 }
 
 .o_gsms_login_head {
@@ -1456,6 +1460,233 @@
     color: var(--gsms-text-muted);
     font-size: 0.9rem;
     margin: 0.25rem 0 0;
+}
+
+// ============================================================
+// Giai đoạn 10' — Chọn vai trò trước đăng nhập (/web/login)
+// Bước chọn vai trò hiện trong card login trước khi hiện form — 4 nút
+// vai trò xếp dọc, tái dùng .o_gsms_btn làm nền (không tạo style mới
+// cho toàn bộ login page).
+// ============================================================
+
+// 4 nút vai trò xếp 2 cột (Admin−Teacher / Student−Parent) để giảm chiều
+// cao vùng chọn vai trò so với xếp dọc 4 hàng cũ — tái dùng .o_gsms_btn làm
+// nền, KHÔNG đụng .o_gsms_btn_stack (dùng chung cho chat G8).
+.o_gsms_login_role_grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.o_gsms_login_role_btn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.85rem 0.5rem;
+    font-size: 0.95rem;
+    gap: 0.5rem;
+    background-color: #fff;
+    color: var(--gsms-text);
+    border: 1px solid var(--gsms-border);
+    border-radius: 12px;
+    text-align: center;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    i {
+        width: 1.2rem;
+        text-align: center;
+        color: var(--gsms-primary);
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+
+    &:hover, &:focus {
+        border-color: var(--gsms-primary);
+        box-shadow: 0 0 0 0.2rem rgba(30, 136, 229, 0.15);
+    }
+
+    @media (max-width: 400px) {
+        font-size: 0.85rem;
+        padding: 0.75rem 0.35rem;
+    }
+}
+
+.o_gsms_login_role_hint {
+    color: var(--gsms-text-muted);
+    font-size: 0.8rem;
+    margin-left: 0.25rem;
+}
+
+.o_gsms_login_alert {
+    border-radius: 10px;
+    font-size: 0.85rem;
+}
+
+.o_gsms_login_back {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+}
+
+// ============================================================
+// Giai đoạn 10' — Portal Học sinh/Phụ huynh (/student/*)
+// ============================================================
+
+// Nhóm màu badge cho trạng thái điểm danh xem-chỉ (Student/Parent) —
+// tái dùng biến màu đã có (không tạo palette mới).
+.o_gsms_badge--present { background-color: var(--gsms-present); }
+.o_gsms_badge--late { background-color: var(--gsms-late); }
+.o_gsms_badge--excused { background-color: var(--gsms-excused); }
+.o_gsms_badge--absent { background-color: var(--gsms-absent); }
+
+// Nút nhỏ (dùng cho "Switch" chọn con ở /student).
+.o_gsms_btn_sm {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+// Đầu trang chủ /student — avatar chữ cái + tên + mã số + lớp.
+.o_gsms_student_head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0 0.25rem;
+}
+
+.o_gsms_avatar--initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: #fff;
+    background-color: var(--gsms-primary);
+    flex-shrink: 0;
+}
+
+.o_gsms_student_head_meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.o_gsms_student_name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gsms-text);
+    margin: 0;
+    line-height: 1.25;
+}
+
+.o_gsms_student_sub {
+    color: var(--gsms-text-muted);
+    font-size: 0.85rem;
+}
+
+// Lưới 2 cột các tile điều hướng (Schedule/Attendance/Grades/Report Card).
+.o_gsms_grid_2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.o_gsms_card--tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.25rem 0.75rem;
+    text-align: center;
+    color: var(--gsms-text);
+    text-decoration: none;
+    transition: box-shadow 0.15s, transform 0.15s;
+
+    &:hover, &:focus {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        transform: translateY(-1px);
+        color: var(--gsms-primary);
+    }
+}
+
+.o_gsms_tile_icon {
+    font-size: 1.6rem;
+    color: var(--gsms-primary);
+}
+
+.o_gsms_tile_label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+// Các khối field (nghiệp vụ) dạng "nhãn: giá trị" trong hồ sơ/học bạ.
+.o_gsms_student_section {
+    border-top: 1px solid var(--gsms-border);
+    padding-top: 1rem;
+    margin-top: 1rem;
+
+    &:first-of-type {
+        border-top: none;
+        padding-top: 0;
+        margin-top: 0;
+    }
+}
+
+.o_gsms_section_title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gsms-text);
+    margin: 0 0 0.5rem;
+}
+
+.o_gsms_field_row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--gsms-border);
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.o_gsms_field_label {
+    color: var(--gsms-text-muted);
+    font-size: 0.85rem;
+    flex: 0 0 45%;
+}
+
+.o_gsms_field_value {
+    color: var(--gsms-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+}
+
+// Danh sách item dạng link (child selector) + giá trị bên phải item.
+.o_gsms_list_item--link {
+    text-decoration: none;
+    color: var(--gsms-text);
+    cursor: pointer;
+}
+
+.o_gsms_list_item_chevron {
+    color: var(--gsms-text-muted);
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.o_gsms_list_item_value {
+    color: var(--gsms-text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    flex-shrink: 0;
 }
 
 // ============================================================
@@ -1490,6 +1721,17 @@
 // Gửi không bị tab bar cố định che khuất).
 .o_gsms_container:has(.o_gsms_chat_thread) {
     padding-bottom: 0.5rem;
+}
+
+// .o_gsms_chat_composer ghim cố định ở mobile (xem gsms_theme.scss phía
+// dưới) nằm ngoài flow của .o_gsms_main — chừa thêm khoảng đáy đúng bằng
+// chiều cao thanh soạn tin (~68px) cộng dồn với khoảng chừa tab bar sẵn có
+// (56px, .o_gsms_main mục chung), để nội dung cuối trang không bị thanh
+// soạn tin cố định che khuất.
+.o_gsms_main:has(.o_gsms_chat_thread) {
+    @media (max-width: 767.98px) {
+        padding-bottom: calc(124px + env(safe-area-inset-bottom, 0));
+    }
 }
 
 .o_gsms_chat_messages {
@@ -1696,6 +1938,15 @@
     margin-top: 0.75rem;
     padding-top: 0.75rem;
     border-top: 1px solid rgba(0, 0, 0, 0.08);
+
+    // .o_gsms_chat_composer đã tự có padding/border-top riêng khi ghim cố
+    // định ở mobile (xem trên) — bỏ để tránh cộng dồn 2 lớp viền/khoảng
+    // cách phía trên hàng nhập.
+    @media (max-width: 767.98px) {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+    }
 }
 
 .o_gsms_chat_input {
@@ -1921,8 +2172,27 @@
 // chèn thêm chiều cao vào flow bình thường, tránh đẩy ô nhập ra khỏi màn
 // hình/tràn trang ở mobile khi mở menu (bug thật phát hiện qua test tay
 // 2026-08-29, mục 14).
+//
+// Ở mobile, ghim cố định ngay phía trên bottom tab bar (giống ô nhập của
+// Discuss/Zalo luôn nằm sát đáy màn hình) thay vì nằm trong flow bình
+// thường của .o_gsms_card — trước đây khi ít tin nhắn, .o_gsms_chat_messages
+// co lại theo nội dung khiến ô nhập trôi lên giữa trang, để lại khoảng
+// trắng chết phía dưới đến tận tab bar (bug thật phát hiện qua test tay
+// 2026-08-29, mục 16).
 .o_gsms_chat_composer {
     position: relative;
+
+    @media (max-width: 767.98px) {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(56px + env(safe-area-inset-bottom, 0));
+        z-index: 999;
+        background-color: var(--gsms-card-bg);
+        padding: 0.75rem 1rem;
+        border-top: 1px solid var(--gsms-border);
+        box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+    }
 }
 
 // Nút "+" mở menu Emoji/Đính kèm/GIF — đặt ngay trong hàng nhập tin

@@ -80,14 +80,18 @@ for login, student_name in student_accounts:
     user.student_id = student.id
 
 # === Parent roles (portal) — tạo guardian rồi gán làm người giám hộ ===
+# student_names là list để hỗ trợ phụ huynh có nhiều con (child switcher
+# Giai đoạn 10) — phuhuynh_2con dùng 2 con khác lớp để verify đổi lớp/
+# lịch/điểm đúng khi switch.
 parent_accounts = [
-    ('phuhuynh_an', 'Nguyễn Văn Hòa', 'Nguyễn Văn An', 'father'),
-    ('phuhuynh_mai', 'Nguyễn Thị Hà', 'Nguyễn Thị Mai', 'mother'),
+    ('phuhuynh_an', 'Nguyễn Văn Hòa', ['Nguyễn Văn An'], 'father'),
+    ('phuhuynh_mai', 'Nguyễn Thị Hà', ['Nguyễn Thị Mai'], 'mother'),
+    ('phuhuynh_2con', 'Trần Văn Bình', ['Trần Minh Quân', 'Trần Ngọc Ánh'], 'father'),
 ]
-for login, parent_name, student_name, relationship in parent_accounts:
-    student = env['gsms.student'].search([('name', '=', student_name)], limit=1)
-    if not student:
-        print('SKIP: parent %s - student %s not found' % (login, student_name))
+for login, parent_name, student_names, relationship in parent_accounts:
+    students = env['gsms.student'].search([('name', 'in', student_names)])
+    if len(students) != len(student_names):
+        print('SKIP: parent %s - some students not found among %s' % (login, student_names))
         continue
     guardian = env['res.partner'].search([
         ('name', '=', parent_name), ('type', '=', 'parent'),
@@ -99,10 +103,10 @@ for login, parent_name, student_name, relationship in parent_accounts:
             'relationship': relationship,
             'is_emergency_contact': True,
         })
-    if student.id not in guardian.gsms_student_ids.ids:
-        guardian.gsms_student_ids = [(4, student.id)]
-    if guardian.id not in student.guardian_ids.ids:
-        student.guardian_ids = [(4, guardian.id)]
+    guardian.gsms_student_ids = [(4, student.id) for student in students]
+    for student in students:
+        if guardian.id not in student.guardian_ids.ids:
+            student.guardian_ids = [(4, guardian.id)]
     get_or_create_user(login, parent_name, [get_group('group_parent')],
                        partner_id=guardian.id)
 
@@ -119,7 +123,7 @@ for user in env['res.users'].search([
         'admin', 'admin_school', 'cha_xu', 'truong_xu_doan',
         'giaovien', 'giaovien_khaitam', 'giaovien_ruocle',
         'giaovien_baodong', 'giaovien_vaodoi',
-        'hocsinh_an', 'hocsinh_mai', 'phuhuynh_an', 'phuhuynh_mai',
+        'hocsinh_an', 'hocsinh_mai', 'phuhuynh_an', 'phuhuynh_mai', 'phuhuynh_2con',
     ]),
 ], order='login'):
     print('%s | %s | student=%s | teacher=%s' % (

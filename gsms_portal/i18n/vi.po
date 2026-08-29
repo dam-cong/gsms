@@ -1,6 +1,3 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* gsms_portal
 #
 msgid ""
 msgstr ""
@@ -31,6 +28,74 @@ msgstr ""
 "        <span>Thông báo</span>"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.layout
+msgid ""
+"<i class=\"fa fa-calendar\"/>\n"
+"                        <span>Schedule</span>"
+msgstr ""
+"<i class=\"fa fa-calendar\"/>\n"
+"                        <span>Lịch học</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
+msgid ""
+"<i class=\"fa fa-calendar\"/>\n"
+"                        <span>Weekly Schedule</span>"
+msgstr ""
+"<i class=\"fa fa-calendar\"/>\n"
+"                        <span>Lịch học hàng tuần</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.layout
+msgid "<i class=\"fa fa-check-square-o\"/> Attendance"
+msgstr "<i class=\"fa fa-check-square-o\"/> Điểm danh"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid ""
+"<i class=\"fa fa-child\" aria-hidden=\"true\"/>\n"
+"                        <span>Student</span>"
+msgstr ""
+"<i class=\"fa fa-child\" aria-hidden=\"true\"/>\n"
+"                        <span>Học sinh</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.nav_item_messages_content
+msgid ""
+"<i class=\"fa fa-comments\"/>\n"
+"        <span>Messages</span>"
+msgstr ""
+"<i class=\"fa fa-comments\"/>\n"
+"        <span>Nhắn tin</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
+msgid ""
+"<i class=\"fa fa-file-text-o\"/>\n"
+"                        <span>Report Cards</span>"
+msgstr ""
+"<i class=\"fa fa-file-text-o\"/>\n"
+"                        <span>Học bạ</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid ""
+"<i class=\"fa fa-film\"/>\n"
+"                            <span>Add GIF</span>"
+msgstr ""
+"<i class=\"fa fa-film\"/>\n"
+"                            <span>Thêm GIF</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid ""
+"<i class=\"fa fa-graduation-cap\" aria-hidden=\"true\"/>\n"
+"                        <span>Teacher</span>"
+msgstr ""
+"<i class=\"fa fa-graduation-cap\" aria-hidden=\"true\"/>\n"
+"                        <span>Giáo lý viên</span>"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.nav_item_classes_content
 msgid ""
 "<i class=\"fa fa-graduation-cap\"/>\n"
@@ -38,6 +103,15 @@ msgid ""
 msgstr ""
 "<i class=\"fa fa-graduation-cap\"/>\n"
 "        <span>Lớp của tôi</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
+msgid ""
+"<i class=\"fa fa-heart-o\"/>\n"
+"                        <span>Conduct</span>"
+msgstr ""
+"<i class=\"fa fa-heart-o\"/>\n"
+"                        <span>Hạnh kiểm</span>"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.nav_item_home_content
@@ -49,6 +123,74 @@ msgstr ""
 "        <span>Trang chủ</span>"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
+msgid ""
+"<i class=\"fa fa-list-ol\"/>\n"
+"                        <span>Grades</span>"
+msgstr ""
+"<i class=\"fa fa-list-ol\"/>\n"
+"                        <span>Điểm số</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.layout
+msgid "<i class=\"fa fa-list-ol\"/> Grades"
+msgstr "<i class=\"fa fa-list-ol\"/> Điểm số"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid ""
+"<i class=\"fa fa-paperclip\"/>\n"
+"                            <span>Attach file</span>"
+msgstr ""
+"<i class=\"fa fa-paperclip\"/>\n"
+"                            <span>Đính kèm file</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid ""
+"<i class=\"fa fa-paperclip\"/>\n"
+"                        <span>Attachments</span>"
+msgstr ""
+"<i class=\"fa fa-paperclip\"/>\n"
+"                        <span>Tệp đính kèm</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid ""
+"<i class=\"fa fa-pencil\"/>\n"
+"                        <span>Rename Topic</span>"
+msgstr ""
+"<i class=\"fa fa-pencil\"/>\n"
+"                        <span>Đổi tên chủ đề</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid ""
+"<i class=\"fa fa-search\"/>\n"
+"                        <span>Search Messages</span>"
+msgstr ""
+"<i class=\"fa fa-search\"/>\n"
+"                        <span>Tìm tin nhắn</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid ""
+"<i class=\"fa fa-shield\" aria-hidden=\"true\"/>\n"
+"                        <span>Administrator</span>"
+msgstr ""
+"<i class=\"fa fa-shield\" aria-hidden=\"true\"/>\n"
+"                        <span>Quản trị</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid ""
+"<i class=\"fa fa-thumb-tack\"/>\n"
+"                        <span>Pinned Messages</span>"
+msgstr ""
+"<i class=\"fa fa-thumb-tack\"/>\n"
+"                        <span>Tin nhắn đã ghim</span>"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.layout
 msgid ""
 "<i class=\"fa fa-user\"/>\n"
@@ -58,14 +200,45 @@ msgstr ""
 "                        <span>Cá nhân</span>"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid ""
+"<i class=\"fa fa-users\" aria-hidden=\"true\"/>\n"
+"                        <span>Parent</span>"
+msgstr ""
+"<i class=\"fa fa-users\" aria-hidden=\"true\"/>\n"
+"                        <span>Phụ huynh</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
+msgid ""
+"<i class=\"fa fa-users\"/>\n"
+"                        <span>Student List</span>"
+msgstr ""
+"<i class=\"fa fa-users\"/>\n"
+"                        <span>Danh sách học sinh</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "<option value=\"\">-- Select --</option>"
+msgstr "<option value=\"\">-- Chọn --</option>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_attendance
+msgid "<option value=\"\">All terms</option>"
+msgstr "<option value=\"\">Tất cả học kỳ</option>"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_attendance
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_conduct
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_report_cards
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_sessions
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_students
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_detail
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_detail
 msgid "<span class=\"o_gsms_breadcrumb_sep\">/</span>"
-msgstr ""
+msgstr "<span class=\"o_gsms_breadcrumb_sep\">/</span>"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_conduct
@@ -77,6 +250,15 @@ msgstr ""
 "                <span>Hạnh kiểm</span>"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_list
+msgid ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>Feedback &amp; Suggestions</span>"
+msgstr ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>Góp ý &amp; Phản ánh</span>"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
 msgid ""
 "<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
@@ -84,6 +266,15 @@ msgid ""
 msgstr ""
 "<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
 "                <span>Điểm</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>New Conversation</span>"
+msgstr ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>Cuộc trò chuyện mới</span>"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_report_cards
@@ -95,6 +286,24 @@ msgstr ""
 "                <span>Học bạ</span>"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_students
+msgid ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>Student List</span>"
+msgstr ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>Danh sách học sinh</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_students_of_concern
+msgid ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>Students of Concern</span>"
+msgstr ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>Học sinh cần chú ý</span>"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_sessions
 msgid ""
 "<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
@@ -104,56 +313,59 @@ msgstr ""
 "                <span>Lịch buổi học hằng tuần</span>"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
-msgid ""
-"<span class=\"o_gsms_list_item_main\">\n"
-"                            <span class=\"o_gsms_list_item_title\">Conduct</span>\n"
-"                        </span>\n"
-"                        <i class=\"fa fa-chevron-right\"/>"
-msgstr ""
-"<span class=\"o_gsms_list_item_main\">\n"
-"                            <span class=\"o_gsms_list_item_title\">Hạnh kiểm</span>\n"
-"                        </span>\n"
-"                        <i class=\"fa fa-chevron-right\"/>"
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_report_card
+msgid "<span class=\"o_gsms_field_label\">Academic Rank</span>"
+msgstr "<span class=\"o_gsms_field_label\">Học lực</span>"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
-msgid ""
-"<span class=\"o_gsms_list_item_main\">\n"
-"                            <span class=\"o_gsms_list_item_title\">Grades</span>\n"
-"                        </span>\n"
-"                        <i class=\"fa fa-chevron-right\"/>"
-msgstr ""
-"<span class=\"o_gsms_list_item_main\">\n"
-"                            <span class=\"o_gsms_list_item_title\">Điểm</span>\n"
-"                        </span>\n"
-"                        <i class=\"fa fa-chevron-right\"/>"
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "<span class=\"o_gsms_field_label\">Address</span>"
+msgstr "<span class=\"o_gsms_field_label\">Địa chỉ</span>"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
-msgid ""
-"<span class=\"o_gsms_list_item_main\">\n"
-"                            <span class=\"o_gsms_list_item_title\">Report Cards</span>\n"
-"                        </span>\n"
-"                        <i class=\"fa fa-chevron-right\"/>"
-msgstr ""
-"<span class=\"o_gsms_list_item_main\">\n"
-"                            <span class=\"o_gsms_list_item_title\">Học bạ</span>\n"
-"                        </span>\n"
-"                        <i class=\"fa fa-chevron-right\"/>"
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_report_card
+msgid "<span class=\"o_gsms_field_label\">Average</span>"
+msgstr "<span class=\"o_gsms_field_label\">Điểm trung bình</span>"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
-msgid ""
-"<span class=\"o_gsms_list_item_main\">\n"
-"                            <span class=\"o_gsms_list_item_title\">Weekly Schedule</span>\n"
-"                        </span>\n"
-"                        <i class=\"fa fa-chevron-right\"/>"
-msgstr ""
-"<span class=\"o_gsms_list_item_main\">\n"
-"                            <span class=\"o_gsms_list_item_title\">Lịch buổi học hằng tuần</span>\n"
-"                        </span>\n"
-"                        <i class=\"fa fa-chevron-right\"/>"
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "<span class=\"o_gsms_field_label\">Birth Certificate / ID</span>"
+msgstr "<span class=\"o_gsms_field_label\">Giấy khai sinh / CCCD</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_report_card
+msgid "<span class=\"o_gsms_field_label\">Conclusion</span>"
+msgstr "<span class=\"o_gsms_field_label\">Kết luận</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "<span class=\"o_gsms_field_label\">Date of Birth</span>"
+msgstr "<span class=\"o_gsms_field_label\">Ngày sinh</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "<span class=\"o_gsms_field_label\">Gender</span>"
+msgstr "<span class=\"o_gsms_field_label\">Giới tính</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "<span class=\"o_gsms_field_label\">Guardian</span>"
+msgstr "<span class=\"o_gsms_field_label\">Người giám hộ</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "<span class=\"o_gsms_field_label\">Health Notes</span>"
+msgstr "<span class=\"o_gsms_field_label\">Ghi chú sức khỏe</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "<span class=\"o_gsms_field_label\">Place of Birth</span>"
+msgstr "<span class=\"o_gsms_field_label\">Nơi sinh</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "<span class=\"o_gsms_field_label\">Student ID</span>"
+msgstr "<span class=\"o_gsms_field_label\">Mã học sinh</span>"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
@@ -171,27 +383,157 @@ msgid "<span class=\"o_gsms_stat_label\">Students</span>"
 msgstr "<span class=\"o_gsms_stat_label\">Học sinh</span>"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
+msgid ""
+"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-calendar\"/></span>\n"
+"                    <span class=\"o_gsms_tile_label\">Schedule</span>"
+msgstr ""
+"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-calendar\"/></span>\n"
+"                    <span class=\"o_gsms_tile_label\">Lịch học</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
+msgid ""
+"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-check-square-o\"/></span>\n"
+"                    <span class=\"o_gsms_tile_label\">Attendance</span>"
+msgstr ""
+"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-check-square-o\"/></span>\n"
+"                    <span class=\"o_gsms_tile_label\">Điểm danh</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
+msgid ""
+"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-file-text-o\"/></span>\n"
+"                    <span class=\"o_gsms_tile_label\">Report Card</span>"
+msgstr ""
+"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-file-text-o\"/></span>\n"
+"                    <span class=\"o_gsms_tile_label\">Học bạ</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
+msgid ""
+"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-star\"/></span>\n"
+"                    <span class=\"o_gsms_tile_label\">Grades</span>"
+msgstr ""
+"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-star\"/></span>\n"
+"                    <span class=\"o_gsms_tile_label\">Điểm số</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid ""
+"<span data-role=\"direct-more-label\">View more</span>\n"
+"                            <span data-role=\"direct-less-label\" class=\"d-none\">View less</span>"
+msgstr ""
+"<span data-role=\"direct-more-label\">Xem thêm</span>\n"
+"                            <span data-role=\"direct-less-label\" class=\"d-none\">Thu gọn</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_detail
+msgid "<span>Created by</span>"
+msgstr "<span>Được tạo bởi</span>"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.layout
 msgid "<span>Galilee</span>"
 msgstr "<span>Galilee</span>"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
+msgid "<span>Important</span>"
+msgstr "<span>Quan trọng</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
+msgid "<span>My class</span>"
+msgstr "<span>Lớp của tôi</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
+msgid "<span>Normal</span>"
+msgstr "<span>Bình thường</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
+msgid "<span>Specific students / parents</span>"
+msgstr "<span>Học sinh/Phụ huynh cụ thể</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_detail
+msgid "<span>Submitted on</span>"
+msgstr "<span>Nộp ngày</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_detail
+msgid "<span>at</span>"
+msgstr "<span>lúc</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_about
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
+msgid "About Us"
+msgstr "Về chúng tôi"
+
+#. module: gsms_portal
 #. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "Absent"
 msgstr "Vắng"
 
 #. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "Absent %(count)s times"
+msgstr "Vắng %(count)s lần"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "Academic"
+msgstr "Học tập"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_list
 #: model_terms:ir.ui.view,arch_db:gsms_portal.layout
 msgid "Account"
 msgstr "Cá nhân"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "Add People"
+msgstr "Thêm người"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
+msgid "All rights reserved."
+msgstr "Bảo lưu mọi quyền."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
+msgid "Apply"
+msgstr "Áp dụng"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_attachments
+msgid "Attachments"
+msgstr "Tệp đính kèm"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_attendance
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_attendance
 msgid "Attendance"
 msgstr "Điểm danh"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+msgid "Attendance Today"
+msgstr "Điểm danh hôm nay"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.portal_my_home_gsms
@@ -205,10 +547,29 @@ msgid "Average"
 msgstr "Trung bình"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_quick_attendance_form
-#: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
-msgid "Class"
-msgstr "Lớp"
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_about
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_attachments
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_pinned
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_attendance
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_grades
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_report_card
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_schedule
+msgid "Back"
+msgstr "Quay lại"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "Category"
+msgstr "Danh mục"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_child_selector
+msgid "Choose a profile"
+msgstr "Chọn hồ sơ để xem"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
@@ -216,7 +577,25 @@ msgid "Choose recipients"
 msgstr "Chọn người nhận"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid "Choose your role to continue."
+msgstr "Chọn vai trò của bạn để tiếp tục."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
+#: model_terms:ir.ui.view,arch_db:gsms_portal.layout
+#: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
+msgid "Class"
+msgstr "Lớp"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+msgid "Class Attendance Ranking"
+msgstr "Xếp hạng điểm danh lớp"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
 #: model_terms:ir.ui.view,arch_db:gsms_portal.layout
 msgid "Close"
 msgstr "Đóng"
@@ -227,31 +606,78 @@ msgid "Conduct"
 msgstr "Hạnh kiểm"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+msgid "Conduct Distribution"
+msgstr "Phân bố hạnh kiểm"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_report_card
+msgid "Conduct ·"
+msgstr "Hạnh kiểm ·"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
 msgid "Content"
 msgstr "Nội dung"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_quick_attendance_form
 #: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
 msgid "Continue"
 msgstr "Tiếp tục"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
+msgid "Copyright"
+msgstr "Bản quyền"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "Create Group"
+msgstr "Tạo nhóm"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_students_of_concern
 msgid "Dashboard"
 msgstr "Tổng quan"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_quick_attendance_form
 #: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
 msgid "Date"
 msgstr "Ngày"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "Description"
+msgstr "Mô tả"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "Direct Message"
+msgstr "Nhắn tin trực tiếp"
+
+#. module: gsms_portal
+#: model:ir.model,name:gsms_portal.model_discuss_channel
+msgid "Discussion Channel"
+msgstr "Kênh thảo luận"
+
+#. module: gsms_portal
+#: model:ir.model.fields,field_description:gsms_portal.field_discuss_channel__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
 msgid "Email"
 msgstr "Thư điện tử"
+
+#. module: gsms_portal
+#. odoo-javascript
+#: code:addons/gsms_portal/static/src/js/gsms_chat.js:0
+msgid "Emoji"
+msgstr "Emoji"
 
 #. module: gsms_portal
 #. odoo-javascript
@@ -265,7 +691,18 @@ msgid "Enable notifications"
 msgstr "Bật thông báo"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid "Enter your email"
+msgstr "Nhập email của bạn"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_reset_password_form
+msgid "Enter your email to reset your password."
+msgstr "Nhập email để đặt lại mật khẩu."
+
+#. module: gsms_portal
 #. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "Excused"
 msgstr "Được miễn"
@@ -275,6 +712,14 @@ msgstr "Được miễn"
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "Fair"
 msgstr "Khá"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_detail
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_list
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
+msgid "Feedback &amp; Suggestions"
+msgstr "Góp ý &amp; Phản ánh"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
@@ -287,40 +732,77 @@ msgid "Galilee"
 msgstr "Galilee"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "General"
+msgstr "Tổng quát"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.layout
+msgid "Go to Grades"
+msgstr "Vào trang Điểm"
+
+#. module: gsms_portal
 #. odoo-python
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "Good"
 msgstr "Tốt"
 
 #. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_grades
 msgid "Grades"
 msgstr "Điểm"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "Group Name"
+msgstr "Tên nhóm"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "Guardians"
+msgstr "Phụ huynh"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
+msgid "Hotline"
+msgstr "Đường dây nóng"
+
+#. module: gsms_portal
+#: model:ir.model.fields,field_description:gsms_portal.field_discuss_channel__id
+msgid "ID"
+msgstr "Mã"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
 msgid "Info"
 msgstr "Thông tin"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
-msgid "Important"
-msgstr "Quan trọng"
-
-#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
 msgid "Language"
 msgstr "Ngôn ngữ"
 
 #. module: gsms_portal
 #. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "Late"
 msgstr "Đến muộn"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid "Log in"
+msgstr "Đăng nhập"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
 #: model_terms:ir.ui.view,arch_db:gsms_portal.layout
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
 msgid "Log out"
 msgstr "Đăng xuất"
 
@@ -330,21 +812,41 @@ msgid "Login"
 msgstr "Tên đăng nhập"
 
 #. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "Management"
+msgstr "Quản lý"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "Messages"
+msgstr "Nhắn tin"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid "More"
+msgstr "Thêm"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_attendance
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_conduct
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_report_cards
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_sessions
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_students
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_classes
 #: model_terms:ir.ui.view,arch_db:gsms_portal.portal_my_home_gsms
 msgid "My Classes"
 msgstr "Lớp của tôi"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
-msgid "My class"
-msgstr "Lớp của tôi"
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_portal.portal_my_home_gsms
+msgid "My Profile"
+msgstr "Hồ sơ của tôi"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_quick_attendance_form
@@ -352,15 +854,36 @@ msgid "New Attendance Sheet"
 msgstr "Tạo mới phiếu điểm danh"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "New Conversation"
+msgstr "Cuộc trò chuyện mới"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_list
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "New Feedback"
+msgstr "Góp ý mới"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "New Group"
+msgstr "Nhóm mới"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
+msgid "New Notification"
+msgstr "Thông báo mới"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_sessions
 #: model_terms:ir.ui.view,arch_db:gsms_portal.layout
 msgid "New attendance sheet"
 msgstr "Tạo mới phiếu điểm danh"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notifications
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
-msgid "New Notification"
-msgstr "Thông báo mới"
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages
+msgid "New conversation"
+msgstr "Cuộc trò chuyện mới"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notifications
@@ -368,16 +891,46 @@ msgid "New notification"
 msgstr "Thông báo mới"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_report_card
+msgid "No approved report card is available yet."
+msgstr "Chưa có học bạ nào đã duyệt."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_attachments
+msgid "No attachments yet."
+msgstr "Chưa có tệp đính kèm."
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_attendance
 msgid "No attendance record for this session instance."
 msgstr "Buổi học này chưa có dữ liệu điểm danh."
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_attendance
+msgid "No attendance records."
+msgstr "Không có dữ liệu điểm danh."
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_classes
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_quick_attendance_form
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
 #: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
 msgid "No class has been assigned to you yet."
 msgstr "Bạn chưa được phân công lớp nào."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages
+msgid "No conversations yet."
+msgstr "Chưa có cuộc trò chuyện nào."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_list
+msgid "No feedback yet."
+msgstr "Chưa có góp ý nào."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_grades
+msgid "No grades have been recorded yet."
+msgstr "Chưa có điểm nào được ghi nhận."
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notifications
@@ -385,27 +938,53 @@ msgid "No notification for you yet."
 msgstr "Bạn chưa có thông báo nào."
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "No one available to add yet."
+msgstr "Chưa có ai để thêm."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "No one available to message yet."
+msgstr "Chưa có ai để nhắn tin."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_pinned
+msgid "No pinned messages yet."
+msgstr "Chưa có tin nhắn nào được ghim."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_schedule
+msgid "No schedule has been set up yet."
+msgstr "Chưa có lịch buổi học nào."
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_sessions
 msgid "No session instance generated yet."
 msgstr "Chưa có buổi học nào được sinh."
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
-msgid "No session scheduled for today."
-msgstr "Không có buổi học nào hôm nay."
-
-#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_conduct
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_report_cards
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_students
 msgid "No student enrolled yet."
 msgstr "Chưa có học sinh nào ghi danh."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_students_of_concern
+msgid "No students of concern at the moment."
+msgstr "Hiện tại không có thiếu nhi cần quan tâm."
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
 msgid "No subject configured for this level yet."
 msgstr "Chưa cấu hình môn học nào cho khối này."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
+msgid "No subject selected yet. Tap + to choose subjects."
+msgstr "Chưa chọn môn học nào. Nhấn + để chọn môn."
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_conduct
@@ -419,9 +998,10 @@ msgid "No weekly session configured for this class yet."
 msgstr "Lớp này chưa có lịch buổi học hằng tuần."
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
-msgid "Normal"
-msgstr "Thường"
+#. odoo-javascript
+#: code:addons/gsms_portal/static/src/js/gsms_notification.js:0
+msgid "Not supported"
+msgstr "Không hỗ trợ"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
@@ -429,26 +1009,10 @@ msgid "Notification Type"
 msgstr "Loại thông báo"
 
 #. module: gsms_portal
-#. odoo-javascript
-#: code:addons/gsms_portal/static/src/js/gsms_notification.js:0
-msgid "Not supported"
-msgstr "Không hỗ trợ"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notifications
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_detail
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notifications
 msgid "Notifications"
 msgstr "Thông báo"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_detail
-msgid "<span>Created by</span>"
-msgstr "<span>Được tạo bởi</span>"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_detail
-msgid "<span>at</span>"
-msgstr "<span>lúc</span>"
 
 #. module: gsms_portal
 #. odoo-javascript
@@ -457,15 +1021,57 @@ msgid "Notifications enabled"
 msgstr "Đã bật thông báo"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
-msgid "Phone"
-msgstr "Số điện thoại"
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "Other"
+msgstr "Khác"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "Parent"
+msgstr "Phụ huynh"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "Pastoral"
+msgstr "Mục vụ"
 
 #. module: gsms_portal
 #. odoo-javascript
 #: code:addons/gsms_portal/static/src/js/gsms_notification.js:0
 msgid "Permission denied"
 msgstr "Bị từ chối quyền"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
+msgid "Phone"
+msgstr "Số điện thoại"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "Photos (optional)"
+msgstr "Hình ảnh (không bắt buộc)"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid "Pin"
+msgstr "Ghim"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid "Pinned"
+msgstr "Đã ghim"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_pinned
+msgid "Pinned Messages"
+msgstr "Tin nhắn đã ghim"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "Please choose a category."
+msgstr "Vui lòng chọn danh mục."
 
 #. module: gsms_portal
 #. odoo-python
@@ -482,8 +1088,53 @@ msgstr "Vui lòng chọn một trong các lớp của bạn."
 #. module: gsms_portal
 #. odoo-python
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "Please enter a description."
+msgstr "Vui lòng nhập mô tả."
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "Please enter a subject."
+msgstr "Vui lòng nhập chủ đề."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_signup_form
+msgid "Please enter your details to sign up."
+msgstr "Vui lòng nhập thông tin để đăng ký."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid "Please sign in to continue."
+msgstr "Vui lòng đăng nhập để tiếp tục."
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "Present"
 msgstr "Có mặt"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+msgid "Profile"
+msgstr "Hồ sơ"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.portal_my_home_gsms
+msgid "Profile, schedule, attendance, grades and report cards"
+msgstr "Hồ sơ, lịch học, điểm danh, điểm và học bạ"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.layout
+msgid "Quick Actions"
+msgstr "Thao tác nhanh"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid "React"
+msgstr "Thả cảm xúc"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
@@ -491,12 +1142,26 @@ msgid "Recipients"
 msgstr "Người nhận"
 
 #. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_report_card
+msgid "Report Card"
+msgstr "Học bạ"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_report_cards
 msgid "Report Cards"
 msgstr "Học bạ"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_reset_password_form
+msgid "Reset Password"
+msgstr "Đặt lại mật khẩu"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
 msgid "Save"
 msgstr "Lưu"
 
@@ -506,42 +1171,155 @@ msgid "Save draft"
 msgstr "Lưu nháp"
 
 #. module: gsms_portal
+#. odoo-javascript
+#: code:addons/gsms_portal/static/src/js/gsms_conduct.js:0
+#: code:addons/gsms_portal/static/src/js/gsms_grade.js:0
+msgid "Save failed"
+msgstr "Lưu thất bại"
+
+#. module: gsms_portal
+#. odoo-javascript
+#: code:addons/gsms_portal/static/src/js/gsms_conduct.js:0
+#: code:addons/gsms_portal/static/src/js/gsms_grade.js:0
+msgid "Saved"
+msgstr "Đã lưu"
+
+#. module: gsms_portal
+#. odoo-javascript
+#: code:addons/gsms_portal/static/src/js/gsms_conduct.js:0
+#: code:addons/gsms_portal/static/src/js/gsms_grade.js:0
+msgid "Saving..."
+msgstr "Đang lưu..."
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_schedule
+msgid "Schedule"
+msgstr "Lịch học"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid "Search GIF..."
+msgstr "Tìm GIF..."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid "Search messages..."
+msgstr "Tìm tin nhắn..."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "Search people"
+msgstr "Tìm người"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "Search people..."
+msgstr "Tìm người..."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
+msgid "Select subjects"
+msgstr "Chọn môn học"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
 msgid "Send"
 msgstr "Gửi"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
-msgid "Specific students / parents"
-msgstr "Học sinh / phụ huynh cụ thể"
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid "Sign in to Galilee"
+msgstr "Đăng nhập Galilee"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid "Sign in with your existing account based on your role."
+msgstr "Đăng nhập bằng tài khoản hiện có theo vai trò của bạn."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_signup_form
+msgid "Sign up"
+msgstr "Đăng ký"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_students
 msgid "Student"
 msgstr "Thiếu nhi"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_students
 msgid "Student ID No."
 msgstr "Mã số Thiếu nhi"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_students
 msgid "Student List"
 msgstr "Danh sách Thiếu nhi"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_students_of_concern
+msgid "Students of Concern"
+msgstr "Thiếu nhi cần quan tâm"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "Subject"
+msgstr "Chủ đề"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_report_cards
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
 msgid "Submit"
 msgstr "Nộp"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
+msgid "Support Email"
+msgstr "Email hỗ trợ"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
+msgid "Switch"
+msgstr "Chuyển"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "Teacher"
+msgstr "Giáo lý viên"
 
 #. module: gsms_portal
 #. odoo-python
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "Teachers can only send to their own class or to specific students."
-msgstr "Giáo lý viên chỉ có thể gửi cho lớp của mình hoặc cho học sinh cụ thể."
+msgstr ""
+"Giáo lý viên chỉ có thể gửi cho lớp của mình hoặc cho học sinh cụ thể."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "Technical"
+msgstr "Kỹ thuật"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_attendance
+msgid "Term"
+msgstr "Học kỳ"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid ""
+"This account does not belong to the role you selected.\n"
+"                    Please choose again."
+msgstr ""
+"Tài khoản này không thuộc vai trò bạn đã chọn.\n"
+"                    Vui lòng chọn lại."
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_attendance
@@ -549,21 +1327,37 @@ msgid "This session instance has been cancelled."
 msgstr "Buổi học này đã bị hủy."
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_quick_attendance_form
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
 #: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
 msgid "Title"
 msgstr "Tiêu đề"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+msgid "Type a message..."
+msgstr "Nhập tin nhắn..."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
+msgid "Version"
+msgstr "Phiên bản"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
-msgid "Today's Sessions"
-msgstr "Buổi học hôm nay"
+msgid "View all"
+msgstr "Xem tất cả"
 
 #. module: gsms_portal
 #. odoo-python
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "Weak"
 msgstr "Yếu"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "Weak conduct"
+msgstr "Hạnh kiểm Yếu"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_sessions
@@ -577,7 +1371,13 @@ msgid "You can only send to students and parents of your own classes."
 msgstr "Bạn chỉ có thể gửi cho học sinh và phụ huynh của lớp mình."
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
+msgid "Youth Group Activities"
+msgstr "Hoạt động Xứ đoàn"
+
+#. module: gsms_portal
 #. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "absent"
 msgstr "vắng"
@@ -589,13 +1389,18 @@ msgid "average"
 msgstr "trung bình"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_quick_attendance_form
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_messages_new
+msgid "e.g. Sunday Trip Group"
+msgstr "vd. Nhóm dã ngoại Chủ nhật"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
 msgid "e.g. Sunday attendance"
 msgstr "vd. Điểm danh Chúa Nhật"
 
 #. module: gsms_portal
 #. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "excused"
 msgstr "được miễn"
@@ -609,6 +1414,19 @@ msgstr "khá"
 #. module: gsms_portal
 #. odoo-python
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "gsms_core.group_parent"
+msgstr "gsms_core.group_parent"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "gsms_core.group_student"
+msgstr "gsms_core.group_student"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
 msgid "late"
 msgstr "đến muộn"
 
@@ -619,97 +1437,6 @@ msgid "weak"
 msgstr "yếu"
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_about
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
-msgid "About Us"
-msgstr "Về chúng tôi"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
-msgid "Copyright"
-msgstr "Bản quyền"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
-msgid "All rights reserved."
-msgstr "Bảo lưu mọi quyền."
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
-msgid "Version"
-msgstr "Phiên bản"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
-msgid "Support Email"
-msgstr "Email hỗ trợ"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_legal
-msgid "Hotline"
-msgstr "Đường dây nóng"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
-msgid "Attendance Today"
-msgstr "Điểm danh hôm nay"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
-msgid "Conduct Distribution"
-msgstr "Phân bố hạnh kiểm"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_students_of_concern
-msgid "Students of Concern"
-msgstr "Thiếu nhi cần quan tâm"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
-msgid "View all"
-msgstr "Xem tất cả"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_students_of_concern
-msgid "No students of concern at the moment."
-msgstr "Hiện tại không có thiếu nhi cần quan tâm."
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.layout
-msgid "Quick Actions"
-msgstr "Thao tác nhanh"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.layout
-msgid "Go to Grades"
-msgstr "Vào trang Điểm"
-
-#. module: gsms_portal
-# odoo-python
-#: code:addons/gsms_portal/controllers/gsms_website.py:0
-msgid "Absent %(count)s times"
-msgstr "Vắng %(count)s lần"
-
-#. module: gsms_portal
-# odoo-python
-#: code:addons/gsms_portal/controllers/gsms_website.py:0
-msgid "Weak conduct"
-msgstr "Hạnh kiểm Yếu"
-
-#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
-msgid "Please sign in to continue."
-msgstr "Vui lòng đăng nhập để tiếp tục."
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_signup_form
-msgid "Please enter your details to sign up."
-msgstr "Vui lòng nhập thông tin để đăng ký."
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_reset_password_form
-msgid "Enter your email to reset your password."
-msgstr "Nhập email để đặt lại mật khẩu."
+msgid "← Back to choose role"
+msgstr "← Quay lại chọn vai trò"

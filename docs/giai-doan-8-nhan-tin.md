@@ -788,3 +788,96 @@ trước**, không phải do mục 14 gây ra:
 
 **Verify cuối cùng**: `docker ... -u gsms_core,gsms_portal --test-enable
 --stop-after-init` → **`0 failed, 0 error(s) of 284 tests`**.
+
+## 17. ⚠️ MỞ RỘNG CÓ CHỦ Ý (2026-08-29) — Chat đầy đủ cho Portal Học sinh
+(Student lẫn Parent)
+
+**Đảo ngược TOÀN BỘ phần chính sách an toàn trẻ em còn lại của mục 2**
+("Student không bao giờ chat trực tiếp với ai") — mục 16 chỉ mở cho
+Student tham gia nhóm nhưng vẫn chặn chat 1:1. Người dùng yêu cầu mang
+chức năng `/gsms/messages` (chat đầy đủ như GLV) sang cho **portal học
+sinh**. Đã chốt qua `AskUserQuestion` (không đoán, đúng `CLAUDE.md` mục
+9) — thay đổi chính sách nhạy cảm nên hỏi lại thay vì tự suy diễn:
+
+1. **Hướng**: dùng chung route `/gsms/messages*` (Hướng B) — KHÔNG tạo
+   route `/student/messages*` riêng. Student/Parent thêm **tab Messages**
+   vào nav portal trỏ thẳng `/gsms/messages` (cùng kho tin nhắn xuyên
+   vai trò với GLV/phụ huynh — đây là mong muốn của người dùng).
+2. **Student chat 1:1 với AI?** → Người dùng chọn: **"Mọi người trong
+   giáo xứ"** = bất kỳ user cùng `company_id` (Teacher/Student/Parent/
+   Ban điều hành). Giữ **cách ly giáo xứ** (`company_id`) — không bao giờ
+   xuyên sang company khác.
+3. **Parent**: mở rộng toàn phạm vi — chat 1:1 với mọi người cùng giáo
+   xứ (gồm cả Parent/Student khác, không còn giới hạn G8 chỉ giáo viên
+   của lớp con).
+4. **Tạo nhóm**: **mọi người đều tạo được nhóm** — không còn giới hạn
+   CHỈ Teacher. Student/Parent/Teacher đều tạo được nhóm chat mới
+   (`messages_create_group` bỏ guard `group_teacher`) với người cùng giáo
+   xứ (kể cả Thiếu nhi), trừ Management (dùng Discuss gốc).
+
+**Thay đổi kỹ thuật** (toàn bộ ở `gsms_portal`, **0 model/field/ACL mới
+ở `gsms_core`** — tái dùng `discuss.channel` có sẵn):
+
+```python
+# _can_chat_with(): bỏ hoàn toàn "Student không bao giờ là 1 bên chat".
+# MỞ RỘNG (mục 17 lần 2, 2026-08-29): mọi user cùng giáo xứ
+# (teacher/parent/student) chat 1:1 với nhau, gồm cả Student<->Student,
+# Parent<->Parent. Chỉ trừ Ban điều hành (dùng Discuss gốc /web) và phải
+# cùng company_id (cách ly giáo xứ).
+def _can_chat_with(self, other_partner):
+    user = request.env.user
+    other_user = request.env['res.users'].sudo().search(
+        [('partner_id', '=', other_partner.id)], limit=1)
+    if not other_user:
+        return False
+    if user.company_id != other_user.company_id:
+        return False  # cách ly giáo xứ — Discuss không tự có company_id.
+    if self._is_management(user) or self._is_management(other_user):
+        return False  # Management dùng Discuss backend gốc (/web).
+    return True  # mọi user còn lại cùng giáo xứ đều chat 1:1 được với nhau.
+```
+
+- `messages_list`: `can_start_new = not self._is_management(user)` (bỏ
+  chặn student) — student/parent/teacher đều thấy nút tạo chat mới,
+  management không (dùng Discuss gốc).
+- `messages_new` (GET): bỏ `not_found()` cho student — mọi user
+  (teacher/parent/student) dùng chung `_student_chat_targets()` (danh
+  sách mọi user cùng company trừ bản thân và ban điều hành) làm danh sách
+  chat 1:1 và đều thấy **form tạo NHÓM** (`group_candidates` từ
+  `_company_chat_candidates()`). Không còn giới hạn teacher-only.
+- `messages_create_group` (POST): bỏ guard `group_teacher` — **mọi user**
+  (teacher/parent/student) đều tạo được nhóm mới, chỉ trừ Management
+  (dùng Discuss gốc). Phạm vi người chọn vẫn = `_company_chat_candidates()`
+  (cùng company, kể cả Thiếu nhi).
+- `gsms_portal.layout`: thêm tab **Messages** cho nhánh `is_student_parent`
+  ở cả `o_gsms_subnav` (desktop) và `o_gsms_bottom_tabbar` (mobile) —
+  trỏ `/gsms/messages`, có badge unread (tái dùng `o_gsms_tab_badge` +
+  `messages_unread` đã tính sẵn cho mọi user).
+- Các route còn lại (`message_thread`, `send`, `avatar`, `attachments`,
+  `rename`, `pinned`, `pin`) **không đổi** — đã dùng member-based
+  `search()` nên hoạt động đúng cho student/parent là thành viên.
+
+**Chú ý an toàn**: đây là quyết định của người dùng đảo ngược chính
+sách an toàn trẻ em đã chốt — ghi nhận rõ ràng, không tự suy diễn thêm.
+Nếu sau này muốn giới hạn lại (vd. Student chỉ chat với Teacher/Ban điều
+hành, không chat với Parent/Student khác), sửa `_can_chat_with()`.
+
+**Test bổ sung** (trong `test_giai_doan_8_chat_portal.py`):
+- `test_student_can_open_new_message_page`
+- `test_student_can_message_teacher_same_company`
+- `test_student_can_message_other_parent_same_company`
+- `test_student_can_message_other_student_same_company` (mới: Student<->
+  Student)
+- `test_teacher_can_message_student_same_company`
+- `test_student_messages_new_has_company_candidates`
+- `test_parent_can_message_other_parent` (đảo ngược từ 404 → 200)
+- `test_parent_can_message_teacher_of_own_child_class` (giữ 200)
+- `test_parent_cannot_message_management` (giữ 404 — Management dùng
+  Discuss gốc)
+- `test_teacher_cannot_message_management_same_company` (đổi từ 200 → 404)
+- `test_teacher_cannot_message_management_other_company` (giữ 404)
+- `test_student_can_create_group` (đảo ngược từ "cannot" → tạo được nhóm)
+- `test_student_sees_messages_tab_in_nav`
+- `test_parent_sees_messages_tab_in_nav`
+- cập nhật regression: `test_teacher_can_message_parent_of_other_class`
+  (đảo ngược từ "cannot" của G8).

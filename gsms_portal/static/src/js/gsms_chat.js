@@ -593,6 +593,56 @@ export class GsmsNewGroupPicker extends Interaction {
     }
 }
 
+// Danh sách "nhắn 1:1" (khung thanh liên hệ) có thể dài (mọi người cùng
+// giáo xứ) — hiển thị ban đầu giới hạn (limit), có ô tìm kiếm lọc ngay
+// trên DOM đã render + nút "xem thêm/thu gọn" mở rộng toàn bộ danh sách.
+export class GsmsDirectPicker extends Interaction {
+    static selector = '[data-role="direct-picker"]';
+    limit = 5;
+    dynamicContent = {
+        '[data-role="direct-search"]': { 't-on-input': this.onSearchInput },
+        '[data-role="direct-more"]': { 't-on-click': this.onToggleMore },
+    };
+
+    start() {
+        this.items = [...this.el.querySelectorAll('[data-role="direct-list"] [data-search]')];
+        this._moreBtn = this.el.querySelector('[data-role="direct-more"]');
+        if (this.items.length <= this.limit) {
+            this._moreBtn.classList.add('d-none');
+        }
+        this._render();
+        return super.start();
+    }
+
+    _term() {
+        const input = this.el.querySelector('[data-role="direct-search"]');
+        return input ? input.value.trim().toLowerCase() : '';
+    }
+
+    onToggleMore(ev) {
+        ev.preventDefault();
+        this._expanded = !this._expanded;
+        this._render();
+    }
+
+    onSearchInput() {
+        this._render();
+    }
+
+    _render() {
+        const term = this._term();
+        const expanded = !!this._expanded;
+        this.el.querySelector('[data-role="direct-more-label"]').classList.toggle('d-none', expanded);
+        this.el.querySelector('[data-role="direct-less-label"]').classList.toggle('d-none', !expanded);
+        this.items.forEach((item, i) => {
+            const matches = !term || (item.dataset.search || '').includes(term);
+            const inRange = i < this.limit || expanded;
+            item.classList.toggle('d-none', !(matches && inRange));
+        });
+    }
+}
+
 registry.category('public.interactions').add('gsms_portal.gsms_chat_badge', GsmsChatBadge);
 registry.category('public.interactions').add('gsms_portal.gsms_chat_thread', GsmsChatThread);
 registry.category('public.interactions').add('gsms_portal.gsms_new_group_picker', GsmsNewGroupPicker);
+registry.category('public.interactions').add('gsms_portal.gsms_direct_picker', GsmsDirectPicker);

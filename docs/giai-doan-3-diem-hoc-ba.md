@@ -732,3 +732,28 @@ modal `#gsms_subject_modal`** cùng pattern với popup quick-attendance:
 - `hooks.py`: bổ sung `gsms_class_detail` (nội dung mới) và
   `gsms_class_students` vào `_fix_view_terms()`.
 - Test: 4 HttpCase mới + sửa 1 assertion cũ (`test_gsms_website.py`).
+
+## 12. Vá lỗ hổng bảo mật — IDOR khi ghi điểm/hạnh kiểm (2026-08-29)
+
+> **Trạng thái mục này:** Đã triển khai (2026-08-29). Verify: `0 failed,
+> 0 error(s)` / 321 tests (2 test mới trong
+> `gsms_portal/tests/test_giai_doan_3_grades_portal.py`).
+
+Phát hiện qua đợt rà soát bảo mật toàn dự án: route
+`POST /gsms/classes/<class_id>/grades/save` và
+`POST /gsms/classes/<class_id>/conduct/save`
+(`gsms_portal/controllers/gsms_website.py`) resolve `class_id` đúng qua
+`ir.rule` (chỉ lớp giáo viên phụ trách), nhưng **`student_id` lấy trực
+tiếp từ key dict client gửi qua jsonrpc mà không kiểm tra học sinh đó có
+thuộc enrollment active của đúng lớp hay không** — `ir.rule` của
+`gsms.grade`/`gsms.conduct` chỉ lọc theo `class_id`, không lọc theo
+`student_id`. Hệ quả: một giáo lý viên hợp lệ có thể tự soạn request để
+ghi điểm/hạnh kiểm cho học sinh bất kỳ trong hệ thống, kể cả khác lớp
+hoặc khác company (vi phạm cách ly multi-tenant).
+
+**Đã sửa**: cả 2 route giờ tính `allowed_student_ids` từ
+`klass.enrollment_ids.filtered('active').student_id.ids` và từ chối
+(`{'ok': False, 'error': 'forbidden'}`) toàn bộ request nếu có bất kỳ
+`student_id` nào không thuộc tập này, trước khi ghi bất kỳ bản ghi nào.
+Đã thêm 2 test regression xác nhận: `test_teacher_grades_save_rejects_student_outside_class`,
+`test_teacher_conduct_save_rejects_student_outside_class`.

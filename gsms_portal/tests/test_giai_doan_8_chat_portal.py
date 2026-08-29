@@ -9,11 +9,12 @@ from odoo.addons.gsms_core.tests.common import GsmsTestMixin
 
 @tagged('-at_install', 'post_install')
 class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
-    """docs/giai-doan-8-nhan-tin.md mục 9 (Kiểm thử) — ranh giới
-    authorization (Teacher<->Parent cùng/khác lớp, Teacher<->Management
-    cùng/khác company, Student luôn fail, Parent<->Management/Parent<->
-    Parent luôn fail), group chat chỉ gồm giáo viên + phụ huynh đúng lớp,
-    realtime bus event tới đúng member khác."""
+    """docs/giai-doan-8-nhan-tin.md mục 9/17 (Kiểm thử) — ranh giới
+    authorization chat 1:1 mở rộng: mọi user cùng giáo xứ (Teacher/
+    Parent/Student) chat 1:1 với nhau (kể cả Student<->Student, Parent<->
+    Parent), chỉ trừ Management (dùng Discuss gốc /web) và cách ly công ty.
+    Group chat: mọi user (trừ Management) đều tạo được nhóm với người cùng
+    giáo xứ, kể cả Thiếu nhi. Có test realtime bus event tới đúng member."""
 
     @classmethod
     def setUpClass(cls):
@@ -88,6 +89,10 @@ class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
             'name': 'student_g8_a', 'login': 'student_g8_a', 'password': 'student_g8_a',
             'group_ids': [(6, 0, [group_student.id])], 'student_id': cls.student_a.id,
         })
+        cls.student_user_b = cls.env['res.users'].create({
+            'name': 'student_g8_b', 'login': 'student_g8_b', 'password': 'student_g8_b',
+            'group_ids': [(6, 0, [group_student.id])], 'student_id': cls.student_b.id,
+        })
         cls.school_admin_user = cls.env['res.users'].create({
             'name': 'school_admin_g8', 'login': 'school_admin_g8',
             'group_ids': [(6, 0, [cls.env.ref('base.group_user').id, group_school_admin.id])],
@@ -130,29 +135,30 @@ class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
         self.assertTrue(channel)
         self.assertIn(self.teacher_user.partner_id, channel.channel_partner_ids)
 
-    def test_teacher_cannot_message_parent_of_other_class(self):
+    def test_teacher_can_message_parent_of_other_class(self):
+        # Mục 17: Teacher chat 1:1 với MỌI người cùng giáo xứ — không còn
+        # giới hạn "chỉ phụ huynh cùng lớp" như G8 cũ.
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self._post_direct({
             'partner_id': str(self.guardian_b.id),
         })
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(self.env['discuss.channel'].search([
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(self.env['discuss.channel'].search([
             ('channel_type', '=', 'chat'),
             ('channel_partner_ids', 'in', self.guardian_b.id),
         ]))
 
     # ---------- Authorization: Teacher <-> Management ----------
 
-    def test_teacher_can_message_management_same_company(self):
+    def test_teacher_cannot_message_management_same_company(self):
+        # Mở rộng (mục 17): Ban điều hành (Management) không chat qua route
+        # GSMS — họ dùng Discuss backend gốc /web. Nên dù cùng giáo xứ,
+        # Teacher cũng không khởi tạo chat 1:1 với Management qua GSMS.
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self._post_direct({
             'partner_id': str(self.school_admin_user.partner_id.id),
         })
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(self.env['discuss.channel'].search([
-            ('channel_type', '=', 'chat'),
-            ('channel_partner_ids', 'in', self.school_admin_user.partner_id.id),
-        ]))
+        self.assertEqual(response.status_code, 404)
 
     def test_teacher_cannot_message_management_other_company(self):
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
@@ -161,19 +167,91 @@ class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
         })
         self.assertEqual(response.status_code, 404)
 
-    # ---------- Authorization: Student luôn fail ----------
+    # ---------- Mục 17: Student chat 1:1 với mọi người cùng giáo xứ ----------
 
-    def test_student_cannot_open_new_message_page(self):
+    def test_student_can_open_new_message_page(self):
+        # Mục 17: đảo ngược "Student không bao giờ chat" — Student mở được
+        # trang tạo chat mới /gsms/messages/new.
         self.authenticate(self.student_user_a.login, self.student_user_a.login)
         response = self.url_open('/gsms/messages/new')
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 200)
 
-    def test_teacher_cannot_message_student_even_with_user_account(self):
+    def test_student_can_message_teacher_same_company(self):
+        self.authenticate(self.student_user_a.login, self.student_user_a.login)
+        response = self._post_direct({
+            'partner_id': str(self.teacher_user.partner_id.id),
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(self.env['discuss.channel'].search([
+            ('channel_type', '=', 'chat'),
+            ('channel_partner_ids', 'in', self.teacher_user.partner_id.id),
+        ]))
+
+    def test_teacher_can_message_student_same_company(self):
+        # Mục 17: Teacher chat 1:1 được với Student cùng giáo xứ.
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self._post_direct({
             'partner_id': str(self.student_user_a.partner_id.id),
         })
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 200)
+
+    def test_student_can_message_other_parent_same_company(self):
+        # Mục 17: Student chat 1:1 với bất kỳ ai cùng giáo xứ — ở đây là
+        # phụ huynh (parent_user_a ↔ guardian_a).
+        self.authenticate(self.student_user_a.login, self.student_user_a.login)
+        response = self._post_direct({
+            'partner_id': str(self.guardian_a.id),
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(self.env['discuss.channel'].search([
+            ('channel_type', '=', 'chat'),
+            ('channel_partner_ids', 'in', self.guardian_a.id),
+        ]))
+
+    def test_student_messages_new_has_company_candidates(self):
+        # Mục 17: trang tạo chat mới của Student phải liệt kê mọi user cùng
+        # giáo xứ (teacher + parent cùng company), trừ chính mình.
+        self.authenticate(self.student_user_a.login, self.student_user_a.login)
+        response = self.url_open('/gsms/messages/new')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.teacher_user.partner_id.name, response.text)
+        self.assertIn(self.parent_user_b.partner_id.name, response.text)
+
+    def test_student_can_message_other_student_same_company(self):
+        # Mở rộng (mục 17): Student chat 1:1 với bất kỳ ai cùng giáo xứ,
+        # kể cả Student khác (đảo ngược chính sách "Student không bao giờ
+        # chat").
+        self.authenticate(self.student_user_a.login, self.student_user_a.login)
+        response = self._post_direct({
+            'partner_id': str(self.student_user_b.partner_id.id),
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(self.env['discuss.channel'].search([
+            ('channel_type', '=', 'chat'),
+            ('channel_partner_ids', 'in', self.student_user_b.partner_id.id),
+        ]))
+
+    def test_student_can_create_group(self):
+        # Mở rộng (mục 17): mọi người cùng giáo xứ đều tạo được nhóm chat —
+        # không còn giới hạn CHỈ Teacher như G8. Student tạo nhóm 201... 200.
+        self.authenticate(self.student_user_a.login, self.student_user_a.login)
+        response = self._post_group({
+            'name': 'Nhóm do student lập',
+            'partner_ids': [str(self.teacher_user.partner_id.id)],
+        })
+        self.assertEqual(response.status_code, 200)
+        channel = self.env['discuss.channel'].search([
+            ('channel_type', '=', 'group'), ('name', '=', 'Nhóm do student lập'),
+        ])
+        self.assertTrue(channel)
+        self.assertIn(self.student_user_a.partner_id, channel.channel_partner_ids)
+
+    def test_student_sees_messages_tab_in_nav(self):
+        # Mục 17: Student thấy tab Messages trong giao diện portal.
+        self.authenticate(self.student_user_a.login, self.student_user_a.login)
+        response = self.url_open('/gsms/messages')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('href="/gsms/messages"', response.text)
 
     # ---------- Authorization: Parent <-> Management / Parent <-> Parent ----------
 
@@ -184,12 +262,19 @@ class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
         })
         self.assertEqual(response.status_code, 404)
 
-    def test_parent_cannot_message_other_parent(self):
+    def test_parent_can_message_other_parent(self):
+        # Mở rộng (mục 17): Parent chat 1:1 với bất kỳ ai cùng giáo xứ,
+        # gồm cả Parent khác (không còn giới hạn chỉ Giáo lý viên của lớp
+        # con như G8).
         self.authenticate(self.parent_user_a.login, self.parent_user_a.login)
         response = self._post_direct({
             'partner_id': str(self.guardian_b.id),
         })
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(self.env['discuss.channel'].search([
+            ('channel_type', '=', 'chat'),
+            ('channel_partner_ids', 'in', self.guardian_b.id),
+        ]))
 
     def test_parent_can_message_teacher_of_own_child_class(self):
         self.authenticate(self.parent_user_a.login, self.parent_user_a.login)
@@ -201,6 +286,14 @@ class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
             ('channel_type', '=', 'chat'),
             ('channel_partner_ids', 'in', self.teacher_user.partner_id.id),
         ]))
+
+    def test_parent_sees_messages_tab_in_nav(self):
+        # Mục 17: Parent thấy tab Messages trong giao diện portal (giờ không
+        # còn ẩn với is_student_parent như trước).
+        self.authenticate(self.parent_user_a.login, self.parent_user_a.login)
+        response = self.url_open('/gsms/messages')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('href="/gsms/messages"', response.text)
 
     # ---------- Group chat ----------
 

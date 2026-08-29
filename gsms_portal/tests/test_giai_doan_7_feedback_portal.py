@@ -123,6 +123,17 @@ class TestGiaiDoan7FeedbackPortal(HttpCase, GsmsTestMixin):
             self.assertTrue(feedback)
             self.assertEqual(feedback.user_id, user)
 
+    def test_student_account_menu_has_feedback_link(self):
+        # G10: trang tài khoản của Student/Parent cũng cần có mục "Phản ánh
+        # và góp ý" (dẫn tới /gsms/feedback), không chỉ riêng Teacher.
+        for user in (self.student_user, self.parent_user):
+            self.authenticate(user.login, user.login)
+            response = self.url_open('/student/account')
+            self.assertEqual(response.status_code, 200)
+            self.assertIn('href="/gsms/feedback"', response.text)
+            self.assertIn('Feedback', response.text)
+
+
     def test_submit_without_subject_shows_error(self):
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self._post_form('/gsms/feedback/new', {

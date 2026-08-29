@@ -54,6 +54,13 @@
                 <t t-set="messages_unread" t-value="sum(request.env['discuss.channel'].search([
                     ('is_member', '=', True),
                 ]).mapped('self_member_id.message_unread_counter'))"/>
+                <!-- Cờ rẽ nhánh nav theo vai trò (Giai đoạn 10'): Portal
+                     Học sinh/Phụ huynh dùng chung shell layout nhưng nav
+                     khác Teacher (trỏ /student/*, KHÔNG có FAB điểm danh/
+                     nhập bảng, KHÔNG có tab Messages). Teacher giữ nguyên
+                     nav hiện có. -->
+                <t t-set="is_student_parent"
+                     t-value="request.env.user.has_group('gsms_core.group_student') or request.env.user.has_group('gsms_core.group_parent')"/>
                 <header class="o_gsms_navbar">
                     <div class="o_gsms_navbar_inner">
                         <a class="o_gsms_logo" href="/gsms">
@@ -70,8 +77,26 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
-                                    <a class="dropdown-item" href="/gsms/account">
+                                    <a t-if="not is_student_parent" class="dropdown-item" href="/gsms/account">
                                         Account
+                                    </a>
+                                    <a t-if="is_student_parent" class="dropdown-item" href="/student/account">
+                                        Account
+                                    </a>
+                                </li>
+                                <li>
+                                    <!-- Chuyển ngôn ngữ EN/VI theo URL prefix chuẩn website
+                                         đa ngôn ngữ Odoo (/vi/...) — xem GsmsPortalTermMixin.
+                                         _apply_portal_lang. Nhãn giữ nguyên mã ngôn ngữ (EN/VI),
+                                         không dịch vì không phải câu chữ UI. -->
+                                    <t t-set="path_no_lang"
+                                       t-value="request.httprequest.path[3:] if request.httprequest.path.startswith('/vi/') else request.httprequest.path"/>
+                                    <t t-set="path_no_lang" t-value="'/' if path_no_lang in ('', '/vi') else path_no_lang"/>
+                                    <t t-set="lang_is_vi" t-value="request.env.context.get('lang') == 'vi_VN'"/>
+                                    <a class="dropdown-item"
+                                       t-attf-href="/gsms/lang/#{'en_US' if lang_is_vi else 'vi_VN'}?next=#{path_no_lang}">
+                                        <t t-if="lang_is_vi" t-translation="off">EN</t>
+                                        <t t-else="" t-translation="off">VI</t>
                                     </a>
                                 </li>
                                 <li>
@@ -91,17 +116,43 @@
                      text giống nhau nhưng khác node sẽ KHÔNG tự dùng
                      chung 1 bản dịch nếu viết lặp lại y nguyên. -->
                 <nav class="o_gsms_subnav">
-                    <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'home' else ''}" href="/gsms">
+                    <t t-set="subnav_active_home" t-value="active_nav in ('home', 'profile', 'grades')"/>
+                    <a t-if="not is_student_parent"
+                       t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'home' else ''}" href="/gsms">
                         <t t-call="gsms_portal.nav_item_home_content"/>
                     </a>
-                    <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'messages' else ''}" href="/gsms/messages">
+                    <a t-if="is_student_parent"
+                       t-attf-class="o_gsms_subnav_item#{' active' if subnav_active_home else ''}" href="/student">
+                        <t t-call="gsms_portal.nav_item_home_content"/>
+                    </a>
+                    <!-- Mục 17 docs/giai-doan-8-nhan-tin.md: Student/Parent
+                         giờ cũng có chat đầy đủ như Teacher — thêm tab
+                         "Messages" (trỏ chung /gsms/messages, cùng vị trí
+                         sau Home như Teacher). -->
+                    <a t-if="is_student_parent"
+                       t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'messages' else ''}" href="/gsms/messages">
                         <t t-call="gsms_portal.nav_item_messages_content"/>
                     </a>
-                    <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'classes' else ''}" href="/gsms/classes">
+                    <a t-if="not is_student_parent"
+                       t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'messages' else ''}" href="/gsms/messages">
+                        <t t-call="gsms_portal.nav_item_messages_content"/>
+                    </a>
+                    <a t-if="not is_student_parent"
+                       t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'classes' else ''}" href="/gsms/classes">
                         <t t-call="gsms_portal.nav_item_classes_content"/>
                     </a>
-                    <a t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'notifications' else ''}" href="/gsms/notifications">
+                    <a t-if="is_student_parent"
+                       t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'notifications' else ''}" href="/gsms/notifications">
                         <t t-call="gsms_portal.nav_item_notifications_content"/>
+                    </a>
+                    <a t-if="not is_student_parent"
+                       t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'notifications' else ''}" href="/gsms/notifications">
+                        <t t-call="gsms_portal.nav_item_notifications_content"/>
+                    </a>
+                    <a t-if="is_student_parent"
+                       t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'account' else ''}" href="/student/account">
+                        <i class="fa fa-user"/>
+                        <span>Account</span>
                     </a>
                 </nav>
                 <div class="o_gsms_main">
@@ -118,25 +169,43 @@
                      navigation cố định đáy màn hình theo ảnh tham khảo
                      docs/image/mobile.png. -->
                 <nav class="o_gsms_bottom_tabbar">
-                    <a t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'home' else ''}" href="/gsms">
+                    <a t-if="not is_student_parent"
+                       t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'home' else ''}" href="/gsms">
                         <t t-call="gsms_portal.nav_item_home_content"/>
+                    </a>
+                    <a t-if="is_student_parent"
+                       t-attf-class="o_gsms_bottom_tabbar_item#{' active' if subnav_active_home else ''}" href="/student">
+                        <t t-call="gsms_portal.nav_item_home_content"/>
+                    </a>
+                    <!-- Mục 17 docs/giai-doan-8-nhan-tin.md: Student/Parent
+                         giờ cũng có chat đầy đủ như Teacher — thêm tab
+                         "Messages" (trỏ chung /gsms/messages, sau Home như
+                         Teacher, có badge chưa đọc). -->
+                    <a t-if="is_student_parent"
+                       t-attf-class="o_gsms_bottom_tabbar_item o_gsms_tab_with_badge#{' active' if active_nav == 'messages' else ''}" href="/gsms/messages">
+                        <t t-call="gsms_portal.nav_item_messages_content"/>
+                        <span class="o_gsms_tab_badge" data-role="messages-badge"><t t-if="messages_unread" t-esc="messages_unread"/></span>
                     </a>
                     <!-- Tab "Messages" (Giai đoạn 8', tab nav — chèn giữa
                          Home và Classes, vị trí đã chốt với người dùng
                          2026-08-16). Badge chưa đọc tính ở messages_unread
-                         đầu o_gsms_page. -->
-                    <a t-attf-class="o_gsms_bottom_tabbar_item o_gsms_tab_with_badge#{' active' if active_nav == 'messages' else ''}" href="/gsms/messages">
+                         đầu o_gsms_page. Chỉ Teacher — Student/Parent không
+                         có tab này. -->
+                    <a t-if="not is_student_parent"
+                       t-attf-class="o_gsms_bottom_tabbar_item o_gsms_tab_with_badge#{' active' if active_nav == 'messages' else ''}" href="/gsms/messages">
                         <t t-call="gsms_portal.nav_item_messages_content"/>
                         <span class="o_gsms_tab_badge" data-role="messages-badge"><t t-if="messages_unread" t-esc="messages_unread"/></span>
                     </a>
-                    <a t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'classes' else ''}" href="/gsms/classes">
+                    <a t-if="not is_student_parent"
+                       t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'classes' else ''}" href="/gsms/classes">
                         <t t-call="gsms_portal.nav_item_classes_content"/>
                     </a>
                     <!-- Nút "+" nổi giữa — luồng "Đăng ký bản chấm công"
                          (mục 9, bổ sung 2026-08-11), chỉ ở mobile, không
                          có tương đương ở subnav desktop (đã chốt). Từ
-                         2026-08-14 mở popup thay vì sang trang mới. -->
-                    <button type="button" class="o_gsms_bottom_tabbar_fab" aria-label="New attendance sheet"
+                         2026-08-14 mở popup thay vì sang trang mới. Chỉ
+                         Teacher — Student/Parent không có FAB. -->
+                    <button t-if="not is_student_parent" type="button" class="o_gsms_bottom_tabbar_fab" aria-label="New attendance sheet"
                             data-bs-toggle="modal" data-bs-target="#gsms_qa_modal">
                         <i class="fa fa-plus"/>
                     </button>
@@ -147,7 +216,13 @@
                         <t t-call="gsms_portal.nav_item_notifications_content"/>
                         <span class="o_gsms_tab_badge" data-role="notif-badge"><t t-if="notif_unread" t-esc="notif_unread"/></span>
                     </a>
-                    <a t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'account' else ''}" href="/gsms/account">
+                    <a t-if="not is_student_parent"
+                       t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'account' else ''}" href="/gsms/account">
+                        <i class="fa fa-user"/>
+                        <span>Account</span>
+                    </a>
+                    <a t-if="is_student_parent"
+                       t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'account' else ''}" href="/student/account">
                         <i class="fa fa-user"/>
                         <span>Account</span>
                     </a>
@@ -161,7 +236,9 @@
                 <t t-set="default_class_id" t-value="None"/>
                 <t t-set="today" t-value="datetime.datetime.now(env.tz).date()"/>
                 <t t-set="can_manage_grades" t-value="not request.env.user.has_group('gsms_core.group_student') and not request.env.user.has_group('gsms_core.group_parent')"/>
-                <div class="modal fade o_gsms_qa_modal o_gsms_modal" id="gsms_qa_modal" tabindex="-1"
+                <!-- Popup Quick Actions chỉ dành Teacher — ẩn hẳn với
+                     Student/Parent (cùng FAB nút "+", Giai đoạn 10'). -->
+                <div t-if="not is_student_parent" class="modal fade o_gsms_qa_modal o_gsms_modal" id="gsms_qa_modal" tabindex="-1"
                      aria-hidden="true" aria-labelledby="gsms_qa_modal_title"
                      t-att-data-user-name="request.env.user.name"
                      t-att-data-can-manage-grades="can_manage_grades">
@@ -907,7 +984,7 @@
             <t t-set="page_title">About Us</t>
             <div class="o_gsms_card">
                 <div class="o_gsms_card_header o_gsms_card_header--back">
-                    <a href="/gsms/account" class="o_gsms_back_btn" aria-label="Back">
+                    <a t-attf-href="#{ '/student/account' if (request.env.user.has_group('gsms_core.group_student') or request.env.user.has_group('gsms_core.group_parent')) else '/gsms/account' }" class="o_gsms_back_btn" aria-label="Back">
                         <i class="fa fa-arrow-left"/>
                     </a>
                     <h1 class="o_gsms_card_title">About Us</h1>
@@ -929,7 +1006,7 @@
             <t t-set="page_title">Copyright</t>
             <div class="o_gsms_card">
                 <div class="o_gsms_card_header o_gsms_card_header--back">
-                    <a href="/gsms/account" class="o_gsms_back_btn" aria-label="Back">
+                    <a t-attf-href="#{ '/student/account' if (request.env.user.has_group('gsms_core.group_student') or request.env.user.has_group('gsms_core.group_parent')) else '/gsms/account' }" class="o_gsms_back_btn" aria-label="Back">
                         <i class="fa fa-arrow-left"/>
                     </a>
                     <h1 class="o_gsms_card_title">Copyright</h1>
@@ -1142,23 +1219,34 @@
                 <span class="o_gsms_breadcrumb_sep">/</span>
                 <span>New Conversation</span>
             </nav>
-            <div class="o_gsms_card">
+            <div class="o_gsms_card" data-role="direct-picker">
                 <div class="o_gsms_card_header">
                     <h1 class="o_gsms_card_title">Direct Message</h1>
                 </div>
                 <div t-if="not partner_options" class="o_gsms_empty">
                     No one available to message yet.
                 </div>
-                <form t-if="partner_options" method="post" action="/gsms/messages/new/direct">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <div class="o_gsms_btn_stack">
-                        <button t-foreach="partner_options" t-as="p" type="submit" name="partner_id"
-                                t-att-value="p.id"
-                                class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_lg">
-                            <t t-esc="p.name"/>
-                        </button>
+                <t t-if="partner_options">
+                    <div class="o_gsms_form_group">
+                        <input type="text" data-role="direct-search" class="o_gsms_form_input"
+                               placeholder="Search people..." aria-label="Search people"/>
                     </div>
-                </form>
+                    <form method="post" action="/gsms/messages/new/direct">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="o_gsms_btn_stack" data-role="direct-list">
+                            <button t-foreach="partner_options" t-as="p" type="submit" name="partner_id"
+                                    t-att-value="p.id" t-att-data-search="p.name.lower()"
+                                    class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_lg">
+                                <t t-esc="p.name"/>
+                            </button>
+                        </div>
+                        <button type="button" data-role="direct-more"
+                                class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_sm o_gsms_btn_block mt-2">
+                            <span data-role="direct-more-label">View more</span>
+                            <span data-role="direct-less-label" class="d-none">View less</span>
+                        </button>
+                    </form>
+                </t>
             </div>
             <!-- Tạo nhóm: Teacher tự chọn từng người muốn thêm (mục 16,
                  theo yêu cầu người dùng 2026-08-29 — thay cho tự động
@@ -1167,7 +1255,7 @@
                  nhi — mở rộng CÓ CHỦ Ý, xem docs/giai-doan-8-nhan-tin.md
                  mục 16). Ô tìm kiếm lọc ngay trên danh sách đã render
                  (GsmsNewGroupPicker, gsms_chat.js), không route mới. -->
-            <div t-if="is_teacher" class="o_gsms_card">
+            <div class="o_gsms_card">
                 <div class="o_gsms_card_header">
                     <h1 class="o_gsms_card_title">New Group</h1>
                 </div>
@@ -1584,6 +1672,16 @@
                 <t t-set="title">My Classes</t>
                 <t t-set="text">Attendance and weekly schedule</t>
                 <t t-set="url" t-value="'/gsms'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+            <!-- Giai đoạn 10': lối vào Portal Học sinh/Phụ huynh qua /my
+                 (dự phòng, nếu vào thẳng /my không qua bước chọn vai trò —
+                 lối vào chính là redirect sau đăng nhập ở /web/login). -->
+            <t t-elif="request.env.user.student_id or request.env.user.has_group('gsms_core.group_parent')"
+               t-call="portal.portal_docs_entry">
+                <t t-set="title">My Profile</t>
+                <t t-set="text">Profile, schedule, attendance, grades and report cards</t>
+                <t t-set="url" t-value="'/student'"/>
                 <t t-set="config_card" t-value="True"/>
             </t>
         </xpath>
