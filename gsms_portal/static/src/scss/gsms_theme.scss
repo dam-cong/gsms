@@ -696,8 +696,20 @@
         font-size: 1.1rem;
     }
 
+    // Chỉ hiện label chữ ở mục đang chọn (active) — các mục còn lại chỉ
+    // hiện icon, tránh rối hàng tab bar khi đủ 6 mục (người dùng yêu cầu
+    // 2026-08-29). Loại trừ badge số chưa đọc (o_gsms_tab_badge) — badge
+    // luôn phải hiện dù mục đó không active.
+    > span:not(.o_gsms_tab_badge) {
+        display: none;
+    }
+
     &.active {
         color: var(--gsms-primary);
+
+        > span:not(.o_gsms_tab_badge) {
+            display: inline;
+        }
     }
 }
 
@@ -1205,6 +1217,15 @@
     }
 }
 
+// Nhãn vai trò (Teacher/Student/Parent/Management) cạnh tên trong danh
+// sách chọn người tạo nhóm mới (mục 16).
+.o_gsms_new_group_role {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--gsms-text-muted);
+    flex-shrink: 0;
+}
+
 .o_gsms_form_error {
     padding: 0.75rem 1rem;
     border-radius: 8px;
@@ -1450,9 +1471,25 @@
     gap: 0.5rem;
 }
 
+// Bỏ margin-bottom/padding-bottom mặc định của .o_gsms_card — thread chat
+// luôn là card cuối cùng của trang (không có card nào xếp chồng bên
+// dưới), cộng dồn với khoảng chừa cho bottom tab bar cố định
+// (.o_gsms_main, 56px + safe-area) tạo ra khoảng trắng chết quá lớn giữa
+// ô nhập và tab bar (bug thật phát hiện qua test tay 2026-08-29, mục 14).
 .o_gsms_chat_thread {
     display: flex;
     flex-direction: column;
+    margin-bottom: 0;
+    padding-bottom: 0.75rem;
+}
+
+// .o_gsms_container cũng có padding-bottom mặc định (1rem/1.5rem) cộng
+// dồn thêm vào khoảng chừa cho bottom tab bar cố định (.o_gsms_main) —
+// chỉ thu hẹp riêng cho trang chat (không đụng các trang khác) bằng
+// :has(), giữ nguyên khoảng chừa tab bar ở .o_gsms_main (bắt buộc để nút
+// Gửi không bị tab bar cố định che khuất).
+.o_gsms_container:has(.o_gsms_chat_thread) {
+    padding-bottom: 0.5rem;
 }
 
 .o_gsms_chat_messages {
@@ -1464,20 +1501,186 @@
     padding: 0.5rem 0;
 }
 
+// Tên/avatar ở header bấm được để xổ menu (mục 14, tham khảo Discuss
+// backend theo yêu cầu người dùng 2026-08-29).
+.o_gsms_chat_title_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--gsms-radius-btn);
+
+    .o_gsms_card_title {
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    > .fa-chevron-down {
+        font-size: 0.7rem;
+        color: var(--gsms-text-muted);
+        flex-shrink: 0;
+    }
+
+    &:active {
+        background-color: var(--gsms-bg);
+    }
+}
+
+.o_gsms_chat_avatar_fallback {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 50%;
+    background-color: var(--gsms-bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gsms-text-muted);
+    font-size: 0.8rem;
+}
+
+// Menu xổ ra khi bấm tên/avatar — tái dùng o_gsms_chat_composer_menu_item
+// cho từng dòng (icon + label), chỉ khác là nằm trong flow bình thường
+// (dưới header), không nổi tuyệt đối như menu "+" composer.
+.o_gsms_chat_thread_menu {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--gsms-card-bg);
+    border: 1px solid var(--gsms-border);
+    border-radius: var(--gsms-radius-card);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+}
+
+.o_gsms_chat_search_bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    border-radius: var(--gsms-radius-btn);
+    background-color: var(--gsms-bg);
+}
+
+.o_gsms_chat_search_input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    min-height: 40px;
+    font-size: 0.9rem;
+
+    &:focus {
+        outline: none;
+    }
+}
+
+.o_gsms_chat_search_count {
+    font-size: 0.8rem;
+    color: var(--gsms-text-muted);
+    white-space: nowrap;
+}
+
+.o_gsms_chat_search_close {
+    border: none;
+    background: transparent;
+    min-width: 40px;
+    min-height: 40px;
+    flex-shrink: 0;
+}
+
+// Tin nhắn không khớp từ khoá tìm kiếm — ẩn hẳn (mục 14).
+.o_gsms_chat_bubble_row--hidden {
+    display: none;
+}
+
+.o_gsms_chat_rename_panel {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.o_gsms_chat_rename_input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border-radius: var(--gsms-radius-btn);
+    border: 1px solid var(--gsms-border);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+// Mỗi tin nhắn là 1 hàng flex (avatar + bong bóng) — nút react
+// (o_gsms_chat_react_btn) là sibling cuối hàng, đè lên góc bong bóng
+// bằng position:absolute, KHÔNG chiếm thêm chiều cao (mục 14, bug thật
+// phát hiện qua test tay 2026-08-29: tin nhắn bị cao vì nút react trước
+// đây chiếm hẳn 1 dòng riêng bên dưới bong bóng).
+.o_gsms_chat_bubble_row {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.375rem;
+    align-self: flex-start;
+    max-width: 85%;
+}
+
+.o_gsms_chat_bubble_row--own {
+    align-self: flex-end;
+}
+
+// Avatar chỉ hiện ở tin nhắn "người khác", giống backend Discuss —
+// tin nhắn của chính mình không cần thấy lại avatar mình (mục 14, theo
+// yêu cầu người dùng).
+.o_gsms_chat_avatar {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
 // Bong bóng tin nhắn 2 màu — của mình (bên phải, primary) / người khác
 // (bên trái, nền xám), tái dùng đúng token màu sẵn có.
 .o_gsms_chat_bubble {
-    align-self: flex-start;
-    max-width: 80%;
+    position: relative;
     background-color: var(--gsms-bg);
     border-radius: var(--gsms-radius-card);
     padding: 0.5rem 0.75rem;
+    min-width: 0;
 }
 
-.o_gsms_chat_bubble--own {
-    align-self: flex-end;
+.o_gsms_chat_bubble_row--own .o_gsms_chat_bubble {
     background-color: var(--gsms-primary);
     color: #fff;
+}
+
+// Icon ghim nhỏ ở góc bong bóng khi tin nhắn đã được ghim (mục 14, tận
+// dụng mail.message.pinned_at có sẵn của Odoo core).
+.o_gsms_chat_pin_badge {
+    position: absolute;
+    top: -0.4rem;
+    right: -0.4rem;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--gsms-primary);
+    color: #fff;
+    font-size: 0.65rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.o_gsms_chat_bubble_row--own .o_gsms_chat_pin_badge {
+    left: -0.4rem;
+    right: auto;
 }
 
 .o_gsms_chat_bubble_body {
@@ -1510,5 +1713,347 @@
     min-width: 44px;
     min-height: 44px;
     justify-content: center;
+}
+
+// ---- Mở rộng mục 14: Emoji/Reaction/Đính kèm/GIF ----
+
+.o_gsms_chat_attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+}
+
+.o_gsms_chat_attachment_image img {
+    max-width: 160px;
+    max-height: 160px;
+    border-radius: var(--gsms-radius-btn);
+    display: block;
+}
+
+.o_gsms_chat_attachment_file {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--gsms-radius-btn);
+    background-color: rgba(0, 0, 0, 0.08);
+    font-size: 0.8rem;
+    text-decoration: underline;
+}
+
+// Trang riêng liệt kê toàn bộ đính kèm của 1 cuộc trò chuyện (mục 14,
+// menu "Tệp đính kèm") — lưới ảnh 3 cột, tái dùng
+// o_gsms_chat_attachment_image/file nhưng ép kích thước đều nhau.
+.o_gsms_chat_attachments_grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+
+    .o_gsms_chat_attachment_image {
+        max-width: 100%;
+
+        img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            max-width: 100%;
+        }
+    }
+
+    .o_gsms_chat_attachment_file {
+        grid-column: 1 / -1;
+    }
+}
+
+.o_gsms_chat_pinned_item .o_gsms_list_item_sub {
+    overflow-wrap: break-word;
+}
+
+.o_gsms_chat_gif {
+    max-width: 220px;
+    border-radius: var(--gsms-radius-btn);
+    display: block;
+}
+
+.o_gsms_chat_reactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+
+    &:empty {
+        margin-top: 0;
+    }
+}
+
+.o_gsms_chat_reaction_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    border: 1px solid var(--gsms-border);
+    background-color: var(--gsms-bg);
+    font-size: 0.75rem;
+}
+
+.o_gsms_chat_reaction_chip--mine {
+    border-color: var(--gsms-primary);
+    background-color: color-mix(in srgb, var(--gsms-primary) 15%, white);
+}
+
+// Đè lên góc bong bóng (position:absolute) thay vì chiếm 1 dòng riêng —
+// đây chính là điểm khắc phục "tin nhắn bị cao" (mục 14). Ẩn hẳn theo
+// mặc định, CHỈ hiện khi hover cả hàng — giống hệt backend Discuss
+// (người dùng xác nhận 2026-08-29: trước đó dùng @media(hover:hover) để
+// chừa đường cho thiết bị cảm ứng, nhưng nhiều trình duyệt/thiết bị báo
+// sai khả năng hover khiến nút hiện mặc định — bỏ điều kiện, luôn ẩn
+// theo mặc định). Thiết bị cảm ứng (không hover được) dùng
+// o_gsms_chat_bubble_row--active (JS toggle khi chạm vào bong bóng,
+// gsms_chat.js) thay cho hover.
+.o_gsms_chat_react_btn {
+    position: absolute;
+    bottom: -0.5rem;
+    min-width: 32px;
+    min-height: 32px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--gsms-card-bg);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 2;
+}
+
+.o_gsms_chat_bubble_row:not(.o_gsms_chat_bubble_row--own) .o_gsms_chat_react_btn {
+    right: -0.5rem;
+}
+
+.o_gsms_chat_bubble_row--own .o_gsms_chat_react_btn {
+    left: -0.5rem;
+}
+
+.o_gsms_chat_bubble_row:hover .o_gsms_chat_react_btn,
+.o_gsms_chat_bubble_row--active .o_gsms_chat_react_btn,
+.o_gsms_chat_react_btn:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+// Nút ghim — cùng cơ chế ẩn/hiện với nút react, xếp chồng phía trên
+// (mục 14, tận dụng set_message_pin() có sẵn của Odoo core).
+.o_gsms_chat_pin_btn {
+    position: absolute;
+    bottom: 1.75rem;
+    min-width: 32px;
+    min-height: 32px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--gsms-card-bg);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 2;
+}
+
+.o_gsms_chat_bubble_row:not(.o_gsms_chat_bubble_row--own) .o_gsms_chat_pin_btn {
+    right: -0.5rem;
+}
+
+.o_gsms_chat_bubble_row--own .o_gsms_chat_pin_btn {
+    left: -0.5rem;
+}
+
+.o_gsms_chat_bubble_row:hover .o_gsms_chat_pin_btn,
+.o_gsms_chat_bubble_row--active .o_gsms_chat_pin_btn,
+.o_gsms_chat_pin_btn:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+// Pill tối kiểu Zalo — nổi lên TRÊN tin nhắn (position:absolute, không
+// đẩy thêm chiều cao dòng), icon to, phóng to nhẹ khi hover/chạm (mục
+// 14, người dùng yêu cầu 2026-08-29, tham khảo ảnh Zalo gửi kèm).
+.o_gsms_chat_quick_bar {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    margin-bottom: 0.5rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 999px;
+    background-color: #1c1c1e;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.o_gsms_chat_bubble_row--own .o_gsms_chat_quick_bar {
+    left: auto;
+    right: 0;
+}
+
+.o_gsms_chat_quick_reaction {
+    border: none;
+    background: transparent;
+    font-size: 1.5rem;
+    line-height: 1;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0.125rem;
+    border-radius: 50%;
+    transition: transform 0.1s ease-out;
+
+    &:hover, &:focus-visible {
+        transform: scale(1.25);
+    }
+
+    &:active {
+        transform: scale(1.1);
+    }
+}
+
+// Wrapper của toàn bộ khu vực soạn tin (menu "+" + panel GIF + hàng nhập)
+// — position:relative để 2 panel nổi lên TRÊN (position:absolute) thay vì
+// chèn thêm chiều cao vào flow bình thường, tránh đẩy ô nhập ra khỏi màn
+// hình/tràn trang ở mobile khi mở menu (bug thật phát hiện qua test tay
+// 2026-08-29, mục 14).
+.o_gsms_chat_composer {
+    position: relative;
+}
+
+// Nút "+" mở menu Emoji/Đính kèm/GIF — đặt ngay trong hàng nhập tin
+// (o_gsms_chat_input_row), đúng vị trí/kiểu bố trí composer Discuss gốc
+// (mục 14, theo yêu cầu người dùng giống 100% giao diện nhóm nút).
+.o_gsms_chat_composer_toggle {
+    min-width: 44px;
+    min-height: 44px;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: var(--gsms-text-muted);
+    flex-shrink: 0;
+}
+
+// Menu xổ dọc (icon + label từng hàng) — xổ lên trên ngay phía trên hàng
+// nhập tin, giống danh sách "Chèn câu trả lời soạn sẵn / Tin nhắn thoại /
+// Đính kèm tệp / Thêm GIF" của Discuss gốc (bỏ 2 mục Voice
+// message/Canned response — ngoài phạm vi mục 14).
+.o_gsms_chat_composer_menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--gsms-card-bg);
+    border: 1px solid var(--gsms-border);
+    border-radius: var(--gsms-radius-card);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+
+    // Slot mount OWL emoji button (gsms_chat.js) — display:contents để
+    // <span> bọc ngoài không phá layout cột với 2 mục còn lại.
+    [data-role="emoji-slot"] {
+        display: contents;
+    }
+}
+
+.o_gsms_chat_composer_menu_item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: none;
+    background: transparent;
+    text-align: left;
+    font-size: 0.9rem;
+    color: var(--gsms-text);
+
+    i {
+        width: 1.25rem;
+        text-align: center;
+        color: var(--gsms-primary);
+    }
+
+    &:active {
+        background-color: var(--gsms-bg);
+    }
+}
+
+.o_gsms_chat_pending_attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.o_gsms_chat_pending_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--gsms-radius-btn);
+    background-color: var(--gsms-bg);
+    font-size: 0.8rem;
+
+    button {
+        border: none;
+        background: transparent;
+        font-size: 1rem;
+        line-height: 1;
+    }
+}
+
+.o_gsms_chat_gif_panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    z-index: 5;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem;
+    background-color: var(--gsms-card-bg);
+    border: 1px solid var(--gsms-border);
+    border-radius: var(--gsms-radius-card);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.o_gsms_chat_gif_search {
+    width: 100%;
+    min-height: 44px;
+    border-radius: var(--gsms-radius-btn);
+    border: 1px solid var(--gsms-border);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.o_gsms_chat_gif_grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.o_gsms_chat_gif_thumb {
+    width: 100%;
+    border-radius: var(--gsms-radius-btn);
+    cursor: pointer;
 }
 

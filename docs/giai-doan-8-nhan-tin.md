@@ -1,8 +1,9 @@
 # Giai đoạn 8' — Nhắn tin (Chat) Portal 1:1 + Nhóm
 
-> **Trạng thái:** Đã code xong toàn bộ (2026-08-28), test pass (0 failed,
-> 280 tests) — chờ verify mobile bằng mắt (375px + thiết bị thật, mục
-> 7/9) trước khi coi là "Đã triển khai" hoàn tất. Xem mục 13.
+> **Trạng thái:** Toàn bộ mục 1-14 (MVP + Enter gửi tin/Emoji/Reaction/
+> Đính kèm/GIF) đã code xong (2026-08-28), test pass (0 failed, 284
+> tests) — chờ verify mobile bằng mắt (375px + thiết bị thật, mục 7/9)
+> trước khi coi là "Đã triển khai" hoàn tất. Xem mục 13, 14.
 
 Tài liệu tham khảo: [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) mục 7,
 `CLAUDE.md` mục 3.1/3.2/5. Tái dùng hạ tầng Web Push của Giai đoạn 4'
@@ -473,3 +474,317 @@ nhận đánh đổi để giữ code đơn giản (không có ví dụ tương 
 **Còn thiếu để đóng hẳn giai đoạn**: verify mobile bằng mắt (375px +
 ≥1024px + thiết bị thật, đặc biệt bottom tab bar 6 mục + FAB và bàn
 phím ảo che ô nhập, mục 7) — chưa làm trong lượt này.
+
+## 14. Mở rộng theo yêu cầu người dùng (2026-08-28, vòng 2) — Enter gửi
+tin + Emoji/Reaction/Đính kèm/GIF
+
+Yêu cầu: "clone toàn bộ tính năng chat của Odoo backend Discuss". Đã
+trao đổi lại với người dùng (không đoán, đúng CLAUDE.md mục 9) — clone
+"toàn bộ" Discuss (typing indicator, mention, sửa/xoá tin, call...) là
+over-engineer so với MVP mobile-first; đã chốt phạm vi cụ thể: Enter
+gửi/Shift+Enter xuống dòng, Emoji picker, Reaction (thả icon), Đính kèm
+ảnh/file, GIF (Tenor, chấp nhận build UI trước dù chưa có API key —
+người dùng tự cấu hình `discuss.tenor_api_key` sau).
+
+**Nguyên tắc**: tái dùng tối đa route/model **có sẵn** của module `mail`
+(CLAUDE.md mục 3.1) — không tự viết lại reaction/attachment/GIF ở tầng
+model, chỉ gọi thẳng route gốc Odoo từ JS Portal + code tay phần render/
+UI riêng cho theme GSMS. Đã khảo sát trực tiếp code Odoo 19 (không đoán):
+
+- **Enter gửi/Shift+Enter xuống dòng**: JS thuần trong `gsms_chat.js`,
+  không đổi model/view.
+- **Emoji picker**: `@web/core/emoji_picker/emoji_picker` (`useEmojiPicker`)
+  đã nằm trong bundle `web.assets_frontend` (qua
+  `web/static/src/core/**/*`, xem `web/__manifest__.py`) — dùng được
+  thẳng ở Portal, không cần thêm gì vào manifest `gsms_portal`. Mount
+  qua `Interaction.mountComponent()` (đã có sẵn trong base `Interaction`,
+  xem `public_component_interaction.js`) — 1 OWL Component nhỏ bọc nút
+  emoji trong composer.
+- **Đính kèm ảnh/file**: route gốc `/mail/attachment/upload`
+  (`auth='public'`, `mail/controllers/attachment.py`) — gọi với
+  `is_pending=True, thread_model='discuss.channel', thread_id=<channel
+  id>` để tạo `ir.attachment` tạm (`res_model='mail.compose.message'`).
+  Khi gửi tin, truyền `attachment_ids` cho `channel.message_post(...)` —
+  `_process_attachments_for_post()` (`mail_thread.py`) **tự** lọc chỉ
+  nhận attachment tạm do **chính user hiện tại** tạo
+  (`create_uid == uid`) khi user không phải internal user — đã là cơ
+  chế bảo mật có sẵn của Odoo core, Portal route GSMS không cần tự viết
+  thêm kiểm tra quyền sở hữu attachment.
+- **Reaction (thả icon)**: route gốc `/mail/message/reaction`
+  (`auth='public'`, `mail/controllers/message_reaction.py`) — tự kiểm
+  tra quyền qua `_get_message_with_access(mode="create")` rồi
+  `sudo()._message_reaction(...)`, gọi thẳng từ `gsms_chat.js` qua
+  `rpc()`, không cần route/model mới ở `gsms_portal`. Model
+  `mail.message.reaction` chỉ có ACL cho `base.group_system` — Portal
+  **không** đọc/ghi trực tiếp qua ORM, chỉ qua route trên (đã tự sudo
+  nội bộ). Để hiển thị reaction lúc tải trang lần đầu, route
+  `message_thread` phải tự đọc `mail.message.reaction` dưới `sudo()`
+  (đúng pattern "check trước, sudo() sau" — quyền xem CHÍNH kênh đã xác
+  nhận qua `search()` trước khi đọc reaction của các tin trong đó).
+  **Giới hạn chấp nhận (MVP)**: reaction của người khác **không** đẩy
+  real-time qua `gsms.chat/new_message` (route reaction gốc bắn payload
+  `Store()` phức tạp, không tái dùng được — giống lý do đã né ở mục 1);
+  chỉ cập nhật ngay phía người bấm (optimistic), người khác thấy khi tải
+  lại trang. Không polling bù — chấp nhận đánh đổi, ghi rõ giới hạn.
+- **GIF (Tenor)**: route gốc `/discuss/gif/search`
+  (`auth='user'`, `mail/controllers/discuss/gif.py`) — gọi thẳng từ
+  Portal. **Rủi ro đã xác nhận với người dùng**: DB `gsms-dev` hiện
+  **chưa cấu hình** `ir.config_parameter` `discuss.tenor_api_key` — API
+  Tenor sẽ không trả kết quả thật cho tới khi cấu hình (Cài đặt >
+  Discuss, hoặc set trực tiếp `ir.config_parameter`). Đã đồng ý build UI
+  trước, người dùng tự bổ sung key sau. Chọn GIF **không** dùng
+  `ir.attachment` — gửi thẳng URL ảnh Tenor (`media_url`) nhúng vào
+  `body` dạng `<img>`; route `/gsms/messages/<id>/send` **validate domain
+  URL bắt buộc thuộc `tenor.com`** trước khi nhúng vào HTML (chặn
+  XSS/SSRF nếu client bị giả mạo gửi URL khác — tự code tay, route gốc
+  Tenor không tự làm việc này vì URL do chính response Tenor trả về, còn
+  route GSMS nhận `gif_url` là input từ client nên phải validate lại).
+
+**Phạm vi thay đổi**: `gsms_website.py` (route `message_thread` đọc
+attachment + reaction; route `message_send` nhận thêm `attachment_ids`/
+`gif_url`), `gsms_website_templates.xml` (composer toolbar: nút emoji/
+đính kèm/GIF; hiển thị attachment + reaction bar dưới mỗi bong bóng),
+`gsms_chat.js` (Enter/Shift+Enter, upload attachment, mount emoji
+picker, gọi reaction route, panel tìm GIF), `gsms_theme.scss` (style
+toolbar/attachment chip/reaction bar/gif grid), `hooks.py` (nhãn mới),
+test bổ sung trong `test_giai_doan_8_chat_portal.py`. **0 model mới, 0
+field mới, 0 thay đổi `gsms_core`** — đúng tinh thần "tận dụng Odoo có
+sẵn" mục 3.1.
+
+**Đã code xong + test pass (2026-08-28)**: 19/19 test
+`TestGiaiDoan8ChatPortal` pass (gồm 4 test mới: đính kèm liên kết đúng
+message, GIF domain ngoài `tenor.com` bị chặn, GIF hợp lệ nhúng đúng
+`<img>`, reaction qua route gốc hiện đúng trong thread). **1 bug thật
+phát hiện lúc test** (đã fix): `channel.message_post(attachment_ids=...)`
+không-sudo bị `AccessError` khi ghi m2m `mail.message.attachment_ids`
+(Portal không có quyền đọc trực tiếp `ir.attachment`, dù attachment đã
+re-parent đúng qua `sudo()` ở bước trước) — khắc phục bằng
+`channel.sudo().message_post(...)` **chỉ khi có `attachment_ids`**,
+giữ nguyên non-sudo cho tin nhắn text thuần (đã verify từ mục 13).
+
+**2 bug thật khác phát hiện qua báo cáo người dùng khi test UI thật
+(2026-08-28, ảnh gửi trong chat hiện ra ảnh vỡ)**:
+
+5. **`ir.attachment` chặn hoàn toàn Portal đọc, kể cả ảnh trong kênh của
+   chính mình** — gốc rễ nằm ở `ir.model.access.csv` **của Odoo base**
+   (`access_ir_attachment_group_user` chỉ cấp cho `base.group_user`,
+   không có dòng nào cấp cho Portal) — không phải bug riêng của mục 14,
+   ảnh hưởng **mọi** tính năng Portal hiển thị ảnh đính kèm (kể cả
+   gallery ảnh phản ánh ở Giai đoạn 7' mục 11, tuy DB dev chưa có dữ
+   liệu để phát hiện sớm hơn). Đã khảo sát kỹ cơ chế gốc
+   `ir.attachment._can_return_content()` (`addons/base/models/
+   ir_attachment.py`): với Portal, hàm này gọi `self.check_access('read')`
+   — vẫn đòi ACL hợp lệ trước, KHÔNG tự bỏ qua ACL. **Khắc phục**: thêm
+   ACL đọc-only (`perm_read=1`, còn lại `0`) cho `base.model_ir_attachment`
+   ứng với `group_teacher`/`group_student`/`group_parent` trong
+   `gsms_core/security/ir.model.access.csv` — phạm vi truy cập **vẫn**
+   được giới hạn đúng bởi `_check_access()` gốc (kiểm tra quyền đọc bản
+   ghi liên kết `res_model`/`res_id` qua `_inaccessible_comodel_records`,
+   tức vẫn đi qua `ir.rule` của `discuss.channel`/model liên quan) — đã
+   verify tay cả 2 chiều qua `odoo shell`: đọc được attachment trên kênh
+   là thành viên, bị `AccessError` trên kênh không phải thành viên. Test
+   regression: `test_channel_member_can_view_attachment_binary_non_
+   member_cannot`.
+7. **Không nhận tin nhắn realtime khi Management trả lời từ Discuss
+   backend gốc** (`/odoo/discuss`) — phải tải lại trang Portal mới thấy
+   tin mới. Nguyên nhân: bus event `gsms.chat/new_message` chỉ được bắn ở
+   route `/gsms/messages/<id>/send`, nên khi tin nhắn được gửi qua đường
+   khác (Discuss backend gọi thẳng `message_post()`, không qua route nào
+   của GSMS) thì không có gì bắn event cả. **Khắc phục**: chuyển logic
+   bắn bus event lên tầng model — thêm `gsms_portal/models/
+   discuss_channel.py` (`_inherit = 'discuss.channel'`, override
+   `_message_post_after_hook()`) để bắt được **mọi** đường gửi tin nhắn
+   (route GSMS lẫn Discuss backend), không chỉ riêng route cũ (đã bỏ đoạn
+   bắn bus trùng lặp trong `message_send`). Đây là **module đầu tiên
+   trong `gsms_portal` có thư mục `models/`** — trước giờ module này chỉ
+   gồm controller/view/static (xem `gsms_portal/README.md`); ngoại lệ hợp
+   lý vì đây là hook bus bắt buộc phải đặt ở tầng model (`mail.thread`)
+   mới bắt được mọi đường gửi, controller không đủ. Thêm `mail` vào
+   `depends` (trước đó chỉ phụ thuộc gián tiếp qua `gsms_core`). Test
+   regression: `test_message_posted_from_native_discuss_also_fires_bus_
+   event` (giả lập gọi `message_post()` trực tiếp qua ORM, không qua
+   route jsonrpc).
+8. **Vẫn không nhận tin nhắn realtime sau khi fix mục 7** — kể cả tin
+   nhắn từ Portal user khác gửi (không riêng Discuss backend), phải tải
+   lại trang mới thấy. Root cause **khác hẳn** mục 7: `busService.
+   subscribe(type, cb)` (`bus/static/src/services/bus_service.js`) **chỉ
+   đăng ký callback cục bộ**, hoàn toàn KHÔNG tự mở kết nối
+   websocket/gọi `ensureWorkerStarted()` — phải gọi thêm
+   `busService.addChannel(...)` (hoặc `.start()`) thì kết nối mới thật
+   sự được thiết lập, xác nhận qua chính test suite JS gốc của Odoo
+   (`bus/static/tests/bus_service.test.js` dòng ~370: luôn gọi
+   `addChannel()` trước `subscribe()`). Kênh riêng của user
+   (`res.partner`) được **server tự động thêm vào** subscription bất kể
+   tên kênh client gửi lên là gì
+   (`IrWebsocket._build_bus_channel_list()`, `addons/bus/models/
+   ir_websocket.py`), nên chỉ cần gọi `addChannel()` với **tên bất kỳ**
+   để kích hoạt kết nối. **Đây là bug có sẵn từ Giai đoạn 4'** (áp dụng y
+   hệt cho badge thông báo `GsmsNotificationBadge`,
+   `gsms_notification.js`) — dùng đúng pattern `subscribe()`-một-mình
+   không đủ, chỉ chưa lộ ra vì trước giờ chưa có ai test 2 phiên trình
+   duyệt thật cùng lúc (test tự động HttpCase không mô phỏng được
+   WebSocket JS thật). **Khắc phục**: thêm `busService.addChannel(...)`
+   trước `subscribe()` ở cả `GsmsChatBadge`/`GsmsChatThread`
+   (`gsms_chat.js`) và `GsmsNotificationBadge` (`gsms_notification.js`).
+   Không có test tự động cho việc này (cần WebSocket JS thật, ngoài khả
+   năng của `HttpCase`/Python) — **bắt buộc verify bằng 2 trình duyệt
+   thật** (1 gửi, 1 nhận không F5).
+
+## 15. Mở rộng vòng 3 theo yêu cầu người dùng (2026-08-29) — Avatar,
+UI giống Discuss backend, Tìm kiếm/Tệp đính kèm/Ghim/Đổi tên nhóm
+
+Theo dõi loạt phản hồi so sánh với Discuss backend (ảnh chụp màn hình
+thực tế), đã chốt phạm vi qua `AskUserQuestion` (không làm gọi thoại/
+video, mời người — chi phí lớn hoặc trái chính sách an toàn trẻ em):
+
+- **Avatar tin nhắn**: hiện avatar tròn cạnh tin của "người khác" (chat
+  1:1) qua route riêng `/gsms/messages/<channel_id>/avatar/<partner_id>`
+  (đã có từ vòng 2) — nhóm dùng icon `fa-users` chung vì không có 1
+  partner đại diện.
+- **Nút react/ghim đè lên góc bong bóng, chỉ hiện khi hover** (bỏ hẳn
+  `@media(hover:hover)` — nhiều thiết bị/trình duyệt báo sai khả năng
+  hover khiến nút hiện mặc định; thiết bị cảm ứng dùng
+  `o_gsms_chat_bubble_row--active` do JS toggle khi chạm bong bóng).
+- **Bảng chọn reaction kiểu Zalo**: pill nền tối, icon lớn phóng to khi
+  hover/chạm, nổi lên trên tin nhắn (`position:absolute`) — theo ảnh
+  tham khảo người dùng gửi.
+- **Bỏ breadcrumb, nút quay lại bên trái tiêu đề** — tái dùng đúng
+  pattern `o_gsms_back_btn`/`o_gsms_card_header--back` đã có ở
+  `/gsms/account/info`, `/gsms/about`, `/gsms/legal`.
+- **Menu xổ ra khi bấm tên/avatar** (`data-role="thread-menu-toggle"`):
+  - **Tìm kiếm tin nhắn**: lọc ngay trên DOM tin nhắn đã render sẵn (toàn
+    bộ lịch sử kênh tải 1 lần, không phân trang) — hoàn toàn client-side,
+    không route/backend mới.
+  - **Tệp đính kèm**: trang riêng `/gsms/messages/<id>/attachments`,
+    gộp `_message_attachments()` (đã có từ vòng 2) của mọi tin nhắn
+    trong kênh — 0 model mới.
+  - **Tin nhắn đã ghim**: **tận dụng nguyên vẹn** cơ chế ghim có sẵn của
+    Odoo core (`mail.message.pinned_at`,
+    `discuss.channel.pinned_message_ids`/`set_message_pin()` —
+    `addons/mail/models/discuss/discuss_channel.py`) — đã khảo sát kỹ
+    trước khi code (không đoán): `set_message_pin()` ghi bằng SQL thô
+    (bypass ORM `write()`) nên về lý thuyết không cần `sudo()` với ACL
+    hiện tại, nhưng vẫn `sudo()` sau khi `search()` xác nhận thành viên
+    (đúng pattern xuyên suốt mục 14, phòng Odoo đổi cách cài đặt sau
+    này). Route mới: `GET /gsms/messages/<id>/pinned` (trang danh sách),
+    `POST /gsms/messages/<id>/pin` (jsonrpc, toggle). **0 field/model
+    mới ở gsms_core.**
+  - **Đặt lại tên chủ đề** (chỉ chat nhóm — chat 1:1 lấy tên theo phía
+    bên kia, không có khái niệm đổi tên): `POST
+    /gsms/messages/<id>/rename`, `sudo().write({'name': ...})` sau khi
+    xác nhận thành viên.
+
+**Test bổ sung**: `test_member_can_pin_and_unpin_message`,
+`test_pin_requires_membership`, `test_teacher_can_rename_group_channel`,
+`test_rename_rejected_for_direct_channel`,
+`test_attachments_list_shows_uploaded_file`. Verify: `0 failed, 0
+error(s) of 294 tests`.
+
+## 16. ⚠️ THAY ĐỔI CHÍNH SÁCH CÓ CHỦ Ý (2026-08-29) — Tạo nhóm tự chọn
+người, cho phép gồm cả Thiếu nhi
+
+**Đảo ngược một phần chính sách an toàn trẻ em đã chốt ở mục 2**
+("Student không bao giờ chat trực tiếp với ai"). Người dùng yêu cầu:
+"Trong tạo nhóm mới có button tạo nhóm mới tôi sẽ add các user mà tôi
+muốn — add những người cần thiết". Đã hỏi lại 2 lượt qua
+`AskUserQuestion` (không đoán, đúng CLAUDE.md mục 9) vì đây là thay đổi
+chính sách, không phải chỉnh UI đơn thuần:
+
+1. Phạm vi người được chọn: "phụ huynh các lớp của tôi" hay mở rộng? →
+   Người dùng chọn tự do: **"tạo nhóm custom, chọn tất cả mọi người
+   trong xứ đoàn"**.
+2. "Tất cả mọi người" có gồm Thiếu nhi không (chính sách cũ cấm)? →
+   Người dùng xác nhận rõ ràng: **"Có, cho phép thêm cả Thiếu nhi"**.
+
+**Phạm vi CUỐI CÙNG đã xác nhận**: Teacher tạo nhóm mới được chọn TỪNG
+người muốn thêm (thay vì tự động "cả lớp" như thiết kế ban đầu) trong số
+**TẤT CẢ user cùng company** (Giáo lý viên/Thiếu nhi/Phụ huynh/Ban điều
+hành) — `_company_chat_candidates()`. **CHỈ áp dụng cho luồng tạo NHÓM
+mới** — chat 1:1 (`_can_chat_with()`) giữ nguyên, Student vẫn không 1:1
+chat được với ai.
+
+**Thay đổi kỹ thuật**:
+- `messages_create_group` route: bỏ tham số `class_id`, nhận `name`
+  (Teacher tự đặt tên nhóm) + `partner_ids` (nhiều checkbox, đọc qua
+  `request.httprequest.form.getlist()`) — validate lại `partner_ids` ⊆
+  `_company_chat_candidates()` (vẫn giới hạn đúng company, chặn sửa tay
+  giá trị checkbox để thêm người khác company).
+- `gsms_messages_new` template: thay nút bấm "1 lớp = 1 nút" bằng form
+  có ô nhập tên nhóm + danh sách checkbox nhiều người (tái dùng
+  `o_gsms_partner_options`/`o_gsms_check_item` đã có ở form Giai đoạn
+  4') + ô tìm kiếm lọc client-side (`GsmsNewGroupPicker`, `gsms_chat.js`)
+  vì danh sách có thể dài (cả xứ đoàn).
+- **0 model/field mới** — tận dụng `res.users`/`res.partner`/
+  `discuss.channel` có sẵn.
+
+**Test bổ sung**: `test_teacher_creates_group_with_chosen_people`,
+`test_teacher_can_add_student_to_new_group` (xác nhận đúng thay đổi
+chính sách), `test_teacher_cannot_add_partner_from_other_company`,
+`test_create_group_requires_name`. Verify: `0 failed, 0 error(s) of 296
+tests`.
+
+**Rủi ro phát hiện khi verify diện rộng — đã xác nhận KHÔNG liên quan
+mục 14**: chạy full test suite `gsms_core`+`gsms_portal` phát hiện 6
+lỗi (3 ở `gsms_core`: `test_get_enrollment_yoy_computes_delta`/
+`_no_previous_year_returns_none` ở Giai đoạn 5', `test_no_responsible_
+user_in_company_skips_notification_silently` ở Giai đoạn 7'; 3 ở
+`gsms_portal`: `test_account_hub_has_feedback_link`,
+`test_messages_tab_in_navbar_after_home`,
+`test_vietnamese_translations_applied`). **Đã verify bằng
+`git stash`** rồi chạy lại full suite trên đúng code baseline trước khi
+có bất kỳ thay đổi nào của mục 14 (2026-08-28) — **6 lỗi tái hiện y hệt
+trên baseline sạch** (`5 failed, 1 error(s) of 280 tests`, cùng tên
+test) → xác nhận chắc chắn đây là lỗi **có sẵn từ trước**, không phải
+do mục 14 gây ra. Nghi vấn hợp lý nhất về nguồn gốc: đây là lần đầu
+tiên toàn bộ view chat/G7/G8 thực sự được `-u` nạp vào DB `gsms-dev`
+(đã xác nhận đầu phiên làm việc này DB trước đó **chưa từng có view
+chat nào** dù tài liệu từng ghi "0 failed" — xem đầu phiên làm việc),
+nên các lỗi này nhiều khả năng đã tồn tại từ trước, chỉ chưa từng được
+verify qua DB thật cho tới hôm nay. **Ngoài phạm vi mục 14** (thuộc
+Giai đoạn 5'/7' và khu vực khác của G7/G8 không đụng tới hôm nay) —
+người dùng yêu cầu fix ngay trong lượt này thay vì để tồn đọng.
+
+**Đã fix toàn bộ 6 lỗi (2026-08-28)** — tất cả đều là lỗi **có sẵn từ
+trước**, không phải do mục 14 gây ra:
+
+1. `test_get_enrollment_yoy_computes_delta` /
+   `test_get_enrollment_yoy_no_previous_year_returns_none` (Giai đoạn
+   5', `gsms_core/tests/test_giai_doan_5_dashboard_admin.py`) — lỗi
+   test-isolation: `get_enrollment_yoy()` tìm `gsms.academic.year` gần
+   nhất theo `company_id`, nhưng test dùng `base.main_company` (DB dev
+   dùng chung, tích luỹ dữ liệu thật theo thời gian) nên bị lẫn năm học
+   khác đã có sẵn trong DB. Fix: test tự deactivate mọi năm học khác của
+   company trước khi assert (cùng pattern cô lập đã dùng ở
+   `test_get_attendance_by_month_default` trong cùng file). Không đổi
+   code production (`gsms_dashboard.py` đúng như thiết kế).
+2. `test_no_responsible_user_in_company_skips_notification_silently`
+   (Giai đoạn 7', `gsms_core/tests/test_giai_doan_7_feedback.py`) — cùng
+   nguyên nhân: test giả định `base.main_company` chắc chắn không có ai
+   thuộc `group_truong_xu_doan`, nhưng DB dev đã có sẵn user như vậy từ
+   trước. Fix: test tạo company riêng biệt (`GX03G7`, không ai thuộc
+   nhóm nào) thay vì dùng `base.main_company`. Không đổi code production
+   (`_notify_responsible()`/`_get_responsible_users()` đúng thiết kế —
+   xem mục 3).
+3. `test_vietnamese_translations_applied` (Portal, G6') — `vi.po`/
+   `hooks.py` (`VIEW_TERM_REPLACEMENTS`) đúng, nhưng
+   `post_init_fix_translations` là `post_init_hook` — Odoo **chỉ** tự
+   gọi lúc cài mới (`-i`), **không** gọi lại khi `-u` (đã tự ghi chú
+   gotcha này trong docstring `gsms_core/hooks.py` từ trước). DB dev đã
+   `-u` nhiều lần từ lúc cài, nên các nhãn dịch mới thêm sau này
+   (`All rights reserved.`, `Version`, `Support Email`, `Hotline`...)
+   chưa từng được nạp lại. Fix: chạy tay `post_init_fix_translations(env)`
+   qua `odoo shell` (đúng quy trình đã ghi trong docstring) — không sửa
+   code, chỉ nạp lại translation còn thiếu vào DB.
+4. `test_account_hub_has_feedback_link` / `test_messages_tab_in_navbar_
+   after_home` (Portal) — không phải lỗi arch/translation: DB dev có
+   **`website.default_lang_id = vi_VN`** (đã bị đổi lúc nào đó khi test
+   thủ công UI tiếng Việt trên DB dev, không có tài liệu nào ghi nhận
+   đây là chủ đích) thay vì `en_US` — khiến Odoo tự thêm tiền tố `/en/`
+   vào mọi URL tiếng Anh (`href="/en/gsms"` thay vì `href="/gsms"`), sai
+   khác với chuỗi literal 2 test này assert. Đã xác nhận với người dùng
+   và **đổi lại `website.default_lang_id = en_US`** qua `odoo shell` —
+   đúng quy ước "tiếng Anh là ngôn ngữ nguồn" của `CLAUDE.md` mục 1.
+   Không sửa code/test.
+
+**Verify cuối cùng**: `docker ... -u gsms_core,gsms_portal --test-enable
+--stop-after-init` → **`0 failed, 0 error(s) of 284 tests`**.

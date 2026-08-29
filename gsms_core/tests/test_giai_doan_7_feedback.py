@@ -138,9 +138,17 @@ class TestGiaiDoan7FeedbackNotifyResponsible(TransactionCase, GsmsTestMixin):
         self.assertNotIn(self.school_admin_user, activity_users)
 
     def test_no_responsible_user_in_company_skips_notification_silently(self):
+        # gsms-dev là DB dev dùng chung, tích luỹ dữ liệu thật theo thời
+        # gian — không thể giả định base.main_company (cls.company) không
+        # có sẵn user nào thuộc group_truong_xu_doan. Dùng company mới tạo
+        # riêng cho test này để đảm bảo chắc chắn không có Trưởng xứ đoàn
+        # nào, đúng tinh thần "misconfigured" mà test muốn kiểm tra.
+        empty_company = self.env['res.company'].create({
+            'name': 'Xứ đoàn chưa có Trưởng xứ đoàn G7', 'code': 'GX03G7',
+        })
         feedback = self.env['gsms.feedback'].create({
             'subject': 'Sinh hoạt xứ đoàn', 'description': 'Chưa có Trưởng xứ đoàn.',
-            'category': 'youth_group',
+            'category': 'youth_group', 'company_id': empty_company.id,
         })
         self.assertFalse(feedback.activity_ids)
 

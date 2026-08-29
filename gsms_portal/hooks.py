@@ -96,6 +96,25 @@ VIEW_TERM_REPLACEMENTS = {
     'New Group': 'Tạo nhóm mới',
     'No one available to message yet.': 'Chưa có ai để nhắn tin.',
     'Type a message...': 'Nhập tin nhắn...',
+    'Attach file': 'Đính kèm tệp',
+    'Add GIF': 'Thêm GIF',
+    'Search GIF...': 'Tìm GIF...',
+    'React': 'Thả cảm xúc',
+    'Remove': 'Xóa',
+    'Search Messages': 'Tìm tin nhắn',
+    'Search messages...': 'Tìm tin nhắn...',
+    'Attachments': 'Tệp đính kèm',
+    'No attachments yet.': 'Chưa có tệp đính kèm nào.',
+    'Pinned Messages': 'Tin nhắn đã ghim',
+    'No pinned messages yet.': 'Chưa có tin nhắn nào được ghim.',
+    'Rename Topic': 'Đặt lại tên chủ đề',
+    'You': 'Bạn',
+    'Group Name': 'Tên nhóm',
+    'e.g. Sunday Trip Group': 'vd. Nhóm đi dã ngoại Chúa Nhật',
+    'Add People': 'Thêm người',
+    'Search people...': 'Tìm người...',
+    'Create Group': 'Tạo nhóm',
+    'No one available to add yet.': 'Chưa có ai để thêm.',
 }
 
 VIEW_XMLIDS = [
@@ -109,7 +128,7 @@ VIEW_XMLIDS = [
     'gsms_about', 'gsms_legal',
     'gsms_feedback_list', 'gsms_feedback_new', 'gsms_feedback_detail',
     'nav_item_messages_content', 'gsms_messages', 'gsms_messages_new',
-    'gsms_message_thread',
+    'gsms_message_thread', 'gsms_message_attachments', 'gsms_message_pinned',
 ]
 
 

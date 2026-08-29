@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+from urllib.parse import urlparse
 
 from markupsafe import Markup, escape
 from odoo import _, fields, http
@@ -896,6 +897,34 @@ class GsmsWebsite(http.Controller):
         ])
         return guardians | management_users.partner_id
 
+    def _company_chat_candidates(self):
+        # Mục 16 docs/giai-doan-8-nhan-tin.md — MỞ RỘNG CÓ CHỦ Ý: cho phép
+        # Teacher thêm BẤT KỲ ai cùng công ty (xứ đoàn) vào nhóm chat mới,
+        # KỂ CẢ Thiếu nhi — đảo ngược chính sách "Student không bao giờ
+        # chat" đã chốt 2026-08-16, do người dùng xác nhận rõ ràng qua
+        # AskUserQuestion 2026-08-29 (2 lượt hỏi riêng, xác nhận cả việc
+        # đổi từ "phụ huynh 1 lớp" sang "cả xứ đoàn" và việc gồm cả Thiếu
+        # nhi). CHỈ áp dụng cho việc thêm vào NHÓM lúc tạo mới —
+        # _can_chat_with() (chat 1:1) không đổi, vẫn chặn Student.
+        user = request.env.user
+        users = request.env['res.users'].sudo().search([
+            ('company_id', '=', user.company_id.id),
+            ('id', '!=', user.id),
+        ])
+        role_labels = [
+            ('gsms_core.group_teacher', _('Teacher')),
+            ('gsms_core.group_student', _('Student')),
+            ('gsms_core.group_parent', _('Parent')),
+        ]
+        candidates = []
+        for other in users:
+            if not other.partner_id:
+                continue
+            role = next((label for xmlid, label in role_labels if other.has_group(xmlid)), _('Management'))
+            candidates.append({'partner_id': other.partner_id.id, 'name': other.partner_id.name, 'role': role})
+        candidates.sort(key=lambda c: (c['role'], c['name']))
+        return candidates
+
     def _channel_title(self, channel, partner):
         # sudo(): tên hiển thị của phía bên kia (chat 1:1) hoặc nhóm
         # (group) cần đọc res.partner của MEMBER KHÁC — base rule Portal
@@ -914,6 +943,64 @@ class GsmsWebsite(http.Controller):
             other = channel_su.channel_partner_ids - partner
             return other[:1].name if other else channel_su.display_name
         return channel_su.display_name
+
+    def _channel_avatar_url(self, channel, partner):
+        # Chỉ có avatar cho chat 1:1 (avatar phía bên kia) — nhóm dùng
+        # icon chung ở template (mục 14, theo yêu cầu người dùng
+        # 2026-08-29). sudo() cùng lý do _channel_title().
+        if channel.channel_type == 'chat':
+            other = channel.sudo().channel_partner_ids - partner
+            if other:
+                return '/gsms/messages/%s/avatar/%s' % (channel.id, other[0].id)
+        return None
+
+    # Domain trắng cho GIF nhúng vào body (mục 14 docs/giai-doan-8-nhan-
+    # tin.md) — gif_url là input từ client (JS đọc từ response Tenor rồi
+    # gửi lại), không phải server tự tạo, nên phải tự validate lại ở đây
+    # trước khi nhúng thẳng vào <img src> (chặn XSS/SSRF nếu client bị
+    # giả mạo gửi domain khác).
+    def _is_safe_tenor_gif_url(self, url):
+        try:
+            parsed = urlparse(url)
+        except ValueError:
+            return False
+        host = (parsed.hostname or '').lower()
+        return parsed.scheme == 'https' and (host == 'tenor.com' or host.endswith('.tenor.com'))
+
+    def _message_attachments(self, message):
+        # sudo(): đọc ir.attachment của 1 message trong kênh đã xác nhận
+        # quyền xem (search() ở message_thread) — cùng lý do đã áp dụng
+        # cho _channel_title() (mục 13).
+        items = []
+        for att in message.sudo().attachment_ids:
+            items.append({
+                'id': att.id,
+                'name': att.name,
+                'is_image': (att.mimetype or '').startswith('image/'),
+                'url': '/web/image/%s' % att.id if (att.mimetype or '').startswith('image/')
+                       else '/web/content/%s?download=true' % att.id,
+            })
+        return items
+
+    def _messages_reactions(self, messages):
+        # sudo(): mail.message.reaction chỉ ACL cho base.group_system —
+        # Portal không đọc trực tiếp qua ORM, chỉ qua route gốc
+        # /mail/message/reaction (mục 14). Đọc ở đây chỉ để hiển thị lúc
+        # tải trang, quyền xem CHÍNH message/kênh đã xác nhận trước đó.
+        my_partner = request.env.user.partner_id
+        reactions = request.env['mail.message.reaction'].sudo().search([
+            ('message_id', 'in', messages.ids),
+        ])
+        by_message = {}
+        for message in messages:
+            buckets = {}
+            for reaction in reactions.filtered(lambda r: r.message_id == message):
+                bucket = buckets.setdefault(reaction.content, {'content': reaction.content, 'count': 0, 'mine': False})
+                bucket['count'] += 1
+                if reaction.partner_id == my_partner:
+                    bucket['mine'] = True
+            by_message[message.id] = list(buckets.values())
+        return by_message
 
     def _parent_chat_targets(self):
         # Giáo lý viên đang dạy/chủ nhiệm lớp của (các) con mình.
@@ -959,14 +1046,14 @@ class GsmsWebsite(http.Controller):
         is_teacher = user.has_group('gsms_core.group_teacher') and not self._is_management(user)
         if is_teacher:
             partner_options = self._teacher_chat_targets()
-            classes = self._teacher_classes()
+            group_candidates = self._company_chat_candidates()
         else:
             partner_options = self._parent_chat_targets()
-            classes = request.env['gsms.class']
+            group_candidates = []
         return request.render('gsms_portal.gsms_messages_new', {
             'is_teacher': is_teacher,
             'partner_options': partner_options,
-            'classes': classes,
+            'group_candidates': group_candidates,
             'active_nav': 'messages',
         })
 
@@ -988,21 +1075,31 @@ class GsmsWebsite(http.Controller):
 
     @http.route('/gsms/messages/new/group', type='http', auth='user', website=True,
                 sitemap=False, methods=['POST'], csrf=True)
-    def messages_create_group(self, class_id=None, **kwargs):
+    def messages_create_group(self, name=None, **kwargs):
+        # Mục 16 docs/giai-doan-8-nhan-tin.md — Teacher tự chọn TỪNG người
+        # muốn thêm (không còn tự động "cả lớp") + tự đặt tên nhóm. Phạm
+        # vi người được chọn = _company_chat_candidates() (cùng công ty,
+        # kể cả Thiếu nhi — thay đổi CÓ CHỦ Ý, xem docstring hàm đó).
         request.update_context(lang=request.env.user.lang)
         user = request.env.user
         if not (user.has_group('gsms_core.group_teacher') and not self._is_management(user)):
             return request.not_found()
-        classes = self._teacher_classes()
-        try:
-            klass = classes.filtered(lambda k: k.id == int(class_id))
-        except (TypeError, ValueError):
-            klass = request.env['gsms.class']
-        if not klass:
+        name = (name or '').strip()
+        if not name:
             return request.not_found()
-        guardians = self._teacher_class_guardians(klass)
-        # sudo(): tương tự messages_create_direct — đã check class_id
-        # trong phạm vi Teacher (_teacher_classes()) trước.
+        raw_ids = request.httprequest.form.getlist('partner_ids')
+        try:
+            selected_ids = {int(pid) for pid in raw_ids}
+        except ValueError:
+            return request.not_found()
+        # Chặn chọn ngoài danh sách hợp lệ (vd. sửa tay giá trị checkbox
+        # gửi lên) — vẫn giới hạn đúng "cùng công ty", không mở rộng thêm.
+        allowed_ids = {c['partner_id'] for c in self._company_chat_candidates()}
+        valid_ids = selected_ids & allowed_ids
+        if not valid_ids:
+            return request.not_found()
+        # sudo(): ACL Portal create=0 trên discuss.channel — đã check
+        # phạm vi người được chọn ở trên.
         # Dùng nhiều lệnh (4, id) thay vì 1 lệnh (6, 0, ids): override
         # discuss.channel.create() (odoo/addons/mail/models/discuss/
         # discuss_channel.py) xử lý cmd (6, 0, ids) sai — nối thẳng
@@ -1011,9 +1108,9 @@ class GsmsWebsite(http.Controller):
         # list (xác minh thực nghiệm 2026-08-28). (4, id) tránh được bug
         # này vì mỗi lệnh chỉ đóng góp 1 int.
         channel = request.env['discuss.channel'].sudo().create({
-            'name': _('Class Group: %s') % klass.name,
+            'name': name,
             'channel_type': 'group',
-            'channel_partner_ids': [(4, pid) for pid in guardians.ids],
+            'channel_partner_ids': [(4, pid) for pid in valid_ids],
         })
         return request.redirect('/gsms/messages/%s' % channel.id)
 
@@ -1031,46 +1128,174 @@ class GsmsWebsite(http.Controller):
             # Ghi trên dòng thành viên của chính mình — không cần sudo()
             # (đã verify 2026-08-28, mục 5 docs/giai-doan-8-nhan-tin.md).
             channel.self_member_id._mark_as_read(channel.message_ids[0].id)
+        messages = channel.message_ids.sorted('id')
+        reactions_by_message = self._messages_reactions(messages)
+        items = [{
+            'message': message,
+            'attachments': self._message_attachments(message),
+            'reactions': reactions_by_message.get(message.id, []),
+            'avatar_url': '/gsms/messages/%s/avatar/%s' % (channel.id, message.author_id.id),
+        } for message in messages]
         return request.render('gsms_portal.gsms_message_thread', {
             'channel': channel,
             'title': title,
-            'messages': channel.message_ids.sorted('id'),
+            'avatar_url': self._channel_avatar_url(channel, partner),
+            'items': items,
             'partner': partner,
             'active_nav': 'messages',
         })
 
     @http.route('/gsms/messages/<int:channel_id>/send', type='jsonrpc', auth='user', website=True)
-    def message_send(self, channel_id, body=None):
+    def message_send(self, channel_id, body=None, attachment_ids=None, gif_url=None):
         channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
         if not channel:
             return {'ok': False, 'error': 'not_found'}
         body = (body or '').strip()
-        if not body:
+        if gif_url:
+            if not self._is_safe_tenor_gif_url(gif_url):
+                return {'ok': False, 'error': 'invalid_gif_url'}
+            body_html = Markup('<img class="o_gsms_chat_gif" src="%s" loading="lazy"/>') % gif_url
+        elif body:
+            # Người dùng gõ text thường (không phải HTML) — escape từng
+            # dòng rồi nối lại bằng <br/> để giữ xuống dòng mà không bị
+            # hiểu nhầm thành thẻ HTML.
+            body_html = Markup('<br/>').join(Markup(escape(line)) for line in body.split('\n'))
+        else:
+            body_html = ''
+        attachment_ids = [int(i) for i in (attachment_ids or [])]
+        if not body_html and not attachment_ids:
             return {'ok': False, 'error': 'empty'}
-        # Người dùng gõ text thường (không phải HTML) — escape từng dòng
-        # rồi nối lại bằng <br/> để giữ xuống dòng mà không bị hiểu nhầm
-        # thành thẻ HTML.
-        body_html = Markup('<br/>').join(Markup(escape(line)) for line in body.split('\n'))
         # message_type='comment' BẮT BUỘC (mặc định override là
         # 'notification' và sẽ làm push/inbox im lặng không gửi, xem mục
         # 1/10 docs/giai-doan-8-nhan-tin.md) — không cần sudo() theo lý
         # thuyết ACL (_mail_post_access='read'), verify thực nghiệm giữ
-        # nguyên không sudo, hoạt động đúng qua test HttpCase.
-        message = channel.message_post(
+        # nguyên không sudo cho trường hợp không đính kèm, hoạt động đúng
+        # qua test HttpCase.
+        # attachment_ids: message_post()/_process_attachments_for_post()
+        # tự lọc chỉ nhận attachment tạm (res_model='mail.compose.message')
+        # do CHÍNH user hiện tại upload (create_uid==uid) khi user không
+        # phải internal user — cơ chế bảo mật có sẵn của Odoo core (mục
+        # 14). Có đính kèm thì BẮT BUỘC sudo() bước message_post: ghi m2m
+        # mail.message.attachment_ids đòi hỏi quyền đọc ir.attachment mà
+        # Portal không có trực tiếp (verify thực nghiệm 2026-08-28 —
+        # AccessError thật khi test) — đúng cách controller gốc Odoo
+        # (/mail/message/post) cũng luôn sudo() bước này dù đã check
+        # access không-sudo trước, xem mục 1 docs/giai-doan-8-nhan-tin.md.
+        channel_for_post = channel.sudo() if attachment_ids else channel
+        message = channel_for_post.message_post(
             body=body_html, message_type='comment', subtype_xmlid='mail.mt_comment',
+            attachment_ids=attachment_ids or None,
         )
-        recipient_users = request.env['res.users'].sudo().search([
-            ('partner_id', 'in', channel.channel_member_ids.partner_id.ids),
-            ('id', '!=', request.env.user.id),
-        ])
-        recipient_users._bus_send('gsms.chat/new_message', {
-            'channel_id': channel.id, 'message_id': message.id,
-            'body': str(message.body), 'author': message.author_id.name,
-        })
+        # Bus event 'gsms.chat/new_message' đã bắn ở
+        # DiscussChannel._message_post_after_hook() (gsms_portal/models/
+        # discuss_channel.py) — bắt được MỌI đường gửi tin (route GSMS lẫn
+        # Discuss backend gốc), không lặp lại ở đây.
         return {
             'ok': True, 'id': message.id, 'body': str(message.body),
             'author': message.author_id.name,
+            'attachments': self._message_attachments(message),
         }
+
+    @http.route('/gsms/messages/<int:channel_id>/avatar/<int:partner_id>', type='http',
+                auth='user', website=True, sitemap=False)
+    def message_avatar(self, channel_id, partner_id):
+        # Route riêng thay vì trỏ thẳng /web/image/res.partner/<id>/... —
+        # res.partner có ir.rule chặn Portal đọc partner ngoài phạm vi
+        # commercial entity của chính mình (verify thực nghiệm 2026-08-29:
+        # AccessError thật), không có cơ chế "linked record" như
+        # ir.attachment để tận dụng ACL. Route này tự kiểm tra CHÍNH kênh
+        # + đúng thành viên trước khi sudo() đọc avatar — không mở rộng
+        # thêm phạm vi đọc res.partner nào khác (mục 14).
+        channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
+        if not channel:
+            return request.not_found()
+        # sudo(): đọc channel_partner_ids không-sudo có thể kéo theo đọc
+        # res.partner của MEMBER KHÁC, dính đúng AccessError đã gặp ở
+        # _channel_title() (mục 13) — quyền xem CHÍNH kênh đã xác nhận qua
+        # search() phía trên rồi mới sudo() đọc danh sách thành viên.
+        if partner_id not in channel.sudo().channel_partner_ids.ids:
+            return request.not_found()
+        partner = request.env['res.partner'].sudo().browse(partner_id)
+        return request.env['ir.binary']._get_image_stream_from(
+            partner, field_name='avatar_128').get_response()
+
+    @http.route('/gsms/messages/<int:channel_id>/attachments', type='http', auth='user',
+                website=True, sitemap=False)
+    def message_attachments(self, channel_id):
+        # Xem lại toàn bộ ảnh/tệp đã gửi trong cuộc trò chuyện (mục 14,
+        # menu "Tệp đính kèm" theo yêu cầu người dùng 2026-08-29) — dữ
+        # liệu có sẵn từ mail.message.attachment_ids, không cần model mới.
+        request.update_context(lang=request.env.user.lang)
+        channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
+        if not channel:
+            return request.not_found()
+        partner = request.env.user.partner_id
+        title = self._channel_title(channel, partner)
+        attachments = []
+        for message in channel.message_ids.sorted('id', reverse=True):
+            attachments += self._message_attachments(message)
+        return request.render('gsms_portal.gsms_message_attachments', {
+            'channel': channel,
+            'title': title,
+            'attachments': attachments,
+            'active_nav': 'messages',
+        })
+
+    @http.route('/gsms/messages/<int:channel_id>/rename', type='jsonrpc', auth='user', website=True)
+    def message_rename(self, channel_id, name=None):
+        # Chỉ áp dụng cho chat nhóm (mục 14, menu "Đặt lại tên chủ đề")
+        # — chat 1:1 lấy tên theo phía bên kia, không có khái niệm đổi tên.
+        channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
+        if not channel or channel.channel_type != 'group':
+            return {'ok': False, 'error': 'not_found'}
+        name = (name or '').strip()
+        if not name:
+            return {'ok': False, 'error': 'empty'}
+        # sudo(): Portal ACL write=0 trên discuss.channel — đã xác nhận là
+        # thành viên qua search() phía trên (đúng pattern "check trước,
+        # sudo() sau" đã dùng xuyên suốt mục 14).
+        channel.sudo().write({'name': name})
+        return {'ok': True, 'name': channel.name}
+
+    @http.route('/gsms/messages/<int:channel_id>/pinned', type='http', auth='user',
+                website=True, sitemap=False)
+    def message_pinned(self, channel_id):
+        # Odoo core đã có sẵn cơ chế ghim tin nhắn (mail.message.pinned_at
+        # + discuss.channel.pinned_message_ids/set_message_pin(), xem
+        # addons/mail/models/discuss/discuss_channel.py) — tận dụng
+        # nguyên vẹn, không tự viết field/model mới (mục 14, menu "Tin
+        # nhắn đã ghim" theo yêu cầu người dùng 2026-08-29). Đọc
+        # pinned_message_ids không cần sudo() — ACL mail.message cho
+        # Portal đủ quyền đọc khi đã đọc được channel liên kết (đã verify
+        # qua khảo sát mã nguồn, không đoán).
+        request.update_context(lang=request.env.user.lang)
+        channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
+        if not channel:
+            return request.not_found()
+        partner = request.env.user.partner_id
+        title = self._channel_title(channel, partner)
+        messages = channel.pinned_message_ids.sorted('pinned_at', reverse=True)
+        return request.render('gsms_portal.gsms_message_pinned', {
+            'channel': channel,
+            'title': title,
+            'messages': messages,
+            'partner': partner,
+            'active_nav': 'messages',
+        })
+
+    @http.route('/gsms/messages/<int:channel_id>/pin', type='jsonrpc', auth='user', website=True)
+    def message_pin(self, channel_id, message_id, pinned):
+        channel = request.env['discuss.channel'].search([('id', '=', channel_id)])
+        if not channel:
+            return {'ok': False, 'error': 'not_found'}
+        # sudo(): set_message_pin() tự ghi bằng SQL thô (không qua ORM
+        # write()) nên về lý thuyết không cần sudo với ACL hiện tại của
+        # Odoo core, nhưng vẫn sudo() theo đúng pattern "check trước,
+        # sudo() sau" đã dùng xuyên suốt mục 14 — phòng trường hợp Odoo
+        # đổi cách cài đặt sau này (đã khảo sát kỹ trước khi quyết định,
+        # không đoán).
+        channel.sudo().set_message_pin(int(message_id), bool(pinned))
+        return {'ok': True}
 
     # ====================================================================
     # Giai đoạn 7' — Góp ý / Khiếu nại (xem docs/giai-doan-7-gop-y-phan-anh.md)

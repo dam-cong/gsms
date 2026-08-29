@@ -95,6 +95,13 @@ export class GsmsNotificationBadge extends Interaction {
     setup() {
         this.badgeEl = this.el.querySelector('[data-role="notif-badge"]');
         const busService = this.services['bus_service'];
+        // addChannel() bắt buộc để bus_service thật sự mở kết nối websocket
+        // — subscribe() một mình chỉ đăng ký callback cục bộ, không tự kết
+        // nối (cùng bug thật phát hiện ở Giai đoạn 8' mục 14, xem
+        // gsms_chat.js) — kênh riêng của user được server tự thêm vào bất
+        // kể tên kênh gửi lên (`_build_bus_channel_list()`,
+        // addons/bus/models/ir_websocket.py).
+        busService.addChannel('gsms_portal.notification');
         this.busUnsubscribe = busService.subscribe('gsms.notification/new', () => {
             if (!this.badgeEl) {
                 return;

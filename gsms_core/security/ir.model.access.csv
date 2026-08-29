@@ -128,3 +128,6 @@ access_gsms_feedback_truong_xu_doan,gsms.feedback.truong_xu_doan,model_gsms_feed
 access_gsms_feedback_teacher,gsms.feedback.teacher,model_gsms_feedback,gsms_core.group_teacher,1,0,1,0
 access_gsms_feedback_student,gsms.feedback.student,model_gsms_feedback,gsms_core.group_student,1,0,1,0
 access_gsms_feedback_parent,gsms.feedback.parent,model_gsms_feedback,gsms_core.group_parent,1,0,1,0
+access_ir_attachment_gsms_teacher,ir.attachment.gsms_teacher,base.model_ir_attachment,gsms_core.group_teacher,1,0,0,0
+access_ir_attachment_gsms_student,ir.attachment.gsms_student,base.model_ir_attachment,gsms_core.group_student,1,0,0,0
+access_ir_attachment_gsms_parent,ir.attachment.gsms_parent,base.model_ir_attachment,gsms_core.group_parent,1,0,0,0

@@ -1160,58 +1160,261 @@
                     </div>
                 </form>
             </div>
+            <!-- Tạo nhóm: Teacher tự chọn từng người muốn thêm (mục 16,
+                 theo yêu cầu người dùng 2026-08-29 — thay cho tự động
+                 "cả lớp" trước đây) + tự đặt tên nhóm. Danh sách chọn =
+                 _company_chat_candidates() (cùng xứ đoàn, kể cả Thiếu
+                 nhi — mở rộng CÓ CHỦ Ý, xem docs/giai-doan-8-nhan-tin.md
+                 mục 16). Ô tìm kiếm lọc ngay trên danh sách đã render
+                 (GsmsNewGroupPicker, gsms_chat.js), không route mới. -->
             <div t-if="is_teacher" class="o_gsms_card">
                 <div class="o_gsms_card_header">
                     <h1 class="o_gsms_card_title">New Group</h1>
                 </div>
-                <div t-if="not classes" class="o_gsms_empty">
-                    No class has been assigned to you yet.
+                <div t-if="not group_candidates" class="o_gsms_empty">
+                    No one available to add yet.
                 </div>
-                <form t-if="classes" method="post" action="/gsms/messages/new/group">
+                <form t-if="group_candidates" method="post" action="/gsms/messages/new/group">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <div class="o_gsms_btn_stack">
-                        <button t-foreach="classes" t-as="klass" type="submit" name="class_id"
-                                t-att-value="klass.id"
-                                class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_lg">
-                            <t t-esc="klass.name"/>
-                        </button>
+                    <div class="o_gsms_form_group">
+                        <label for="gsms_new_group_name">Group Name</label>
+                        <input type="text" id="gsms_new_group_name" name="name" class="o_gsms_form_input"
+                               placeholder="e.g. Sunday Trip Group" required="required"/>
                     </div>
+                    <div class="o_gsms_form_group" data-role="new-group-picker">
+                        <label>Add People</label>
+                        <input type="text" class="o_gsms_form_input" placeholder="Search people..."
+                               data-role="new-group-search"/>
+                        <div class="o_gsms_partner_options mt-2" data-role="new-group-list">
+                            <label t-foreach="group_candidates" t-as="candidate" class="o_gsms_check_item"
+                                   t-att-data-search="candidate['name'].lower()">
+                                <input type="checkbox" name="partner_ids" t-att-value="candidate['partner_id']"/>
+                                <span t-esc="candidate['name']"/>
+                                <span class="o_gsms_new_group_role" t-esc="candidate['role']"/>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg">
+                        Create Group
+                    </button>
                 </form>
             </div>
         </t>
     </template>
 
-    <!-- Thread 1 kênh chat (Giai đoạn 8') — bong bóng tin nhắn 2 màu
-         (mình/người khác), ô nhập + nút Gửi. Gửi qua RPC không reload
+    <!-- Thread 1 kênh chat (Giai đoạn 8', mở rộng mục 14) — bong bóng tin
+         nhắn 2 màu (mình/người khác) + đính kèm + reaction, toolbar
+         composer (emoji/đính kèm/GIF). Gửi qua RPC không reload
          (gsms_chat.js, GsmsChatThread) — form ở đây chỉ là fallback
          markup, JS chặn submit mặc định. -->
     <template id="gsms_message_thread" name="GSMS Message Thread">
         <t t-call="gsms_portal.layout">
             <t t-set="page_title" t-value="title"/>
-            <nav class="o_gsms_breadcrumb">
-                <a href="/gsms/messages">Messages</a>
-                <span class="o_gsms_breadcrumb_sep">/</span>
-                <span t-esc="title"/>
-            </nav>
+            <!-- Bỏ breadcrumb, dùng nút quay lại bên trái tiêu đề (đúng
+                 pattern back button đã có ở /gsms/account/info,
+                 /gsms/about, /gsms/legal) — nhường thêm diện tích màn
+                 hình cho khung chat, theo yêu cầu người dùng (mục 14). -->
             <div class="o_gsms_card o_gsms_chat_thread" t-att-data-channel-id="channel.id">
-                <div class="o_gsms_card_header">
-                    <h1 class="o_gsms_card_title" t-esc="title"/>
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/gsms/messages" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <!-- Tên/avatar bấm vào xổ menu (Tìm kiếm/Tệp đính kèm/
+                         Tin nhắn đã ghim/Đặt lại tên chủ đề), theo yêu cầu
+                         người dùng (mục 14, tham khảo Discuss backend
+                         2026-08-29). -->
+                    <button type="button" class="o_gsms_chat_title_btn" data-role="thread-menu-toggle">
+                        <img t-if="avatar_url" class="o_gsms_chat_avatar" t-att-src="avatar_url" alt=""/>
+                        <span t-else="" class="o_gsms_chat_avatar_fallback"><i class="fa fa-users"/></span>
+                        <h1 class="o_gsms_card_title" t-esc="title"/>
+                        <i class="fa fa-chevron-down"/>
+                    </button>
+                </div>
+                <div class="o_gsms_chat_thread_menu d-none" data-role="thread-menu">
+                    <button type="button" class="o_gsms_chat_composer_menu_item" data-role="thread-search-toggle">
+                        <i class="fa fa-search"/>
+                        <span>Search Messages</span>
+                    </button>
+                    <a t-attf-href="/gsms/messages/#{channel.id}/attachments" class="o_gsms_chat_composer_menu_item">
+                        <i class="fa fa-paperclip"/>
+                        <span>Attachments</span>
+                    </a>
+                    <a t-attf-href="/gsms/messages/#{channel.id}/pinned" class="o_gsms_chat_composer_menu_item">
+                        <i class="fa fa-thumb-tack"/>
+                        <span>Pinned Messages</span>
+                    </a>
+                    <button t-if="channel.channel_type == 'group'" type="button"
+                            class="o_gsms_chat_composer_menu_item" data-role="rename-toggle">
+                        <i class="fa fa-pencil"/>
+                        <span>Rename Topic</span>
+                    </button>
+                </div>
+                <div class="o_gsms_chat_search_bar d-none" data-role="thread-search-bar">
+                    <input type="text" class="o_gsms_chat_search_input" placeholder="Search messages..."
+                           data-role="thread-search-input"/>
+                    <span class="o_gsms_chat_search_count" data-role="thread-search-count"/>
+                    <button type="button" class="o_gsms_chat_search_close" data-role="thread-search-close"
+                            aria-label="Close">
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+                <div t-if="channel.channel_type == 'group'" class="o_gsms_chat_rename_panel d-none"
+                     data-role="rename-panel">
+                    <input type="text" class="o_gsms_chat_rename_input" t-att-value="title"
+                           data-role="rename-input"/>
+                    <button type="button" class="o_gsms_btn o_gsms_btn_primary" data-role="rename-save">Save</button>
                 </div>
                 <div class="o_gsms_chat_messages" data-role="chat-messages">
-                    <div t-foreach="messages" t-as="message"
-                         t-attf-class="o_gsms_chat_bubble#{' o_gsms_chat_bubble--own' if message.author_id == partner else ''}">
-                        <div class="o_gsms_chat_bubble_body" t-out="message.body"/>
+                    <!-- Bong bóng + avatar (mục 14, theo yêu cầu người
+                         dùng giống Discuss backend) — chỉ hiện avatar
+                         phía "người khác" (tin của mình không cần thấy
+                         lại avatar chính mình, đúng quy ước chat mobile
+                         phổ biến). Nút react đặt đè lên góc bong bóng
+                         (position:absolute, xem gsms_theme.scss) — KHÔNG
+                         chiếm thêm chiều cao dòng tin nhắn (bug thật phát
+                         hiện qua test tay 2026-08-29: tin nhắn bị cao quá
+                         mức vì nút react chiếm hẳn 1 dòng riêng). -->
+                    <div t-foreach="items" t-as="item"
+                         t-attf-class="o_gsms_chat_bubble_row#{' o_gsms_chat_bubble_row--own' if item['message'].author_id == partner else ''}">
+                        <img t-if="item['message'].author_id != partner" class="o_gsms_chat_avatar"
+                             t-att-src="item['avatar_url']" alt=""/>
+                        <div class="o_gsms_chat_bubble" t-att-data-message-id="item['message'].id"
+                             t-att-data-pinned="'1' if item['message'].pinned_at else '0'">
+                            <i t-if="item['message'].pinned_at" class="fa fa-thumb-tack o_gsms_chat_pin_badge"
+                               title="Pinned"/>
+                            <div class="o_gsms_chat_bubble_body" t-out="item['message'].body"/>
+                            <div t-if="item['attachments']" class="o_gsms_chat_attachments">
+                                <t t-foreach="item['attachments']" t-as="att">
+                                    <a t-if="att['is_image']" t-att-href="att['url']" target="_blank"
+                                       class="o_gsms_chat_attachment_image">
+                                        <img t-att-src="att['url']" t-att-alt="att['name']"/>
+                                    </a>
+                                    <a t-else="" t-att-href="att['url']" target="_blank"
+                                       class="o_gsms_chat_attachment_file">
+                                        <t t-esc="att['name']"/>
+                                    </a>
+                                </t>
+                            </div>
+                            <div class="o_gsms_chat_reactions" data-role="reactions">
+                                <button t-foreach="item['reactions']" t-as="reaction" type="button"
+                                        t-attf-class="o_gsms_chat_reaction_chip#{' o_gsms_chat_reaction_chip--mine' if reaction['mine'] else ''}"
+                                        t-att-data-content="reaction['content']">
+                                    <span t-esc="reaction['content']"/>
+                                    <span data-role="count" t-esc="reaction['count']"/>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="o_gsms_chat_react_btn" data-role="react-trigger" aria-label="React">
+                            <i class="fa fa-smile-o"/>
+                        </button>
+                        <button type="button" class="o_gsms_chat_pin_btn" data-role="pin-trigger" aria-label="Pin">
+                            <i class="fa fa-thumb-tack"/>
+                        </button>
                     </div>
                 </div>
-                <form class="o_gsms_chat_input_row" data-role="chat-form">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <textarea name="body" class="o_gsms_chat_input" placeholder="Type a message..." rows="1"
-                              required="required"/>
-                    <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_chat_send_btn"
-                            aria-label="Send">
-                        <i class="fa fa-paper-plane"/>
-                    </button>
-                </form>
+                <div class="o_gsms_chat_pending_attachments" data-role="pending-attachments"/>
+                <!-- Wrapper position:relative — menu GIF/"+" phải NỔI LÊN
+                     TRÊN ô nhập (position:absolute, xem gsms_theme.scss)
+                     thay vì chèn thêm vào flow bình thường, tránh đẩy ô
+                     nhập ra khỏi màn hình / tràn trang ở mobile (bug thật
+                     phát hiện qua test tay 2026-08-29). -->
+                <div class="o_gsms_chat_composer">
+                    <div class="o_gsms_chat_gif_panel d-none" data-role="gif-panel">
+                        <input type="text" class="o_gsms_chat_gif_search" placeholder="Search GIF..." data-role="gif-search"/>
+                        <div class="o_gsms_chat_gif_grid" data-role="gif-grid"/>
+                    </div>
+                    <!-- Menu xổ ra từ nút "+" — nhóm Emoji/Đính kèm/GIF
+                         theo đúng cách bố trí (icon + label, dạng danh
+                         sách dọc) của composer Discuss gốc, theo yêu cầu
+                         người dùng (mục 14, giống giao diện nhóm nút,
+                         không thêm tính năng Voice message/Canned
+                         response). -->
+                    <div class="o_gsms_chat_composer_menu d-none" data-role="composer-menu">
+                        <span data-role="emoji-slot"/>
+                        <button type="button" class="o_gsms_chat_composer_menu_item" data-role="attach-toggle">
+                            <i class="fa fa-paperclip"/>
+                            <span>Attach file</span>
+                        </button>
+                        <input type="file" data-role="attach-input" class="d-none" multiple="multiple"/>
+                        <button type="button" class="o_gsms_chat_composer_menu_item" data-role="gif-toggle">
+                            <i class="fa fa-film"/>
+                            <span>Add GIF</span>
+                        </button>
+                    </div>
+                    <form class="o_gsms_chat_input_row" data-role="chat-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="button" class="o_gsms_chat_composer_toggle" data-role="composer-menu-toggle" aria-label="More">
+                            <i class="fa fa-plus"/>
+                        </button>
+                        <textarea name="body" class="o_gsms_chat_input" placeholder="Type a message..." rows="1"/>
+                        <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_chat_send_btn"
+                                aria-label="Send">
+                            <i class="fa fa-paper-plane"/>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Toàn bộ ảnh/tệp đã gửi trong 1 cuộc trò chuyện (mục 14, menu
+         "Tệp đính kèm" — tham khảo Discuss backend 2026-08-29). Dữ liệu
+         lấy từ mail.message.attachment_ids có sẵn, không model mới. -->
+    <template id="gsms_message_attachments" name="GSMS Message Attachments">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Attachments</t>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a t-attf-href="/gsms/messages/#{channel.id}" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Attachments</h1>
+                </div>
+                <div t-if="not attachments" class="o_gsms_empty">
+                    No attachments yet.
+                </div>
+                <div t-if="attachments" class="o_gsms_chat_attachments_grid">
+                    <t t-foreach="attachments" t-as="att">
+                        <a t-if="att['is_image']" t-att-href="att['url']" target="_blank"
+                           class="o_gsms_chat_attachment_image">
+                            <img t-att-src="att['url']" t-att-alt="att['name']"/>
+                        </a>
+                        <a t-else="" t-att-href="att['url']" target="_blank"
+                           class="o_gsms_chat_attachment_file">
+                            <t t-esc="att['name']"/>
+                        </a>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Danh sách tin nhắn đã ghim (mục 14, menu "Tin nhắn đã ghim" —
+         tham khảo Discuss backend 2026-08-29). Tận dụng nguyên vẹn cơ chế
+         ghim có sẵn của Odoo core (mail.message.pinned_at +
+         discuss.channel.pinned_message_ids), không model/field mới. -->
+    <template id="gsms_message_pinned" name="GSMS Pinned Messages">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title">Pinned Messages</t>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a t-attf-href="/gsms/messages/#{channel.id}" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Pinned Messages</h1>
+                </div>
+                <div t-if="not messages" class="o_gsms_empty">
+                    No pinned messages yet.
+                </div>
+                <div t-if="messages" class="o_gsms_list_group">
+                    <div t-foreach="messages" t-as="message" class="o_gsms_list_item o_gsms_chat_pinned_item">
+                        <span class="o_gsms_list_item_main">
+                            <span class="o_gsms_list_item_title"
+                                  t-esc="message.author_id.name if message.author_id != partner else 'You'"/>
+                            <span class="o_gsms_list_item_sub" t-out="message.body"/>
+                        </span>
+                    </div>
+                </div>
             </div>
         </t>
     </template>

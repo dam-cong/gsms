@@ -494,13 +494,27 @@ class TestGiaiDoan5DashboardAdmin(TransactionCase, GsmsTestMixin):
     # get_enrollment_yoy (Phase 2, mục 16.4 nhóm A/16.10)
     # ------------------------------------------------------------------
 
+    def _deactivate_other_academic_years(self):
+        # DB dev (`gsms-dev`) không rỗng — có thể đã có năm học khác của
+        # cùng company (từ fixture `_gsms_setup_company` hoặc dữ liệu thật
+        # nhập qua UI) với date_start sớm hơn `self.year`, khiến
+        # get_enrollment_yoy() nhặt nhầm năm đó làm "previous". Ẩn tạm các
+        # năm học đó (rollback theo transaction của từng test) để domain so
+        # sánh YoY chỉ thấy đúng năm học do test này tạo ra.
+        self.env['gsms.academic.year'].search([
+            ('company_id', '=', self.company.id),
+            ('id', '!=', self.year.id),
+        ]).write({'active': False})
+
     def test_get_enrollment_yoy_no_previous_year_returns_none(self):
+        self._deactivate_other_academic_years()
         yoy = self.Dashboard.get_enrollment_yoy(year_id=self.year.id)
         self.assertIsNone(yoy['previous'])
         self.assertIsNone(yoy['delta_pct'])
         self.assertEqual(yoy['current'], 2)
 
     def test_get_enrollment_yoy_computes_delta(self):
+        self._deactivate_other_academic_years()
         prev_year = self.env['gsms.academic.year'].create({
             'name': '2025-2026 DASH', 'company_id': self.company.id,
             'date_start': '2025-09-01', 'date_end': '2026-06-30',

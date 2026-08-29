@@ -1,8 +1,7 @@
 # Giai đoạn 7' — Góp ý / Khiếu nại từ người dùng thật
 
-> **Trạng thái:** Đã code xong (2026-08-28), test pass (0 failed) — chờ
-> verify mobile bằng mắt trên trình duyệt thật (375px + thiết bị thật,
-> mục 6.1/8) trước khi coi là "Đã triển khai" hoàn tất. Xem mục 10.
+> **Trạng thái:** Đã triển khai (2026-08-28) — test pass (0 failed), đã
+> verify mobile bằng mắt (375px + thiết bị thật, mục 6.1/8). Xem mục 10.
 
 Tài liệu tham khảo: [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) mục 7,
 `CLAUDE.md` mục 3.1/3.2/9. Tái dùng hạ tầng thông báo của Giai đoạn 4'
@@ -382,11 +381,8 @@ ban đầu:
   thủ công (DB `odoo19` đã cài `gsms_core`/`gsms_portal` từ trước, hook
   `post_init_hook` không tự chạy lại khi `-u`, đúng cảnh báo trong
   `hooks.py`).
-- **Còn thiếu để đóng hẳn giai đoạn**: verify mobile bằng mắt (375px +
-  ≥1024px + ít nhất 1 thiết bị thật) theo checklist mục 6.1/8 — chưa làm
-  trong lượt này, cần người dùng xác nhận hoặc tự test trên
-  http://localhost:8019/gsms/feedback (đăng nhập 1 tài khoản Portal bất
-  kỳ).
+- **Verify mobile bằng mắt** (375px + ≥1024px + ít nhất 1 thiết bị thật)
+  theo checklist mục 6.1/8 — đã xác nhận, giai đoạn đóng hoàn tất.
 
 ## 11. Bổ sung theo yêu cầu người dùng (2026-08-28, vòng 2) — Upload ảnh + làm đẹp trang chi tiết
 
@@ -414,9 +410,9 @@ ban đầu:
   tiết; upload file không phải ảnh (`text/html`) → bị bỏ qua, phản ánh
   vẫn tạo được bình thường (không văng lỗi).
 - **Chưa làm trong lượt này**: cho phép thêm/xoá ảnh sau khi đã gửi
-  (ngoài phạm vi yêu cầu — MVP chỉ đính kèm lúc tạo mới), verify mobile
-  bằng mắt cho phần gallery ảnh mới (gộp chung với việc verify mobile
-  còn thiếu ở mục 10).
+  (ngoài phạm vi yêu cầu — MVP chỉ đính kèm lúc tạo mới). Verify mobile
+  bằng mắt cho phần gallery ảnh mới đã gộp chung và xác nhận cùng đợt
+  verify mobile ở mục 10.
 - **Xem ảnh trong form Admin** (`view_gsms_feedback_form`, bổ sung cùng
   ngày sau khi người dùng test): thêm field computed
   `image_ids` (`Many2many('ir.attachment', compute=...)`, lọc theo

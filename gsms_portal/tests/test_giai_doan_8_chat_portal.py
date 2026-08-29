@@ -204,10 +204,12 @@ class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
 
     # ---------- Group chat ----------
 
-    def test_teacher_creates_group_for_own_class_only_guardians(self):
+    def test_teacher_creates_group_with_chosen_people(self):
+        # Mục 16 docs/giai-doan-8-nhan-tin.md: Teacher tự chọn từng người
+        # (không còn tự động "cả lớp") + tự đặt tên nhóm.
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self._post_group({
-            'class_id': str(self.class_a.id),
+            'name': 'Nhóm test G16', 'partner_ids': [str(self.guardian_a.id)],
         })
         self.assertEqual(response.status_code, 200)
         channel = self.env['discuss.channel'].search([
@@ -215,14 +217,35 @@ class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
             ('channel_partner_ids', 'in', self.guardian_a.id),
         ])
         self.assertTrue(channel)
+        self.assertEqual(channel.name, 'Nhóm test G16')
         self.assertIn(self.teacher_user.partner_id, channel.channel_partner_ids)
-        self.assertNotIn(self.student_a.name, channel.channel_partner_ids.mapped('name'))
 
-    def test_teacher_cannot_create_group_for_other_class(self):
+    def test_teacher_can_add_student_to_new_group(self):
+        # Thay đổi CÓ CHỦ Ý (xác nhận qua AskUserQuestion 2026-08-29): cho
+        # phép thêm cả Thiếu nhi vào nhóm mới — đảo ngược chính sách "Student
+        # không bao giờ chat" chỉ cho riêng luồng tạo nhóm này.
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self._post_group({
-            'class_id': str(self.class_b.id),
+            'name': 'Nhóm có Thiếu nhi',
+            'partner_ids': [str(self.guardian_a.id), str(self.student_user_a.partner_id.id)],
         })
+        self.assertEqual(response.status_code, 200)
+        channel = self.env['discuss.channel'].search([
+            ('channel_type', '=', 'group'), ('name', '=', 'Nhóm có Thiếu nhi'),
+        ])
+        self.assertTrue(channel)
+        self.assertIn(self.student_user_a.partner_id, channel.channel_partner_ids)
+
+    def test_teacher_cannot_add_partner_from_other_company(self):
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        response = self._post_group({
+            'name': 'Nhóm sai công ty', 'partner_ids': [str(self.other_company_admin.partner_id.id)],
+        })
+        self.assertEqual(response.status_code, 404)
+
+    def test_create_group_requires_name(self):
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        response = self._post_group({'name': '', 'partner_ids': [str(self.guardian_a.id)]})
         self.assertEqual(response.status_code, 404)
 
     # ---------- Thread + send ----------
@@ -235,6 +258,18 @@ class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
             ('channel_type', '=', 'chat'), ('channel_partner_ids', 'in', partner.id),
         ], limit=1)
         self.assertTrue(channel, "setup: direct channel not found after creation")
+        return channel
+
+    def _group_channel(self):
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        response = self._post_group({
+            'name': 'Nhóm Khai Tâm A', 'partner_ids': [str(self.guardian_a.id)],
+        })
+        self.assertEqual(response.status_code, 200, "setup: failed to create group channel")
+        channel = self.env['discuss.channel'].search([
+            ('channel_type', '=', 'group'), ('channel_partner_ids', 'in', self.guardian_a.id),
+        ], limit=1)
+        self.assertTrue(channel, "setup: group channel not found after creation")
         return channel
 
     def test_thread_view_blocks_non_member(self):
@@ -268,9 +303,227 @@ class TestGiaiDoan8ChatPortal(HttpCase, GsmsTestMixin):
         self.assertFalse(result.get('ok'))
         self.assertEqual(result.get('error'), 'not_found')
 
+    def test_message_posted_from_native_discuss_also_fires_bus_event(self):
+        # Bug thật phát hiện qua test tay 2026-08-28: Management trả lời từ
+        # Discuss backend gốc (/odoo/discuss) gọi channel.message_post()
+        # thẳng, không qua route GSMS nào — nếu chỉ bắn bus event ở route
+        # /gsms/messages/<id>/send thì phía Portal không nhận tin nhắn
+        # realtime, phải tải lại trang mới thấy. Khắc phục bằng
+        # DiscussChannel._message_post_after_hook() (gsms_portal/models/
+        # discuss_channel.py) — bắt được mọi đường gửi tin. Test này giả
+        # lập đúng đường native (gọi message_post() trực tiếp qua ORM,
+        # không qua route jsonrpc).
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        before_ids = self.env['bus.bus'].search([]).ids
+        channel.with_user(self.teacher_user).message_post(
+            body='Native message', message_type='comment', subtype_xmlid='mail.mt_comment',
+        )
+        # bus.bus record được tạo qua cr.precommit (chỉ thật sự chạy lúc
+        # commit) — gọi tay để ép chạy ngay trong transaction test, đúng
+        # pattern chuẩn của chính test suite `mail`
+        # (`MailCommon.assertBusNotifications`, `odoo/addons/mail/tests/
+        # common.py`).
+        self.env.cr.precommit.run()
+        bus_notifs = self.env['bus.bus'].search([('id', 'not in', before_ids)])
+        chat_notifs = bus_notifs.filtered(lambda b: 'gsms.chat/new_message' in (b.message or ''))
+        self.assertTrue(chat_notifs)
+
     def test_messages_list_shows_other_party_name(self):
         self._direct_channel(self.teacher_user.login, self.guardian_a)
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self.url_open('/gsms/messages')
         self.assertEqual(response.status_code, 200)
         self.assertIn(self.guardian_a.name, response.text)
+
+    # ---------- Mục 14: Đính kèm / Reaction / GIF ----------
+
+    def _upload_pending_attachment(self, channel):
+        # Đúng flow gsms_chat.js: lấy csrf_token từ trang thread, POST
+        # multipart tới route gốc Odoo /mail/attachment/upload với
+        # is_pending=true (mục 14 docs/giai-doan-8-nhan-tin.md).
+        page = self.url_open('/gsms/messages/%s' % channel.id)
+        match = re.search(r'name="csrf_token" value="([^"]+)"', page.text)
+        response = self.url_open(
+            '/mail/attachment/upload',
+            data={
+                'thread_id': str(channel.id), 'thread_model': 'discuss.channel',
+                'is_pending': 'true', 'csrf_token': match.group(1) if match else '',
+            },
+            files={'ufile': ('note.txt', b'hello', 'text/plain')},
+        )
+        self.assertEqual(response.status_code, 200)
+        return json.loads(response.text)['data']['attachment_id']
+
+    def test_send_message_with_own_pending_attachment_links_it(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        attachment_id = self._upload_pending_attachment(channel)
+        result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/send' % channel.id,
+            {'body': '', 'attachment_ids': [attachment_id]},
+        )
+        self.assertTrue(result.get('ok'))
+        message = self.env['mail.message'].browse(result['id'])
+        self.assertIn(attachment_id, message.attachment_ids.ids)
+        self.assertEqual(result['attachments'][0]['name'], 'note.txt')
+
+    def test_channel_member_can_view_attachment_binary_non_member_cannot(self):
+        # Bug thật phát hiện qua báo cáo người dùng (2026-08-28): Odoo CE
+        # chặn hoàn toàn quyền đọc `ir.attachment` cho Portal
+        # (`ir.model.access.csv` gốc chỉ cấp cho `base.group_user`) — ảnh
+        # gửi trong chat hiện ra ảnh vỡ dù đã đính kèm đúng vào message.
+        # Khắc phục bằng ACL đọc-only mới cho Portal ở `gsms_core`
+        # (`access_ir_attachment_gsms_*`) — phạm vi vẫn do
+        # `ir.attachment._check_access()` gốc của Odoo tự giới hạn theo
+        # quyền đọc bản ghi liên kết (`res_model`/`res_id`), không mở
+        # rộng thêm quyền nào khác.
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        attachment_id = self._upload_pending_attachment(channel)
+        result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/send' % channel.id,
+            {'body': '', 'attachment_ids': [attachment_id]},
+        )
+        self.assertTrue(result.get('ok'))
+
+        self.authenticate(self.parent_user_a.login, self.parent_user_a.login)
+        response = self.url_open('/web/content/%s' % attachment_id)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b'hello')
+
+        self.authenticate(self.parent_user_b.login, self.parent_user_b.login)
+        response = self.url_open('/web/content/%s' % attachment_id)
+        self.assertNotEqual(response.content, b'hello')
+
+    def test_channel_member_can_view_other_member_avatar(self):
+        # Route riêng /gsms/messages/<channel_id>/avatar/<partner_id>
+        # (mục 14) — res.partner có ir.rule chặn Portal đọc partner ngoài
+        # phạm vi commercial entity của mình (verify thực nghiệm
+        # 2026-08-29: AccessError thật khi thử /web/image/res.partner/...
+        # thẳng), nên phải qua route tự kiểm tra thành viên kênh + sudo()
+        # đọc avatar, không mở rộng ACL res.partner gốc.
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.parent_user_a.login, self.parent_user_a.login)
+        response = self.url_open(
+            '/gsms/messages/%s/avatar/%s' % (channel.id, self.teacher_user.partner_id.id))
+        self.assertEqual(response.status_code, 200)
+
+    def test_avatar_route_rejects_partner_not_in_channel(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        response = self.url_open(
+            '/gsms/messages/%s/avatar/%s' % (channel.id, self.guardian_b.id))
+        self.assertEqual(response.status_code, 404)
+
+    def test_avatar_route_rejects_non_channel_member_viewer(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.parent_user_b.login, self.parent_user_b.login)
+        response = self.url_open(
+            '/gsms/messages/%s/avatar/%s' % (channel.id, self.teacher_user.partner_id.id))
+        self.assertEqual(response.status_code, 404)
+
+    def test_send_message_with_non_tenor_gif_url_rejected(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/send' % channel.id,
+            {'gif_url': 'https://evil.example.com/x.gif'},
+        )
+        self.assertFalse(result.get('ok'))
+        self.assertEqual(result.get('error'), 'invalid_gif_url')
+
+    def test_send_message_with_tenor_gif_url_embeds_image(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/send' % channel.id,
+            {'gif_url': 'https://media.tenor.com/abc.gif'},
+        )
+        self.assertTrue(result.get('ok'))
+        self.assertIn('media.tenor.com/abc.gif', result['body'])
+
+    def test_reaction_via_core_route_shows_in_thread(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        send_result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/send' % channel.id, {'body': 'Xin chào'},
+        )
+        # Route gốc /mail/message/reaction (mail/controllers/
+        # message_reaction.py) — không cần route riêng ở gsms_portal.
+        reaction_result = self.make_jsonrpc_request(
+            '/mail/message/reaction',
+            {'message_id': send_result['id'], 'content': '👍', 'action': 'add'},
+        )
+        self.assertIsNotNone(reaction_result)
+        page = self.url_open('/gsms/messages/%s' % channel.id)
+        self.assertIn('👍', page.text)
+
+    # ---------- Mục 14 (vòng 3): Ghim / Đổi tên nhóm / Tệp đính kèm ----------
+
+    def test_member_can_pin_and_unpin_message(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        send_result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/send' % channel.id, {'body': 'Ghim tin này'},
+        )
+        pin_result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/pin' % channel.id,
+            {'message_id': send_result['id'], 'pinned': True},
+        )
+        self.assertTrue(pin_result.get('ok'))
+        message = self.env['mail.message'].browse(send_result['id'])
+        self.assertTrue(message.pinned_at)
+
+        page = self.url_open('/gsms/messages/%s/pinned' % channel.id)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('Ghim tin này', page.text)
+
+        unpin_result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/pin' % channel.id,
+            {'message_id': send_result['id'], 'pinned': False},
+        )
+        self.assertTrue(unpin_result.get('ok'))
+        message.invalidate_recordset(['pinned_at'])
+        self.assertFalse(message.pinned_at)
+
+    def test_pin_requires_membership(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        send_result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/send' % channel.id, {'body': 'Bí mật'},
+        )
+        self.authenticate(self.parent_user_b.login, self.parent_user_b.login)
+        result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/pin' % channel.id,
+            {'message_id': send_result['id'], 'pinned': True},
+        )
+        self.assertFalse(result.get('ok'))
+
+    def test_teacher_can_rename_group_channel(self):
+        channel = self._group_channel()
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/rename' % channel.id, {'name': 'Nhóm Khai Tâm A mới'},
+        )
+        self.assertTrue(result.get('ok'))
+        self.assertEqual(channel.name, 'Nhóm Khai Tâm A mới')
+
+    def test_rename_rejected_for_direct_channel(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        result = self.make_jsonrpc_request(
+            '/gsms/messages/%s/rename' % channel.id, {'name': 'Không được đổi'},
+        )
+        self.assertFalse(result.get('ok'))
+
+    def test_attachments_list_shows_uploaded_file(self):
+        channel = self._direct_channel(self.teacher_user.login, self.guardian_a)
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        attachment_id = self._upload_pending_attachment(channel)
+        self.make_jsonrpc_request(
+            '/gsms/messages/%s/send' % channel.id,
+            {'body': '', 'attachment_ids': [attachment_id]},
+        )
+        page = self.url_open('/gsms/messages/%s/attachments' % channel.id)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('note.txt', page.text)

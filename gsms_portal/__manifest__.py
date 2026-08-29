@@ -12,7 +12,7 @@ tap-to-save, nhập điểm/hạnh kiểm và nộp học bạ. Phụ thuộc gs
 data model/security.
 """,
     'author': 'Galilee',
-    'depends': ['gsms_core', 'website', 'bus'],
+    'depends': ['gsms_core', 'website', 'bus', 'mail'],
     'data': [
         'views/gsms_website_templates.xml',
         'views/gsms_login_templates.xml',
