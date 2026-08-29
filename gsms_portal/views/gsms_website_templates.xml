@@ -964,6 +964,14 @@
                        href="/gsms/feedback">
                         Feedback &amp; Suggestions<i class="fa fa-comment" t-translation="off"/>
                     </a>
+                    <!-- Chỉ Teacher/Admin (base.group_user) mới có backend Odoo
+                         (xem docs/giai-doan-12-teacher-backend-access.md) -
+                         Student/Parent (base.group_portal) không thấy nút này. -->
+                    <a t-if="request.env.user.has_group('base.group_user')"
+                       class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/odoo">
+                        Open Management Interface<i class="fa fa-desktop" t-translation="off"/>
+                    </a>
                     <a class="o_gsms_btn o_gsms_btn_danger_outline o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
                        href="/web/session/logout?redirect=/web/login">
                         Log out<i class="fa fa-sign-out" t-translation="off"/>

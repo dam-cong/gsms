@@ -997,8 +997,14 @@ class GsmsWebsite(GsmsPortalTermMixin, http.Controller):
         # Không sudo: ir.rule discuss.channel cho member đọc kênh của
         # chính mình (đã verify 2026-08-28, xem docs/giai-doan-8-nhan-tin.md
         # mục 1).
+        # loại 'channel' (kênh nội bộ Discuss chung của company, vd
+        # "general") — từ 2026-08-29 Teacher là Internal User nên tự động
+        # là member của kênh này, không phải cuộc trò chuyện GSMS
+        # (Teacher-Student-Parent-Admin); GSMS chỉ tự tạo 'chat'/'group'
+        # (xem docs/giai-doan-12-teacher-backend-access.md).
         channels = request.env['discuss.channel'].search([
             ('is_member', '=', True),
+            ('channel_type', '!=', 'channel'),
         ], order='last_interest_dt desc')
         partner = request.env.user.partner_id
         items = []

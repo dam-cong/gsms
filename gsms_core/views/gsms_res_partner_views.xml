@@ -72,5 +72,6 @@
         name="Parents"
         parent="menu_galilee_root"
         action="action_gsms_parent"
+        groups="gsms_core.group_super_admin,gsms_core.group_school_admin,gsms_core.group_cha_xu,gsms_core.group_truong_xu_doan"
         sequence="15"/>
 </odoo>

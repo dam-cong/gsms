@@ -12,6 +12,13 @@ Phase B & D, [giai-doan-1-core-admin.md](giai-doan-1-core-admin.md)
 
 ## 1. Định hướng kiến trúc mới — chốt 2026-08-11
 
+> **Đã sửa đổi một phần (2026-08-29):** dòng "Giáo lý viên không đăng
+> nhập vào backend Odoo" bên dưới **không còn đúng** — Teacher nay dùng
+> song song Backend + Portal, xem
+> [giai-doan-12-teacher-backend-access.md](giai-doan-12-teacher-backend-access.md).
+> Giữ nguyên nội dung gốc bên dưới để lưu lại lịch sử quyết định; phần
+> Website/Portal cho điện thoại vẫn không đổi.
+
 **UI của Giáo lý viên dựng trên Website Odoo** (module `website` + QWeb
 template + website controller), vì **Giáo lý viên không đăng nhập vào
 backend Odoo** (group `gsms_core.group_teacher` có `implied_ids` →
@@ -203,8 +210,10 @@ ngày) — không dùng `calendar.event`/`calendar.recurrence`.
     `attendance`.
   - Student: chỉ buổi của lớp mình / attendance của chính mình.
   - Parent: chỉ buổi/điểm danh của con em mình.
-- Ghi nhớ nguyên tắc `CLAUDE.md` mục 2: role Teacher `implied_ids` →
-  `base.group_portal` (đã đúng), không thêm quyền vào backend.
+- Ghi nhớ nguyên tắc `CLAUDE.md` mục 2 (tại thời điểm 2026-08-11): role
+  Teacher `implied_ids` → `base.group_portal`, không thêm quyền vào
+  backend. **Đã đổi từ 2026-08-29** — xem
+  [giai-doan-12-teacher-backend-access.md](giai-doan-12-teacher-backend-access.md).
 
 ## 4. Website UI Teacher — toàn bộ màn dựa trên model đã có
 

@@ -49,28 +49,39 @@ nạp mỗi khi bắt đầu phiên làm việc trong repo — coi đây là "ro
 - **Admin** (Super Admin, School Admin, Cha xứ, Trưởng xứ đoàn): dùng
   thẳng **Odoo Web Client gốc** (list/form/search/kanban tự sinh từ
   model) — không code React riêng cho Admin.
-- **Portal** (Giáo lý viên, Thiếu nhi, Phụ huynh — mobile-first, có hỗ
-  trợ đầy đủ desktop cho Giáo lý viên): dựng trên **Website Odoo**
-  (chốt 2026-08-11, thay hẳn hướng Portal React/REST cũ — xem
+- **Giáo lý viên (Teacher) — ngoại lệ, dùng song song 2 kênh** (từ
+  2026-08-29, xem `docs/giai-doan-12-teacher-backend-access.md`, đảo
+  ngược 1 phần quyết định 2026-08-11 bên dưới): Teacher vừa dùng
+  **Odoo Web Client gốc** (máy tính — nhập điểm/điểm danh hàng loạt,
+  báo cáo lọc/nhóm/export có sẵn của Odoo, menu bị giới hạn chỉ còn
+  phạm vi nghiệp vụ của mình) vừa dùng **Portal** (điện thoại — xem bên
+  dưới). Đăng nhập mặc định vẫn vào Portal; có link "Chuyển sang giao
+  diện quản lý" trong Portal để mở backend khi cần.
+- **Portal** (Thiếu nhi, Phụ huynh — mobile-first; Giáo lý viên cũng
+  dùng cho điện thoại, xem trên): dựng trên **Website Odoo** (chốt
+  2026-08-11, thay hẳn hướng Portal React/REST cũ — xem
   `docs/giai-doan-2-auth-portal-diem-danh.md` mục 1): website
   controller (`website=True, auth='user'`) + QWeb template riêng trong
   `gsms_portal/controllers/`/`gsms_portal/views/`, đăng nhập qua
   `/web/login` chuẩn của Odoo (session web, **không** dùng API key/
-  Bearer/JWT — portal user tự động redirect `/my`, không vào được
-  backend `/web`, xem `docs/giai-doan-0-spike.md` Phase B và
+  Bearer/JWT — Thiếu nhi/Phụ huynh tự động redirect `/my`, không vào
+  được backend `/web`; xem `docs/giai-doan-0-spike.md` Phase B và
   `docs/giai-doan-2-auth-portal-diem-danh.md` mục 2). Tương tác không
   reload dùng `Interaction` (`@web/public/interaction`, pattern JS
   frontend hiện tại của Odoo 19) gọi route `type='jsonrpc'`.
-- **Group cơ bản theo đối tượng dùng** (chốt 2026-08-11, xem
-  `docs/giai-doan-1-core-admin.md` mục 10): role Admin (super_admin/
-  school_admin/cha_xu/truong_xu_doan) có `implied_ids` trỏ
-  `base.group_user` (Internal User — vào được Odoo Web Client); role
-  Portal (teacher/student/parent) có `implied_ids` trỏ
+- **Group cơ bản theo đối tượng dùng** (chốt 2026-08-11, sửa đổi
+  2026-08-29 riêng cho Teacher — xem `docs/giai-doan-1-core-admin.md`
+  mục 10 và `docs/giai-doan-12-teacher-backend-access.md`): role Admin
+  (super_admin/school_admin/cha_xu/truong_xu_doan) **và Teacher** có
+  `implied_ids` trỏ `base.group_user` (Internal User — vào được Odoo
+  Web Client); role Portal thuần (student/parent) có `implied_ids` trỏ
   `base.group_portal` (Portal User), **không phải** `base.group_user` —
-  Portal role không được vào thẳng Odoo Web Client, chỉ qua website
-  controller `gsms_portal` (session web, không phải API key/Bearer).
-  Áp dụng nguyên tắc này cho mọi group Portal tạo mới ở giai đoạn sau
-  (vd. khi có thêm role Portal khác).
+  role Portal thuần không được vào thẳng Odoo Web Client, chỉ qua
+  website controller `gsms_portal` (session web, không phải API
+  key/Bearer). Áp dụng nguyên tắc "role Portal → base.group_portal" cho
+  mọi group Portal tạo mới ở giai đoạn sau (vd. khi có thêm role Portal
+  khác), trừ khi có quyết định ngoại lệ tương tự Teacher được ghi rõ ở
+  đây.
 - **Multi-tenant qua `res.company`** (multi-company native của Odoo):
   mỗi giáo xứ/trường = 1 company; không tự tạo model `school`/field
   `school_id` thủ công.

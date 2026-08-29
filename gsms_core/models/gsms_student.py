@@ -1,7 +1,14 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 SACRAMENT_TYPES = ['baptism', 'communion', 'confirmation']
+TEACHER_EDITABLE_FIELDS = {
+    'address', 'health_note', 'special_circumstance_note', 'guardian_ids',
+}
+MANAGEMENT_GROUPS = (
+    'gsms_core.group_super_admin', 'gsms_core.group_school_admin',
+    'gsms_core.group_cha_xu', 'gsms_core.group_truong_xu_doan',
+)
 
 
 class GsmsStudent(models.Model):
@@ -99,6 +106,22 @@ class GsmsStudent(models.Model):
             'view_mode': 'list,form',
             'domain': [('student_id', '=', self.id)],
         }
+
+    def _is_teacher_only_user(self):
+        user = self.env.user
+        if not user.has_group('gsms_core.group_teacher'):
+            return False
+        return not any(user.has_group(group) for group in MANAGEMENT_GROUPS)
+
+    def write(self, vals):
+        if self._is_teacher_only_user():
+            extra_fields = set(vals) - TEACHER_EDITABLE_FIELDS
+            if extra_fields:
+                raise AccessError(_(
+                    'Teachers can only update address, health notes, special '
+                    'circumstances and guardian links on a student profile.'
+                ))
+        return super().write(vals)
 
     @api.model_create_multi
     def create(self, vals_list):

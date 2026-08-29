@@ -243,8 +243,9 @@ class TestGiaiDoan1Rbac(TransactionCase, GsmsTestMixin):
         })
         cls.teacher_user = cls.env['res.users'].create({
             'name': 'teacher_a', 'login': 'teacher_a',
-            # Không gán base.group_user: teacher chỉ dùng Portal/API, tự
-            # động có base.group_portal qua implied_ids của group_teacher.
+            # Không gán base.group_user trực tiếp: group_teacher tự thêm
+            # qua implied_ids (từ 2026-08-29 là base.group_user, xem
+            # docs/giai-doan-12-teacher-backend-access.md).
             'group_ids': [(6, 0, [group_teacher.id])],
             'teacher_id': cls.teacher_profile.id,
         })
@@ -314,15 +315,103 @@ class TestGiaiDoan1Rbac(TransactionCase, GsmsTestMixin):
         with self.assertRaises(AccessError):
             self.student_b.with_user(self.parent_user).read(['name'])
 
-    def test_teacher_student_parent_get_portal_not_internal_user(self):
-        """Teacher/Student/Parent chỉ dùng Portal/API — implied_ids của
-        group_teacher/student/parent phải tự thêm base.group_portal, KHÔNG
+    def test_student_parent_get_portal_not_internal_user(self):
+        """Student/Parent chỉ dùng Portal (Website Odoo) — implied_ids của
+        group_student/group_parent phải tự thêm base.group_portal, KHÔNG
         phải base.group_user (không được vào thẳng Odoo Web Client)."""
         portal = self.env.ref('base.group_portal')
         internal = self.env.ref('base.group_user')
-        for user in (self.teacher_user, self.student_user, self.parent_user):
+        for user in (self.student_user, self.parent_user):
             self.assertIn(portal, user.all_group_ids)
             self.assertNotIn(internal, user.all_group_ids)
+
+    def test_teacher_gets_internal_user_not_portal(self):
+        """Teacher dùng song song Backend + Portal (từ 2026-08-29, xem
+        docs/giai-doan-12-teacher-backend-access.md) — implied_ids của
+        group_teacher phải tự thêm base.group_user, KHÔNG còn
+        base.group_portal."""
+        portal = self.env.ref('base.group_portal')
+        internal = self.env.ref('base.group_user')
+        self.assertIn(internal, self.teacher_user.all_group_ids)
+        self.assertNotIn(portal, self.teacher_user.all_group_ids)
+
+    # ---- docs/giai-doan-12-teacher-backend-access.md: quyền ghi mới ----
+
+    def test_teacher_can_write_allowed_fields_on_own_student(self):
+        self.student_a.with_user(self.teacher_user).write({
+            'address': 'Số 1 Nguyễn Trãi',
+            'health_note': 'Dị ứng phấn hoa',
+            'special_circumstance_note': 'Hoàn cảnh khó khăn',
+        })
+        self.assertEqual(self.student_a.address, 'Số 1 Nguyễn Trãi')
+
+    def test_teacher_cannot_write_other_field_on_own_student(self):
+        with self.assertRaises(AccessError):
+            self.student_a.with_user(self.teacher_user).write({'name': 'Đổi tên'})
+
+    def test_teacher_cannot_write_student_of_other_class(self):
+        with self.assertRaises(AccessError):
+            self.student_b.with_user(self.teacher_user).write({
+                'address': 'Không được phép',
+            })
+
+    def test_teacher_can_link_and_unlink_guardian(self):
+        new_guardian = self.env['res.partner'].create({
+            'name': 'Dì của A', 'type': 'parent', 'relationship': 'other',
+        })
+        self.student_a.with_user(self.teacher_user).write({
+            'guardian_ids': [(4, new_guardian.id)],
+        })
+        self.assertIn(new_guardian, self.student_a.guardian_ids)
+        self.student_a.with_user(self.teacher_user).write({
+            'guardian_ids': [(3, new_guardian.id)],
+        })
+        self.assertNotIn(new_guardian, self.student_a.guardian_ids)
+
+    def test_teacher_can_write_phone_email_of_own_class_guardian(self):
+        self.parent_partner.with_user(self.teacher_user).write({
+            'phone': '0900000000', 'email': 'guardian@example.com',
+        })
+        self.assertEqual(self.parent_partner.phone, '0900000000')
+
+    def test_teacher_cannot_write_other_field_on_guardian(self):
+        with self.assertRaises(AccessError):
+            self.parent_partner.with_user(self.teacher_user).write({
+                'name': 'Đổi tên phụ huynh',
+            })
+
+    def test_teacher_cannot_write_guardian_of_other_class_student(self):
+        other_guardian = self.env['res.partner'].create({
+            'name': 'Cha của B', 'type': 'parent', 'relationship': 'father',
+        })
+        self.student_b.guardian_ids = [(4, other_guardian.id)]
+        with self.assertRaises(AccessError):
+            other_guardian.with_user(self.teacher_user).write({'phone': '0911111111'})
+
+    def test_teacher_facing_admin_menus_are_restricted(self):
+        """Teachers/Configuration/Parents không dành cho Teacher (danh sách
+        toàn trường/dữ liệu danh mục); Enrollments vẫn mở cho mọi internal
+        user như trước."""
+        teacher_group = self.env.ref('gsms_core.group_teacher')
+        for menu_xmlid in (
+            'gsms_core.menu_galilee_teachers',
+            'gsms_core.menu_galilee_configuration',
+            'gsms_core.menu_galilee_parents',
+        ):
+            menu = self.env.ref(menu_xmlid)
+            self.assertNotIn(
+                teacher_group, menu.group_ids,
+                "%s should not be visible to Teacher" % menu_xmlid,
+            )
+        enrollments_menu = self.env.ref('gsms_core.menu_galilee_enrollments')
+        self.assertFalse(enrollments_menu.group_ids)
+
+    def test_management_role_keeps_full_write_on_student_and_partner(self):
+        """Rule/view mới chỉ gắn group_teacher — không ảnh hưởng role quản lý."""
+        self.student_b.write({'name': 'Đổi tên bởi Admin'})
+        self.assertEqual(self.student_b.name, 'Đổi tên bởi Admin')
+        self.parent_partner.write({'name': 'Đổi tên phụ huynh bởi Admin'})
+        self.assertEqual(self.parent_partner.name, 'Đổi tên phụ huynh bởi Admin')
 
 
 class TestGiaiDoan1MsCodeFormat(TransactionCase):

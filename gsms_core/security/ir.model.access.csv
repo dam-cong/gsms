@@ -52,7 +52,7 @@ access_gsms_student_super_admin,gsms.student.super_admin,model_gsms_student,gsms
 access_gsms_student_school_admin,gsms.student.school_admin,model_gsms_student,gsms_core.group_school_admin,1,1,1,1
 access_gsms_student_cha_xu,gsms.student.cha_xu,model_gsms_student,gsms_core.group_cha_xu,1,1,1,1
 access_gsms_student_truong_xu_doan,gsms.student.truong_xu_doan,model_gsms_student,gsms_core.group_truong_xu_doan,1,1,1,1
-access_gsms_student_teacher,gsms.student.teacher,model_gsms_student,gsms_core.group_teacher,1,0,0,0
+access_gsms_student_teacher,gsms.student.teacher,model_gsms_student,gsms_core.group_teacher,1,1,0,0
 access_gsms_student_student,gsms.student.student,model_gsms_student,gsms_core.group_student,1,0,0,0
 access_gsms_student_parent,gsms.student.parent,model_gsms_student,gsms_core.group_parent,1,0,0,0
 access_gsms_student_sacrament_super_admin,gsms.student.sacrament.super_admin,model_gsms_student_sacrament,gsms_core.group_super_admin,1,1,1,1
@@ -129,5 +129,6 @@ access_gsms_feedback_teacher,gsms.feedback.teacher,model_gsms_feedback,gsms_core
 access_gsms_feedback_student,gsms.feedback.student,model_gsms_feedback,gsms_core.group_student,1,0,1,0
 access_gsms_feedback_parent,gsms.feedback.parent,model_gsms_feedback,gsms_core.group_parent,1,0,1,0
 access_ir_attachment_gsms_teacher,ir.attachment.gsms_teacher,base.model_ir_attachment,gsms_core.group_teacher,1,0,0,0
+access_res_partner_gsms_teacher,res.partner.gsms_teacher,base.model_res_partner,gsms_core.group_teacher,1,1,0,0
 access_ir_attachment_gsms_student,ir.attachment.gsms_student,base.model_ir_attachment,gsms_core.group_student,1,0,0,0
 access_ir_attachment_gsms_parent,ir.attachment.gsms_parent,base.model_ir_attachment,gsms_core.group_parent,1,0,0,0

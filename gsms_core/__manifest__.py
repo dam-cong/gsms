@@ -1,6 +1,6 @@
 {
     'name': 'Galilee GSMS Core',
-    'version': '19.0.4.0.0',
+    'version': '19.0.4.1.0',
     'category': 'Education',
     'summary': 'Catechism School Management System for parishes',
     'description': """

@@ -45,20 +45,32 @@
         </record>
 
         <!--
-            Teacher/Student/Parent chỉ dùng Portal (React) qua REST/JSON API,
-            KHÔNG đăng nhập Odoo Web Client -> implied_ids trỏ
-            base.group_portal (không phải base.group_user), đúng theo comment
-            gốc của group_portal: "Portal members ... usually do not belong to
-            the usual Odoo groups" (odoo/addons/base/security/base_groups.xml).
-            gsms_portal/controllers/auth.py dùng .sudo() khi sinh API key nên
-            không bị giới hạn bởi res.groups.api_key_duration của group_portal.
+            Ngoại lệ (từ 2026-08-29, xem docs/giai-doan-12-teacher-backend-access.md):
+            Teacher dùng SONG SONG Odoo Web Client backend + Portal
+            (gsms_portal) -> implied_ids trỏ base.group_user (Internal User),
+            KHÔNG còn base.group_portal. Đăng nhập vẫn mặc định vào Portal
+            /gsms (gsms_portal/controllers/gsms_login.py không đổi); Teacher
+            tự mở backend qua link "Chuyển sang giao diện quản lý" trong
+            Portal hoặc vào thẳng /odoo. Student/Parent KHÔNG đổi, vẫn giữ
+            nguyên tắc Portal-only bên dưới.
         -->
         <record id="group_teacher" model="res.groups">
             <field name="name">Teacher</field>
             <field name="privilege_id" ref="privilege_galilee"/>
-            <field name="implied_ids" eval="[(4, ref('base.group_portal'))]"/>
+            <!-- (6, 0, [...]) thay thế toàn bộ implied_ids, không dùng
+                 (4, ...) chỉ thêm — record này update từ giá trị cũ
+                 base.group_portal, dùng (4, ...) sẽ giữ lại cả 2, vi phạm
+                 exclusive category User/Portal. -->
+            <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
         </record>
 
+        <!--
+            Student/Parent chỉ dùng Portal (Website Odoo) qua session web
+            chuẩn, KHÔNG đăng nhập Odoo Web Client -> implied_ids trỏ
+            base.group_portal (không phải base.group_user), đúng theo comment
+            gốc của group_portal: "Portal members ... usually do not belong to
+            the usual Odoo groups" (odoo/addons/base/security/base_groups.xml).
+        -->
         <record id="group_student" model="res.groups">
             <field name="name">Student</field>
             <field name="privilege_id" ref="privilege_galilee"/>

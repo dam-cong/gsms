@@ -49,10 +49,15 @@ Hệ thống được thiết kế **multi-tenant ngay từ đầu**: một back
 - **Cha xứ** – giám sát toàn trường, ký duyệt học bạ, thông báo.
 - **Trưởng xứ đoàn** – điều hành: quản lý giáo lý viên, học sinh, lớp, duyệt học bạ.
 
-### Cổng Giáo lý viên (Portal — Website Odoo)
-- **Giáo lý viên** – thiếu nhi theo lớp phụ trách: điểm danh, nhập điểm và
-  nhận xét (hỗ trợ đầy đủ trên cả máy tính và điện thoại), tra cứu học bạ
-  và kết quả học tập các năm, nhận thông báo từ Xứ Đoàn.
+### Giáo lý viên (Odoo Web Client + Portal — Website Odoo)
+- **Giáo lý viên** – dùng song song 2 kênh (từ 2026-08-29, xem
+  `docs/giai-doan-12-teacher-backend-access.md`): **Odoo Web Client**
+  trên máy tính (menu giới hạn theo đúng phạm vi nghiệp vụ — nhập điểm/
+  điểm danh hàng loạt, báo cáo lọc/nhóm/export có sẵn của Odoo, sửa một
+  số thông tin hồ sơ thiếu nhi/liên hệ phụ huynh trong phạm vi lớp phụ
+  trách) và **Portal (Website Odoo)** trên điện thoại (điểm danh
+  tap-to-save nhanh, tra cứu học bạ và kết quả học tập các năm, nhận
+  thông báo từ Xứ Đoàn).
 
 ### Cổng thiếu nhi – phụ huynh (Portal — Website Odoo)
 - **Thiếu nhi (Học sinh)** – hồ sơ, điểm, học bạ, lịch sử điểm danh, lịch
@@ -109,9 +114,15 @@ cam kết (kết quả: [giai-doan-0-spike.md](giai-doan-0-spike.md), **Go —
 
 ### 5.2 Sơ đồ kiến trúc
 
+> **Cập nhật (2026-08-29, xem
+> [giai-doan-12-teacher-backend-access.md](giai-doan-12-teacher-backend-access.md)):**
+> Giáo lý viên không còn thuần "Portal-only" như sơ đồ gốc bên dưới —
+> nay dùng song song Admin (Odoo Web Client, máy tính) + Portal (điện
+> thoại). Thiếu nhi/Phụ huynh không đổi, vẫn thuần Portal.
+
 ```text
                     Admin (Odoo Web Client gốc)
-        Super Admin, School Admin, Cha xứ, Trưởng xứ đoàn
+      Super Admin, School Admin, Cha xứ, Trưởng xứ đoàn, Giáo lý viên
                               │
                     Odoo ORM + ir.rule + res.groups
                               ▼
@@ -129,11 +140,13 @@ cam kết (kết quả: [giai-doan-0-spike.md](giai-doan-0-spike.md), **Go —
 ```
 
 - **Admin**: dùng thẳng giao diện quản trị Odoo (menu/list/form tự sinh
-  từ model) — không code React riêng cho Admin.
+  từ model) — không code React riêng cho Admin. Từ 2026-08-29, Giáo lý
+  viên cũng vào được kênh này (menu giới hạn theo phạm vi nghiệp vụ).
 - **Portal**: dựng trên Website Odoo (QWeb + website controller,
   mobile-first, mở rộng desktop cho Giáo lý viên) — cùng 1 codebase/1
   lần deploy với Admin, không còn frontend/API riêng (chốt 2026-08-11,
   xem [giai-doan-2-auth-portal-diem-danh.md](giai-doan-2-auth-portal-diem-danh.md)).
+  Giáo lý viên vẫn dùng kênh này trên điện thoại song song với Admin.
 - **2 module Odoo** (`gsms_core` — data model + Admin; `gsms_portal` —
   website controller + QWeb cho Portal, `depends: ['gsms_core',
   'website']`): lý do và cấu trúc chi tiết xem

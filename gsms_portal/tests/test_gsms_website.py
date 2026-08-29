@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import re
+
 from odoo import http, fields
 from odoo.tests import HttpCase, tagged
 from odoo.tests.common import JsonRpcException
@@ -88,10 +90,27 @@ class TestGsmsWebsite(HttpCase, GsmsTestMixin):
         self.assertEqual(response.status_code, 200)
         self.assertIn('o_gsms_login_page', response.text)
 
-    def test_teacher_login_redirects_to_my_not_backend(self):
+    def test_teacher_role_login_still_redirects_to_gsms_portal(self):
+        # Từ 2026-08-29 (docs/giai-doan-12-teacher-backend-access.md):
+        # Teacher là Internal User nhưng đăng nhập chọn role=teacher vẫn
+        # vào Portal /gsms như cũ (không đổi hành vi mặc định sau login).
+        page = self.url_open('/web/login?role=teacher')
+        match = re.search(r'name="csrf_token" value="([^"]+)"', page.text)
+        response = self.url_open('/web/login', data={
+            'csrf_token': match.group(1) if match else '',
+            'login': self.teacher_user.login,
+            'password': self.teacher_user.login,
+            'redirect': '/web', 'role': 'teacher',
+        })
+        self.assertIn('/gsms', response.url)
+
+    def test_teacher_can_access_backend_directly(self):
+        # Teacher nay là Internal User (base.group_user) nên vào thẳng
+        # /web được, không còn bị redirect ra /my như trước.
         self.authenticate(self.teacher_user.login, self.teacher_user.login)
         response = self.url_open('/web')
-        self.assertIn('/my', response.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('/my', response.url)
 
     def test_teacher_home_dashboard_loads(self):
         self.authenticate(self.teacher_user.login, self.teacher_user.login)

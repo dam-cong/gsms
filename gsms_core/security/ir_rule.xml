@@ -476,5 +476,13 @@
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
+        <!-- ==================== res.partner (guardian, teacher scope) ==================== -->
+        <record id="rule_gsms_partner_teacher_guardian" model="ir.rule">
+            <field name="name">Partner: teacher edits guardians of own classes only</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('gsms_student_ids.enrollment_ids.class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+
     </data>
 </odoo>

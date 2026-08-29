@@ -1021,6 +1021,11 @@ msgid "Notifications enabled"
 msgstr "Đã bật thông báo"
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
+msgid "Open Management Interface"
+msgstr "Chuyển sang giao diện quản lý"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
 msgid "Other"
 msgstr "Khác"

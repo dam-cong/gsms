@@ -146,6 +146,74 @@
         </field>
     </record>
 
+    <record id="view_gsms_student_form_teacher" model="ir.ui.view">
+        <field name="name">gsms.student.form.teacher</field>
+        <field name="model">gsms.student</field>
+        <field name="inherit_id" ref="view_gsms_student_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">1</field>
+        <field name="group_ids" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+        <field name="arch" type="xml">
+            <field name="name" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="state" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="mshs" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="company_id" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="date_of_birth" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="gender" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="place_of_birth" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="identity_number" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="origin_parish" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="origin_sub_parish" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="origin_diocese" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="origin_address" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="referring_priest_name" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="referring_priest_phone" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="guardian_ids" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+            </field>
+            <xpath expr="//field[@name='guardian_ids']/list/field[@name='name']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='guardian_ids']/list/field[@name='relationship']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='guardian_ids']/list/field[@name='is_emergency_contact']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='guardian_ids']/list/field[@name='phone']" position="after">
+                <field name="email"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_gsms_student_search" model="ir.ui.view">
         <field name="name">gsms.student.search</field>
         <field name="model">gsms.student</field>
