@@ -444,3 +444,15 @@ ban đầu:
   cột (`category`/`user_id` trái, `assigned_user_id`/`company_id` phải —
   trước đó lệch cột vì `company_id` là field duy nhất bên phải và bị ẩn
   khi single-company).
+
+## 12. Gom tên "Feedback & Suggestions" → "Feedback" (2026-08-31)
+
+Theo yêu cầu người dùng, gom tên gọn còn **"Feedback"** trên mọi entry
+point UI (Portal + Admin). Sửa: `gsms_website_templates.xml` (nút hub
+Account, page title/breadcrumb/h1 trang list, breadcrumb detail),
+`gsms_student_portal_templates.xml` (nút hub Account Student/Parent),
+`gsms_core/views/gsms_menu_views.xml` (menu "Feedback") +
+`gsms_feedback_views.xml` (tên action), `hooks.py` + `i18n/vi.po`/`.pot`
+(term mới `Feedback` → `Phản ánh`; bỏ term cũ). Route `/gsms/feedback`
+và model `gsms.feedback` không đổi. Verify: `0 failed, 0 error(s) of
+333 tests`.

@@ -92,17 +92,31 @@ class TestGsmsWebsite(HttpCase, GsmsTestMixin):
 
     def test_teacher_role_login_still_redirects_to_gsms_portal(self):
         # Từ 2026-08-29 (docs/giai-doan-12-teacher-backend-access.md):
-        # Teacher là Internal User nhưng đăng nhập chọn role=teacher vẫn
+        # Teacher là Internal User nhưng đăng nhập chọn role=mobile vẫn
         # vào Portal /gsms như cũ (không đổi hành vi mặc định sau login).
-        page = self.url_open('/web/login?role=teacher')
+        page = self.url_open('/web/login?role=mobile')
         match = re.search(r'name="csrf_token" value="([^"]+)"', page.text)
         response = self.url_open('/web/login', data={
             'csrf_token': match.group(1) if match else '',
             'login': self.teacher_user.login,
             'password': self.teacher_user.login,
-            'redirect': '/web', 'role': 'teacher',
+            'redirect': '/web', 'role': 'mobile',
         })
         self.assertIn('/gsms', response.url)
+
+    def test_teacher_role_website_redirects_to_backend(self):
+        # Chọn role=website (Web Client) -> Teacher vào thẳng backend
+        # (redirect '/web' như base), không bị đẩy ra Portal /gsms.
+        page = self.url_open('/web/login?role=website')
+        match = re.search(r'name="csrf_token" value="([^"]+)"', page.text)
+        response = self.url_open('/web/login', data={
+            'csrf_token': match.group(1) if match else '',
+            'login': self.teacher_user.login,
+            'password': self.teacher_user.login,
+            'redirect': '/web', 'role': 'website',
+        })
+        self.assertIn('/web', response.url)
+        self.assertNotIn('/gsms', response.url)
 
     def test_teacher_can_access_backend_directly(self):
         # Teacher nay là Internal User (base.group_user) nên vào thẳng

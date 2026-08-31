@@ -253,10 +253,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_list
 msgid ""
 "<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
-"                <span>Feedback &amp; Suggestions</span>"
+"                <span>Feedback</span>"
 msgstr ""
 "<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
-"                <span>Góp ý &amp; Phản ánh</span>"
+"                <span>Phản ánh</span>"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
@@ -582,6 +582,11 @@ msgid "Choose your role to continue."
 msgstr "Chọn vai trò của bạn để tiếp tục."
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid "Parent / Student"
+msgstr "Phụ huynh / Học sinh"
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
 #: model_terms:ir.ui.view,arch_db:gsms_portal.layout
 #: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
@@ -718,8 +723,8 @@ msgstr "Khá"
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_detail
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_list
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
-msgid "Feedback &amp; Suggestions"
-msgstr "Góp ý &amp; Phản ánh"
+msgid "Feedback"
+msgstr "Phản ánh"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
@@ -1019,11 +1024,6 @@ msgstr "Thông báo"
 #: code:addons/gsms_portal/static/src/js/gsms_notification.js:0
 msgid "Notifications enabled"
 msgstr "Đã bật thông báo"
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
-msgid "Open Management Interface"
-msgstr "Chuyển sang giao diện quản lý"
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
@@ -1445,3 +1445,129 @@ msgstr "yếu"
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
 msgid "← Back to choose role"
 msgstr "← Quay lại chọn vai trò"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>Student Edit Requests</span>"
+msgstr "<span class=\\"o_gsms_breadcrumb_sep\\">/</span>\n                <span>Yêu cầu sửa hồ sơ</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "<span class=\"o_gsms_field_label\">Note</span>"
+msgstr "<span class=\\"o_gsms_field_label\\">Ghi chú</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "<span class=\"o_gsms_field_label\">Requested By</span>"
+msgstr "<span class=\\"o_gsms_field_label\\">Người yêu cầu</span>"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+msgid ""
+"<span class=\"o_gsms_list_item_main\">\n"
+"                        <span class=\"o_gsms_list_item_title\">Pending approval</span>\n"
+"                    </span>"
+msgstr "<span class=\\"o_gsms_list_item_main\\">\n                        <span class=\\"o_gsms_list_item_title\\">Chờ duyệt</span>\n                    </span>"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "A rejection reason is required."
+msgstr "Cần nhập lý do từ chối."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Approve"
+msgstr "Duyệt"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Diocese"
+msgstr "Giáo phận"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Edit Info"
+msgstr "Sửa thông tin"
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+msgid "No changes detected. Please update at least one field."
+msgstr "Không phát hiện thay đổi nào. Vui lòng cập nhật ít nhất 1 trường."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "No pending requests."
+msgstr "Không có yêu cầu nào đang chờ."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "No processed requests yet."
+msgstr "Chưa có yêu cầu nào được xử lý."
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Note"
+msgstr "Ghi chú"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Parish"
+msgstr "Giáo xứ"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Pending Requests"
+msgstr "Yêu cầu đang chờ"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Processed Requests"
+msgstr "Yêu cầu đã xử lý"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Reject"
+msgstr "Từ chối"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Rejection Reason"
+msgstr "Lý do từ chối"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Requests"
+msgstr "Yêu cầu"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Sacraments"
+msgstr "Bí tích"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+msgid "Student Edit Requests"
+msgstr "Yêu cầu sửa hồ sơ"
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Submit Request"
+msgstr "Gửi yêu cầu"

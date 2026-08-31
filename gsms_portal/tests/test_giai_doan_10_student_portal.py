@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 
+from odoo import http
 from odoo.tests import HttpCase, tagged
 
 from odoo.addons.gsms_core.tests.common import GsmsTestMixin
@@ -148,28 +149,30 @@ class TestGiaiDoan10StudentPortal(HttpCase, GsmsTestMixin):
     # ---------- Bước chọn vai trò + redirect sau đăng nhập ----------
 
     def test_login_student_role_redirects_to_student_portal(self):
-        resp = self._login_form('student', 'student_g10_p', 'student_g10_p')
+        resp = self._login_form('parent_student', 'student_g10_p', 'student_g10_p')
         # Redirect tới /student (portal student home).
         self.assertIn('/student', resp.url)
         self.assertIn('data-role="switch-child"', resp.text)
 
     def test_login_wrong_role_signals_mismatch(self):
-        # Tài khoản học sinh nhưng chọn vai trò Teacher -> role_mismatch và
-        # KHÔNG tự chuyển sang vai trò thật (session bị đăng xuất).
-        resp = self._login_form('teacher', 'student_g10_p', 'student_g10_p')
+        # Tài khoản học sinh nhưng chọn vai trò Website (Admin/Teacher) ->
+        # role_mismatch và KHÔNG tự chuyển sang vai trò thật (session bị
+        # đăng xuất).
+        resp = self._login_form('website', 'student_g10_p', 'student_g10_p')
         self.assertIn('role_mismatch', resp.url)
         # Session không được đăng nhập: truy cập /student phải văng về login.
         home = self.url_open('/student')
         self.assertIn('/web/login', home.url)
 
-    def test_login_admin_role_with_student_account_mismatch(self):
-        resp = self._login_form('admin', 'student_g10_p', 'student_g10_p')
+    def test_login_mobile_role_with_student_account_mismatch(self):
+        resp = self._login_form('mobile', 'student_g10_p', 'student_g10_p')
         self.assertIn('role_mismatch', resp.url)
 
     def test_login_page_shows_role_selector_when_no_role(self):
         page = self.url_open('/web/login')
         self.assertIn('Choose your role to continue.', page.text)
-        self.assertIn('/web/login?role=student', page.text)
+        self.assertIn('/web/login?role=website', page.text)
+        self.assertIn('/web/login?role=parent_student', page.text)
 
     # ---------- Student: chỉ thấy hồ sơ của mình ----------
 
@@ -246,3 +249,49 @@ class TestGiaiDoan10StudentPortal(HttpCase, GsmsTestMixin):
         self.authenticate(self.student_user.login, self.student_user.login)
         resp = self.url_open('/gsms/notifications')
         self.assertEqual(resp.status_code, 200)
+
+    # ---------- Tài khoản: hub + trang Info (giống Teacher) ----------
+
+    def test_account_hub_shows_menu_without_lang_form(self):
+        self.authenticate(self.parent_user.login, self.parent_user.login)
+        resp = self.url_open('/student/account')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('/student/account/info', resp.text)
+        self.assertIn('About Us', resp.text)
+        # Form sửa ngôn ngữ đã chuyển hết vào trang Info — không còn ở hub.
+        self.assertNotIn('name="lang"', resp.text)
+
+    def test_account_info_shows_form_for_student_and_parent(self):
+        for user in (self.student_user, self.parent_user):
+            with self.subTest(user=user.login):
+                self.authenticate(user.login, user.login)
+                resp = self.url_open('/student/account/info')
+                self.assertEqual(resp.status_code, 200)
+                self.assertIn('Full Name', resp.text)
+                self.assertIn('name="phone"', resp.text)
+                self.assertIn('name="email"', resp.text)
+                self.assertIn('name="lang"', resp.text)
+                self.assertIn(user.login, resp.text)
+
+    def test_account_info_updates_partner_and_lang(self):
+        self.authenticate(self.parent_user.login, self.parent_user.login)
+        resp = self.url_open('/student/account/info', data={
+            'name': 'Chị Phụ Huynh Mới',
+            'phone': '0900000111',
+            'email': 'me@example.com',
+            'lang': 'vi_VN',
+            'csrf_token': http.Request.csrf_token(self),
+        })
+        # Chỉ ghi res.partner của chính parent — không đụng gsms.student.
+        self.assertEqual(resp.status_code, 200)
+        self.parent_partner.invalidate_recordset()
+        self.assertEqual(self.parent_partner.name, 'Chị Phụ Huynh Mới')
+        self.assertEqual(self.parent_partner.phone, '0900000111')
+        self.assertEqual(self.parent_partner.email, 'me@example.com')
+        self.parent_user.invalidate_recordset()
+        self.assertEqual(self.parent_user.lang, 'vi_VN')
+
+    def test_teacher_cannot_access_student_account_info(self):
+        self.authenticate(self.teacher_user.login, self.teacher_user.login)
+        resp = self.url_open('/student/account/info')
+        self.assertEqual(resp.status_code, 404)

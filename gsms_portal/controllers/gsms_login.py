@@ -8,20 +8,25 @@ from odoo.http import request
 # chỉ là UX để rẽ lối vào (xem docs/giai-doan-10-portal-hoc-sinh-phu-huynh.
 # md mục 1/4), KHÔNG dùng để cấp quyền — xác thực vẫn hoàn toàn bằng tài
 # khoản Odoo chuẩn qua super().web_login().
+_ADMIN_TEACHER_GROUPS = (
+    'gsms_core.group_super_admin', 'gsms_core.group_school_admin',
+    'gsms_core.group_cha_xu', 'gsms_core.group_truong_xu_doan',
+    'gsms_core.group_teacher',
+)
+
+# Map vai trò người dùng chọn ở /web/login -> nhóm Odoo tương ứng. Gom 3
+# option (2026-08-31): Website = Admin + Teacher vào backend; Mobile = Admin
+# + Teacher vào Portal; Parent / Student gom Student + Parent.
 _ROLE_GROUPS = {
-    'admin': (
-        'gsms_core.group_super_admin', 'gsms_core.group_school_admin',
-        'gsms_core.group_cha_xu', 'gsms_core.group_truong_xu_doan',
-    ),
-    'teacher': ('gsms_core.group_teacher',),
-    'student': ('gsms_core.group_student',),
-    'parent': ('gsms_core.group_parent',),
+    'website': _ADMIN_TEACHER_GROUPS,
+    'mobile': _ADMIN_TEACHER_GROUPS,
+    'parent_student': ('gsms_core.group_student', 'gsms_core.group_parent'),
 }
 
-# Đích redirect sau khi login thành công và đúng vai trò. Admin giữ hành vi
+# Đích redirect sau khi login thành công và đúng vai trò. Website giữ hành vi
 # mặc định của Odoo (Internal User vào thẳng backend /odoo) — cố ý không có
 # trong map này.
-_ROLE_REDIRECT = {'teacher': '/gsms', 'student': '/student', 'parent': '/student'}
+_ROLE_REDIRECT = {'mobile': '/gsms', 'parent_student': '/student'}
 
 
 class GsmsLogin(Home):

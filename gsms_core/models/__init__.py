@@ -14,6 +14,7 @@ from . import gsms_attendance
 from . import gsms_grade
 from . import gsms_conduct
 from . import gsms_report_card
+from . import gsms_student_edit_request
 from . import gsms_notification
 from . import gsms_feedback
 from . import res_partner

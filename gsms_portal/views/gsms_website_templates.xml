@@ -367,6 +367,105 @@
                     </t>
                 </div>
             </div>
+            <!-- Pending student edit requests — Teacher/Trưởng xứ đoàn -->
+            <div t-if="request.env.user.has_group('gsms_core.group_teacher') or request.env.user.has_group('gsms_core.group_truong_xu_doan')"
+                 class="o_gsms_card">
+                <div class="o_gsms_card_header">
+                    <h1 class="o_gsms_card_title">Student Edit Requests</h1>
+                    <a href="/gsms/student-edit-requests" class="o_gsms_link">View all</a>
+                </div>
+                <div t-if="pending_edit_requests" class="o_gsms_list_item">
+                    <span class="o_gsms_list_item_main">
+                        <span class="o_gsms_list_item_title">Pending approval</span>
+                    </span>
+                    <span class="o_gsms_badge o_gsms_badge--submitted" t-esc="pending_edit_requests"/>
+                </div>
+                <div t-else="" class="o_gsms_empty">No pending requests.</div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Trang duyệt yêu cầu sửa hồ sơ (Teacher/Trưởng xứ đoàn) —
+         /gsms/student-edit-requests. Danh sách chờ duyệt + lịch sử đã
+         duyệt; Approve/Reject đều là POST + csrf. -->
+    <template id="gsms_portal.gsms_student_edit_requests"
+              name="GSMS Student Edit Requests">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <nav class="o_gsms_breadcrumb">
+                <a href="/gsms">Dashboard</a>
+                <span class="o_gsms_breadcrumb_sep">/</span>
+                <span>Student Edit Requests</span>
+            </nav>
+            <div t-if="error" class="o_gsms_form_error" t-esc="error"/>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title">Pending Requests</h1>
+                </div>
+                <div t-if="not pending" class="o_gsms_empty">No pending requests.</div>
+            </div>
+            <t t-foreach="pending" t-as="req">
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header">
+                        <h1 class="o_gsms_card_title" t-esc="req.student_id.name"/>
+                        <span class="o_gsms_badge o_gsms_badge--submitted" t-field="req.state"/>
+                    </div>
+                    <div class="o_gsms_student_section">
+                        <div t-if="req.requested_by_id" class="o_gsms_field_row">
+                            <span class="o_gsms_field_label">Requested By</span>
+                            <span class="o_gsms_field_value" t-esc="req.requested_by_id.name"/>
+                        </div>
+                        <div t-if="req.note" class="o_gsms_field_row">
+                            <span class="o_gsms_field_label">Note</span>
+                            <span class="o_gsms_field_value" t-esc="req.note"/>
+                        </div>
+                        <t t-foreach="req._changes_rows()" t-as="row">
+                            <div class="o_gsms_field_row">
+                                <span class="o_gsms_field_label" t-esc="row['label']"/>
+                                <span class="o_gsms_field_value">
+                                    <t t-esc="row['old']"/> → <t t-esc="row['new']"/>
+                                </span>
+                            </div>
+                        </t>
+                    </div>
+                    <form method="post" t-attf-action="/gsms/student-edit-requests/#{req.id}/approve"
+                          class="o_gsms_form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="o_gsms_btn o_gsms_btn_primary">
+                            Approve
+                        </button>
+                    </form>
+                    <form method="post" t-attf-action="/gsms/student-edit-requests/#{req.id}/reject"
+                          class="o_gsms_form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="o_gsms_form_group">
+                            <label t-attf-for="reject_feedback_#{req.id}">Rejection Reason</label>
+                            <input type="text" t-attf-id="reject_feedback_#{req.id}" name="feedback"
+                                   class="o_gsms_form_input" placeholder="Reason"/>
+                        </div>
+                        <button type="submit" class="o_gsms_btn o_gsms_btn_danger_outline">
+                            Reject
+                        </button>
+                    </form>
+                </div>
+            </t>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--center">
+                    <h1 class="o_gsms_card_title">Processed Requests</h1>
+                </div>
+                <div t-if="not done" class="o_gsms_empty">No processed requests yet.</div>
+                <div t-if="done" class="o_gsms_list_group">
+                    <t t-foreach="done" t-as="req">
+                        <div class="o_gsms_list_item">
+                            <span class="o_gsms_list_item_main">
+                                <span class="o_gsms_list_item_title" t-esc="req.student_id.name"/>
+                                <span class="o_gsms_list_item_sub" t-esc="req.create_date"/>
+                            </span>
+                            <span t-attf-class="o_gsms_badge o_gsms_badge--#{req.state}" t-field="req.state"/>
+                        </div>
+                    </t>
+                </div>
+            </div>
         </t>
     </template>
 
@@ -957,21 +1056,17 @@
                        href="/gsms/legal">
                         Copyright<i class="fa fa-copyright" t-translation="off"/>
                     </a>
-                    <!-- Giai đoạn 7' — "Feedback &amp; Suggestions": đặt cùng
+                    <!-- Giai đoạn 7' — "Feedback": đặt cùng
                          khu vực Info/Về chúng tôi/Bản quyền, trước Log out
                          (luôn cuối cùng). -->
                     <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
                        href="/gsms/feedback">
-                        Feedback &amp; Suggestions<i class="fa fa-comment" t-translation="off"/>
+                        Feedback<i class="fa fa-comment" t-translation="off"/>
                     </a>
-                    <!-- Chỉ Teacher/Admin (base.group_user) mới có backend Odoo
-                         (xem docs/giai-doan-12-teacher-backend-access.md) -
-                         Student/Parent (base.group_portal) không thấy nút này. -->
-                    <a t-if="request.env.user.has_group('base.group_user')"
-                       class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
-                       href="/odoo">
-                        Open Management Interface<i class="fa fa-desktop" t-translation="off"/>
-                    </a>
+                    <!-- 2026-08-31: bỏ nút "Open Management Interface" khỏi
+                         hub Account theo yêu cầu người dùng — Teacher/Admin
+                         muốn vào backend vẫn truy cập trực tiếp /odoo bằng
+                         URL (xem docs/giai-doan-12-teacher-backend-access.md). -->
                     <a class="o_gsms_btn o_gsms_btn_danger_outline o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
                        href="/web/session/logout?redirect=/web/login">
                         Log out<i class="fa fa-sign-out" t-translation="off"/>
@@ -1046,15 +1141,15 @@
          không lọc tay theo user_id. -->
     <template id="gsms_feedback_list" name="GSMS Feedback List">
         <t t-call="gsms_portal.layout">
-            <t t-set="page_title">Feedback &amp; Suggestions</t>
+            <t t-set="page_title">Feedback</t>
             <nav class="o_gsms_breadcrumb">
                 <a href="/gsms/account">Account</a>
                 <span class="o_gsms_breadcrumb_sep">/</span>
-                <span>Feedback &amp; Suggestions</span>
+                <span>Feedback</span>
             </nav>
             <div class="o_gsms_card">
                 <div class="o_gsms_card_header">
-                    <h1 class="o_gsms_card_title">Feedback &amp; Suggestions</h1>
+                    <h1 class="o_gsms_card_title">Feedback</h1>
                 </div>
                 <a href="/gsms/feedback/new"
                    class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg o_gsms_feedback_new_btn">
@@ -1089,7 +1184,7 @@
         <t t-call="gsms_portal.layout">
             <t t-set="page_title" t-value="feedback.subject"/>
             <nav class="o_gsms_breadcrumb">
-                <a href="/gsms/feedback">Feedback &amp; Suggestions</a>
+                <a href="/gsms/feedback">Feedback</a>
                 <span class="o_gsms_breadcrumb_sep">/</span>
                 <span t-esc="feedback.subject"/>
             </nav>

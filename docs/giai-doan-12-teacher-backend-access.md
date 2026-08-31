@@ -27,11 +27,12 @@ Phạm vi: **chỉ Teacher**. Student/Parent không đổi, vẫn Portal-only
 Quyết định kèm theo:
 - Giữ cả 2 kênh cho Teacher — Portal (điện thoại, điểm danh tap-to-save
   nhanh) + Backend (máy tính, thao tác nhiều/hàng loạt).
-- Đăng nhập vẫn mặc định vào Portal `/gsms` (không đổi
-  `_ROLE_REDIRECT` trong `gsms_login.py`) — không dùng User-Agent
-  sniffing để đoán thiết bị. Thêm 1 nút "Open Management Interface"
-  trong màn "Cá nhân" (`gsms_account_menu`) trỏ `/odoo`, chỉ hiện khi
-  `has_group('base.group_user')`.
+- Đăng nhập vẫn mặc định vào Portal `/gsms` (không đổi đường đi ở
+  `gsms_login.py` — từ 2026-08-31 role `teacher` đổi thành `mobile`, xem
+  `docs/giai-doan-10-portal-hoc-sinh-phu-huynh.md` mục 4.1) — không dùng
+  User-Agent sniffing để đoán thiết bị. Thêm 1 nút "Open Management
+  Interface" trong màn "Cá nhân" (`gsms_account_menu`) trỏ `/odoo`, chỉ
+  hiện khi `has_group('base.group_user')`.
 - Chấp nhận rủi ro multi-company của `res.partner` (1 guardian có thể
   dùng chung cho học sinh nhiều trường nếu dữ liệu trùng) — không thêm
   ràng buộc kỹ thuật.
@@ -165,12 +166,17 @@ này nằm ngoài phạm vi sửa code của `gsms_core`/`gsms_portal`.
 
 ### 2.5 Đăng nhập & điều hướng
 
-`gsms_portal/controllers/gsms_login.py`: không đổi — `role=teacher` vẫn
-redirect `/gsms`. Thêm nút "Open Management Interface" (`href="/odoo"`,
+`gsms_portal/controllers/gsms_login.py`: không đổi — từ 2026-08-31
+`role=mobile` (thay cho `role=teacher`, xem mục 1 ở trên) vẫn redirect
+`/gsms`. Từng thêm nút "Open Management Interface" (`href="/odoo"`,
 `t-if="request.env.user.has_group('base.group_user')"`) vào template
 `gsms_account_menu` (`gsms_website_templates.xml`), giữa "Feedback &
 Suggestions" và "Log out". Chuỗi nguồn tiếng Anh + bản dịch
 `i18n/vi.po` ("Chuyển sang giao diện quản lý").
+> **Cập nhật 2026-08-31 (yêu cầu người dùng):** đã **xóa bỏ** nút này khỏi
+> hub Account `/gsms/account`. Teacher/Admin có `base.group_user` vẫn vào
+> backend được bằng cách truy cập trực tiếp `/odoo` bằng URL (không cần
+> nút). Verified: `0 failed, 0 error(s) of 333 tests`.
 
 ## 3. Kiểm thử
 

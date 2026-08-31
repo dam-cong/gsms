@@ -87,7 +87,7 @@
     </record>
 
     <record id="action_gsms_feedback" model="ir.actions.act_window">
-        <field name="name">Feedback &amp; Suggestions</field>
+        <field name="name">Feedback</field>
         <field name="res_model">gsms.feedback</field>
         <field name="view_mode">list,form</field>
     </record>

@@ -111,6 +111,12 @@ access_gsms_report_card_truong_xu_doan,gsms.report.card.truong_xu_doan,model_gsm
 access_gsms_report_card_teacher,gsms.report.card.teacher,model_gsms_report_card,gsms_core.group_teacher,1,1,1,0
 access_gsms_report_card_student,gsms.report.card.student,model_gsms_report_card,gsms_core.group_student,1,0,0,0
 access_gsms_report_card_parent,gsms.report.card.parent,model_gsms_report_card,gsms_core.group_parent,1,0,0,0
+access_gsms_student_edit_request_super_admin,gsms.student.edit.request.super_admin,model_gsms_student_edit_request,gsms_core.group_super_admin,1,1,1,1
+access_gsms_student_edit_request_school_admin,gsms.student.edit.request.school_admin,model_gsms_student_edit_request,gsms_core.group_school_admin,1,0,0,0
+access_gsms_student_edit_request_cha_xu,gsms.student.edit.request.cha_xu,model_gsms_student_edit_request,gsms_core.group_cha_xu,1,0,0,0
+access_gsms_student_edit_request_truong_xu_doan,gsms.student.edit.request.truong_xu_doan,model_gsms_student_edit_request,gsms_core.group_truong_xu_doan,1,1,0,0
+access_gsms_student_edit_request_teacher,gsms.student.edit.request.teacher,model_gsms_student_edit_request,gsms_core.group_teacher,1,1,0,0
+access_gsms_student_edit_request_parent,gsms.student.edit.request.parent,model_gsms_student_edit_request,gsms_core.group_parent,1,0,1,0
 access_gsms_notification_super_admin,gsms.notification.super_admin,model_gsms_notification,gsms_core.group_super_admin,1,1,1,1
 access_gsms_notification_school_admin,gsms.notification.school_admin,model_gsms_notification,gsms_core.group_school_admin,1,1,1,1
 access_gsms_notification_cha_xu,gsms.notification.cha_xu,model_gsms_notification,gsms_core.group_cha_xu,1,1,1,1

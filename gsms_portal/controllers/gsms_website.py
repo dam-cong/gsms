@@ -2,7 +2,7 @@
 import base64
 import json
 import os
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 
 from markupsafe import Markup, escape
 from odoo import _, fields, http
@@ -30,14 +30,95 @@ class GsmsWebsite(GsmsPortalTermMixin, http.Controller):
         dashboard_data = self._compute_dashboard_stats(classes, students, today)
         dashboard_data_json = json.dumps(dashboard_data)
 
+        # Yêu cầu sửa hồ sơ đang chờ duyệt — chỉ Teacher/Trưởng xứ đoàn
+        # (search_count bị ir.rule thu hẹp theo scope của user đang xem).
+        pending_edit_requests = 0
+        if self._is_edit_request_approver():
+            pending_edit_requests = request.env['gsms.student.edit.request'].search_count([
+                ('state', '=', 'submitted'),
+            ])
+
         return request.render('gsms_portal.gsms_home', {
             'classes': classes,
             'student_count': len(students),
             'today_instances': today_instances,
             'dashboard_data_json': Markup(dashboard_data_json),
             'dashboard_data': dashboard_data,
+            'pending_edit_requests': pending_edit_requests,
             'active_nav': 'home',
         })
+
+    # ====================================================================
+    # Duyệt yêu cầu sửa hồ sơ thiếu nhi (Giai đoạn 12'):
+    # Teacher (đúng lớp theo ir.rule) + Trưởng xứ đoàn (toàn công ty).
+    # ====================================================================
+
+    def _is_edit_request_approver(self):
+        user = request.env.user
+        return (user.has_group('gsms_core.group_truong_xu_doan')
+                or user.has_group('gsms_core.group_teacher'))
+
+    @http.route('/gsms/student-edit-requests', type='http', auth='user',
+                website=True, sitemap=False)
+    def student_edit_requests(self, **kwargs):
+        if not self._is_edit_request_approver():
+            return request.not_found()
+        pending = request.env['gsms.student.edit.request'].search([
+            ('state', '=', 'submitted'),
+        ])
+        # done cũ nhất giới hạn 50 để tránh trang quá dài (yêu cầu cũ có
+        # thể rất nhiều theo thời gian).
+        done = request.env['gsms.student.edit.request'].search(
+            [('state', 'in', ('approved', 'rejected'))], limit=50,
+        )
+        return request.render('gsms_portal.gsms_student_edit_requests', {
+            'pending': pending,
+            'done': done,
+            'error': kwargs.get('error'),
+            'active_nav': 'home',
+        })
+
+    @http.route('/gsms/student-edit-requests/<int:request_id>/approve',
+                type='http', auth='user', website=True,
+                sitemap=False, methods=['POST'], csrf=True)
+    def student_edit_request_approve(self, request_id, **kwargs):
+        if not self._is_edit_request_approver():
+            return request.not_found()
+        req = request.env['gsms.student.edit.request'].search(
+            [('id', '=', request_id)]
+        )
+        if req:
+            try:
+                req.action_approve()
+            except (UserError, AccessError) as error:
+                return request.redirect(
+                    '/gsms/student-edit-requests?%s' % urlencode({'error': str(error)})
+                )
+        return request.redirect('/gsms/student-edit-requests')
+
+    @http.route('/gsms/student-edit-requests/<int:request_id>/reject',
+                type='http', auth='user', website=True,
+                sitemap=False, methods=['POST'], csrf=True)
+    def student_edit_request_reject(self, request_id, feedback=None, **kwargs):
+        if not self._is_edit_request_approver():
+            return request.not_found()
+        req = request.env['gsms.student.edit.request'].search(
+            [('id', '=', request_id)]
+        )
+        if not req:
+            return request.redirect('/gsms/student-edit-requests')
+        fb = (feedback or '').strip() if isinstance(feedback, str) else ''
+        if not fb:
+            return request.redirect('/gsms/student-edit-requests?%s' % urlencode({
+                'error': _('A rejection reason is required.'),
+            }))
+        try:
+            req.action_reject(feedback=fb)
+        except (UserError, AccessError) as error:
+            return request.redirect(
+                '/gsms/student-edit-requests?%s' % urlencode({'error': str(error)})
+            )
+        return request.redirect('/gsms/student-edit-requests')
 
     @http.route('/gsms/lang/<string:lang_code>', type='http', auth='user',
                 website=True, sitemap=False)

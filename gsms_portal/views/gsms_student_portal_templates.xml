@@ -55,22 +55,37 @@
                        href="/student?reset=1" data-role="switch-child">Switch</a>
                 </div>
             </div>
-            <div class="o_gsms_grid_2">
-                <a class="o_gsms_card o_gsms_card--tile" href="/student/schedule">
-                    <span class="o_gsms_tile_icon"><i class="fa fa-calendar"/></span>
-                    <span class="o_gsms_tile_label">Schedule</span>
+            <div class="o_gsms_list_group">
+                <a t-if="request.env.user.has_group('gsms_core.group_parent')"
+                   class="o_gsms_list_item o_gsms_list_item--link" href="/student/profile/edit">
+                    <span class="o_gsms_list_item_main">
+                        <span class="o_gsms_list_item_title"><i class="fa fa-pencil" t-translation="off"/> Edit Info</span>
+                    </span>
+                    <i class="fa fa-chevron-right o_gsms_list_item_chevron" t-translation="off"/>
                 </a>
-                <a class="o_gsms_card o_gsms_card--tile" href="/student/attendance">
-                    <span class="o_gsms_tile_icon"><i class="fa fa-check-square-o"/></span>
-                    <span class="o_gsms_tile_label">Attendance</span>
+                <a class="o_gsms_list_item o_gsms_list_item--link" href="/student/schedule">
+                    <span class="o_gsms_list_item_main">
+                        <span class="o_gsms_list_item_title"><i class="fa fa-calendar" t-translation="off"/> Schedule</span>
+                    </span>
+                    <i class="fa fa-chevron-right o_gsms_list_item_chevron" t-translation="off"/>
                 </a>
-                <a class="o_gsms_card o_gsms_card--tile" href="/student/grades">
-                    <span class="o_gsms_tile_icon"><i class="fa fa-star"/></span>
-                    <span class="o_gsms_tile_label">Grades</span>
+                <a class="o_gsms_list_item o_gsms_list_item--link" href="/student/attendance">
+                    <span class="o_gsms_list_item_main">
+                        <span class="o_gsms_list_item_title"><i class="fa fa-check-square-o" t-translation="off"/> Attendance</span>
+                    </span>
+                    <i class="fa fa-chevron-right o_gsms_list_item_chevron" t-translation="off"/>
                 </a>
-                <a class="o_gsms_card o_gsms_card--tile" href="/student/report-card">
-                    <span class="o_gsms_tile_icon"><i class="fa fa-file-text-o"/></span>
-                    <span class="o_gsms_tile_label">Report Card</span>
+                <a class="o_gsms_list_item o_gsms_list_item--link" href="/student/grades">
+                    <span class="o_gsms_list_item_main">
+                        <span class="o_gsms_list_item_title"><i class="fa fa-star" t-translation="off"/> Grades</span>
+                    </span>
+                    <i class="fa fa-chevron-right o_gsms_list_item_chevron" t-translation="off"/>
+                </a>
+                <a class="o_gsms_list_item o_gsms_list_item--link" href="/student/report-card">
+                    <span class="o_gsms_list_item_main">
+                        <span class="o_gsms_list_item_title"><i class="fa fa-file-text-o" t-translation="off"/> Report Card</span>
+                    </span>
+                    <i class="fa fa-chevron-right o_gsms_list_item_chevron" t-translation="off"/>
                 </a>
             </div>
         </t>
@@ -300,38 +315,24 @@
         </t>
     </template>
 
-    <!-- Tài khoản Student/Phụ huynh — /student/account. Đổi ngôn ngữ/
-         avatar trên res.users (không ghi gsms.student) + link/đăng xuất. -->
+    <!-- Tài khoản Student/Phụ huynh — /student/account. Hub giống Teacher
+         (gsms_account_menu): avatar + tên + menu Info/About/Copyright/
+         Feedback/Log out. Việc sửa thông tin/ngôn ngữ/avatar chuyển hết vào
+         trang Info (/student/account/info) — xem template phía dưới. -->
     <template id="gsms_portal.student_account" name="GSMS Student Portal - Account">
         <t t-call="gsms_portal.layout">
             <t t-set="page_title" t-value="page_title"/>
             <div class="o_gsms_card o_gsms_account_card">
-                <form method="post" action="/student/account" enctype="multipart/form-data"
-                      class="o_gsms_form o_gsms_account_form">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <label class="o_gsms_avatar_upload">
-                        <img class="o_gsms_avatar o_gsms_avatar--lg"
-                             t-attf-src="/web/image/res.users/#{request.env.user.id}/image_256"/>
-                        <span class="o_gsms_avatar_edit_badge"><i class="fa fa-camera"/></span>
-                        <input type="file" name="avatar" accept="image/*" class="o_gsms_avatar_input"/>
-                    </label>
+                <div class="o_gsms_account_profile">
+                    <img class="o_gsms_avatar o_gsms_avatar--lg"
+                         t-attf-src="/web/image/res.users/#{request.env.user.id}/image_256"/>
                     <span class="o_gsms_account_profile_name" t-esc="request.env.user.name"/>
-                    <div class="o_gsms_form_group">
-                        <label>Language</label>
-                        <select name="lang" class="o_gsms_form_input">
-                            <option t-foreach="langs" t-as="lang_option"
-                                    t-att-value="lang_option.code"
-                                    t-att-selected="'selected' if lang_option.code == request.env.user.lang else None"
-                                    t-esc="lang_option.name"/>
-                        </select>
-                    </div>
-                    <div class="o_gsms_btn_row">
-                        <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_icon_end o_gsms_btn_lg">
-                            Save<i class="fa fa-save" t-translation="off"/>
-                        </button>
-                    </div>
-                </form>
+                </div>
                 <div class="o_gsms_list_group o_gsms_account_menu">
+                    <a class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/student/account/info">
+                        Info<i class="fa fa-user" t-translation="off"/>
+                    </a>
                     <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
                        href="/gsms/about">
                         About Us<i class="fa fa-info-circle" t-translation="off"/>
@@ -342,12 +343,187 @@
                     </a>
                     <a class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
                        href="/gsms/feedback">
-                        Feedback &amp; Suggestions<i class="fa fa-comment" t-translation="off"/>
+                        Feedback<i class="fa fa-comment" t-translation="off"/>
                     </a>
                     <a class="o_gsms_btn o_gsms_btn_danger_outline o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
                        href="/web/session/logout?redirect=/web/login">
                         Log out<i class="fa fa-sign-out" t-translation="off"/>
                     </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Trang Info Student/Phụ huynh — /student/account/info. Form sửa
+         tên/SĐT/email/ngôn ngữ/avatar, cấu trúc + label y hệt trang Info
+         Teacher (gsms_account) nên tự dịch giống hệt qua vi.po. Không ghi
+         gsms.student — chỉ ghi vào res.partner của chính user đang đăng
+         nhập (với Parent chính là guardian). -->
+    <template id="gsms_portal.student_account_info" name="GSMS Student Portal - Account Info">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card o_gsms_account_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/student/account" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Info</h1>
+                </div>
+                <form id="student_account_form" method="post" action="/student/account/info"
+                      enctype="multipart/form-data" class="o_gsms_form o_gsms_account_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="o_gsms_avatar_upload">
+                        <img class="o_gsms_avatar o_gsms_avatar--lg"
+                             t-attf-src="/web/image/res.users/#{request.env.user.id}/image_256"/>
+                        <span class="o_gsms_avatar_edit_badge"><i class="fa fa-camera"/></span>
+                        <input type="file" name="avatar" accept="image/*" class="o_gsms_avatar_input"/>
+                    </label>
+                    <div class="o_gsms_form_group">
+                        <label for="student_acc_name">Full Name</label>
+                        <input type="text" id="student_acc_name" name="name" class="o_gsms_form_input"
+                               t-att-value="request.env.user.partner_id.name"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="student_acc_phone">Phone</label>
+                        <input type="text" id="student_acc_phone" name="phone" class="o_gsms_form_input"
+                               t-att-value="request.env.user.partner_id.phone or ''"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="student_acc_email">Email</label>
+                        <input type="email" id="student_acc_email" name="email" class="o_gsms_form_input"
+                               t-att-value="request.env.user.partner_id.email or ''"/>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label for="student_acc_lang">Language</label>
+                        <select id="student_acc_lang" name="lang" class="o_gsms_form_input">
+                            <option t-foreach="langs" t-as="lang_option"
+                                    t-att-value="lang_option.code"
+                                    t-att-selected="'selected' if lang_option.code == request.env.user.lang else None"
+                                    t-esc="lang_option.name"/>
+                        </select>
+                    </div>
+                    <div class="o_gsms_form_group">
+                        <label>Login</label>
+                        <div class="o_gsms_form_static" t-esc="request.env.user.login"/>
+                    </div>
+                </form>
+                <div class="o_gsms_btn_row">
+                    <button type="submit" form="student_account_form"
+                            class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_icon_end o_gsms_btn_lg">
+                        Save<i class="fa fa-save" t-translation="off"/>
+                    </button>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Trang đề xuất sửa hồ sơ (phụ huynh, chỉ group_parent) —
+         /student/profile/edit. Form nhồi sẵn giá trị hiện tại; POST tạo
+         gsms.student.edit.request (chỉ diff mới được tạo), chờ GLV/Trưởng
+         xứ đoàn duyệt. Nếu form_error (validate/model reject) render lại form
+         kèm thông báo, user không mất dữ liệu đã nhập. -->
+    <template id="gsms_portal.student_profile_edit" name="GSMS Student Portal - Profile Edit (Parent)">
+        <t t-call="gsms_portal.layout">
+            <t t-set="page_title" t-value="page_title"/>
+            <div class="o_gsms_card">
+                <div class="o_gsms_card_header o_gsms_card_header--back">
+                    <a href="/student" class="o_gsms_back_btn" aria-label="Back">
+                        <i class="fa fa-arrow-left"/>
+                    </a>
+                    <h1 class="o_gsms_card_title">Edit Info</h1>
+                </div>
+                <div class="o_gsms_student_head">
+                    <span class="o_gsms_avatar o_gsms_avatar--lg o_gsms_avatar--initials"
+                          t-att-title="student.name" t-esc="student.name[:1].upper()"/>
+                    <div class="o_gsms_student_head_meta">
+                        <h1 class="o_gsms_student_name" t-esc="student.name"/>
+                        <span class="o_gsms_student_sub" t-esc="student.mshs"/>
+                    </div>
+                </div>
+                <div t-if="form_error" class="o_gsms_form_error" t-esc="form_error"/>
+                <form id="student_profile_edit_form" method="post" action="/student/profile/edit"
+                      class="o_gsms_form o_gsms_account_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <t t-foreach="rows" t-as="row">
+                        <div class="o_gsms_form_group">
+                            <label t-attf-for="spe_#{row['key']}" t-esc="row['label']"/>
+                            <input t-if="row['type'] == 'text' or row['type'] == 'date'"
+                                   t-attf-type="#{row['type']}" t-attf-id="spe_#{row['key']}"
+                                   t-attf-name="#{row['key']}" class="o_gsms_form_input"
+                                   t-att-value="row['value']"/>
+                            <textarea t-elif="row['type'] == 'textarea'" t-attf-id="spe_#{row['key']}"
+                                      t-attf-name="#{row['key']}" class="o_gsms_form_input"
+                                      t-esc="row['value']"/>
+                            <select t-elif="row['type'] == 'select'" t-attf-id="spe_#{row['key']}"
+                                    t-attf-name="#{row['key']}" class="o_gsms_form_input">
+                                <option t-foreach="row['options']" t-as="opt"
+                                        t-att-value="opt[0]"
+                                        t-att-selected="'selected' if opt[0] == row['value'] else None"
+                                        t-esc="opt[1]"/>
+                            </select>
+                        </div>
+                    </t>
+                    <h2 class="o_gsms_section_title">Sacraments</h2>
+                    <t t-foreach="sac_rows" t-as="sac">
+                        <h3 class="o_gsms_student_sub" t-esc="sac['label']"/>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="o_gsms_form_group">
+                                    <label t-attf-for="spe_sac_state_#{sac['type']}">State</label>
+                                    <select t-attf-id="spe_sac_state_#{sac['type']}"
+                                            t-attf-name="sac__#{sac['type']}__state" class="o_gsms_form_input">
+                                        <option t-foreach="sac['state_options']" t-as="opt"
+                                                t-att-value="opt[0]"
+                                                t-att-selected="'selected' if opt[0] == sac['state'] else None"
+                                                t-esc="opt[1]"/>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="o_gsms_form_group">
+                                    <label t-attf-for="spe_sac_date_#{sac['type']}">Date</label>
+                                    <input type="date" t-attf-id="spe_sac_date_#{sac['type']}"
+                                           t-attf-name="sac__#{sac['type']}__date" class="o_gsms_form_input"
+                                           t-att-value="sac['date']"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="o_gsms_form_group">
+                                    <label t-attf-for="spe_sac_parish_#{sac['type']}">Parish</label>
+                                    <input type="text" t-attf-id="spe_sac_parish_#{sac['type']}"
+                                           t-attf-name="sac__#{sac['type']}__parish" class="o_gsms_form_input"
+                                           t-att-value="sac['parish']"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="o_gsms_form_group">
+                                    <label t-attf-for="spe_sac_diocese_#{sac['type']}">Diocese</label>
+                                    <input type="text" t-attf-id="spe_sac_diocese_#{sac['type']}"
+                                           t-attf-name="sac__#{sac['type']}__diocese" class="o_gsms_form_input"
+                                           t-att-value="sac['diocese']"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                    <div class="o_gsms_form_group">
+                        <label for="spe_note">Note</label>
+                        <textarea id="spe_note" name="note" class="o_gsms_form_input" t-esc="note"/>
+                    </div>
+                </form>
+                <div class="o_gsms_btn_row">
+                    <button type="submit" form="student_profile_edit_form"
+                            class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_icon_end o_gsms_btn_lg">
+                        Submit Request<i class="fa fa-paper-plane" t-translation="off"/>
+                    </button>
+                </div>
+                <div t-if="requests" class="o_gsms_student_section">
+                    <h2 class="o_gsms_section_title">Requests</h2>
+                    <t t-foreach="requests" t-as="req">
+                        <div class="o_gsms_field_row">
+                            <span class="o_gsms_field_label" t-esc="req.create_date"/>
+                            <span t-attf-class="o_gsms_badge o_gsms_badge--#{req.state}" t-field="req.state"/>
+                        </div>
+                    </t>
                 </div>
             </div>
         </t>

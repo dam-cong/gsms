@@ -424,6 +424,32 @@
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
+        <!-- ==================== gsms.student.edit.request ==================== -->
+        <record id="rule_gsms_student_edit_request_management" model="ir.rule">
+            <field name="name">Student Edit Request: management roles see own company</field>
+            <field name="model_id" ref="model_gsms_student_edit_request"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+        </record>
+        <record id="rule_gsms_student_edit_request_teacher" model="ir.rule">
+            <field name="name">Student Edit Request: teacher sees own classes' students</field>
+            <field name="model_id" ref="model_gsms_student_edit_request"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('student_id.enrollment_ids.class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_gsms_student_edit_request_parent" model="ir.rule">
+            <field name="name">Student Edit Request: parent sees own children's requests</field>
+            <field name="model_id" ref="model_gsms_student_edit_request"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_parent'))]"/>
+            <field name="domain_force">[('student_id.guardian_ids', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_gsms_student_edit_request_super_admin" model="ir.rule">
+            <field name="name">Student Edit Request: Super Admin sees all</field>
+            <field name="model_id" ref="model_gsms_student_edit_request"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_super_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
         <!-- ==================== gsms.notification ==================== -->
         <record id="rule_gsms_notification_management" model="ir.rule">
             <field name="name">Notification: management roles see own company</field>

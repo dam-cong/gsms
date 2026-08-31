@@ -5,6 +5,9 @@ from odoo import _, fields, http
 from odoo.http import request
 
 from .gsms_common import GsmsPortalTermMixin
+from odoo.addons.gsms_core.models.gsms_student_edit_request import (
+    PRESENTATION_FIELDS,
+)
 
 
 class GsmsStudentPortal(GsmsPortalTermMixin, http.Controller):
@@ -99,7 +102,143 @@ class GsmsStudentPortal(GsmsPortalTermMixin, http.Controller):
         })
 
     # ====================================================================
-    # Tài khoản (đổi ngôn ngữ/avatar trên res.users, không ghi gsms.student)
+    # Sửa hồ sơ (đề xuất của phụ huynh, chờ GLV/Trưởng xứ đoàn duyệt).
+    # Chỉ group_parent (thiếu nhi chỉ xem hồ sơ qua /student/profile).
+    # Form nhồi sẵn giá trị hiện tại; POST build requested_changes = diff
+    # giữa giá trị gửi lên và giá trị hiện tại (không nhận giá trị rỗng —
+    # không cho "xoá rỗng" field), sau đó tạo gsms.student.edit.request.
+    # Bảo mật đầu vào do model _validate_requested_changes() đảm nhận.
+    # ====================================================================
+
+    def _render_student_profile_edit(self, student, form_error=None, note=''):
+        rows = []
+        sac_rows = []
+        # fields_get() trả field_description đã dịch theo lang hiện tại;
+        # f.string (thuộc tính field) luôn là chuỗi nguồn tiếng Anh, không
+        # bao giờ dịch — không dùng để hiển thị nhãn field động.
+        field_labels = student.fields_get(list(PRESENTATION_FIELDS))
+        for field in PRESENTATION_FIELDS:
+            f = student._fields[field]
+            row = {'key': field, 'label': field_labels[field]['string']}
+            if f.type == 'date':
+                row['type'] = 'date'
+                row['value'] = fields.Date.to_string(student[field]) if student[field] else ''
+            elif f.type == 'selection':
+                row['type'] = 'select'
+                row['value'] = student[field] or ''
+                row['options'] = f._description_selection(request.env)
+            elif f.type == 'text':
+                row['type'] = 'textarea'
+                row['value'] = student[field] or ''
+            else:
+                row['type'] = 'text'
+                row['value'] = student[field] or ''
+            rows.append(row)
+        sac_labels = dict(
+            student.sacrament_ids._fields['sacrament_type']._description_selection(request.env),
+        )
+        state_options = student.sacrament_ids._fields['state']._description_selection(request.env)
+        for line in student.sacrament_ids:
+            sac_rows.append({
+                'type': line.sacrament_type,
+                'label': sac_labels.get(line.sacrament_type, line.sacrament_type),
+                'state': line.state or '',
+                'state_options': state_options,
+                'date': fields.Date.to_string(line.date) if line.date else '',
+                'parish': line.parish or '',
+                'diocese': line.diocese or '',
+            })
+        requests = request.env['gsms.student.edit.request'].search([
+            ('student_id', '=', student.id),
+        ])
+        return request.render('gsms_portal.student_profile_edit', {
+            'student': student,
+            'rows': rows,
+            'sac_rows': sac_rows,
+            'requests': requests,
+            'note': note,
+            'form_error': form_error,
+            'page_title': _('Edit Info'),
+            'active_nav': 'home',
+        })
+
+    def _collect_changes(self, student, params):
+        changes = {}
+        for field in PRESENTATION_FIELDS:
+            f = student._fields[field]
+            raw = params.get(field)
+            new = (raw.strip() if isinstance(raw, str) else '') or False
+            if not new:
+                continue
+            old = student[field] or False
+            if f.type == 'date':
+                if old and fields.Date.to_string(old) == new:
+                    continue
+            elif old == new:
+                continue
+            changes[field] = new
+        sac_changes = []
+        for line in student.sacrament_ids:
+            st = line.sacrament_type
+            entry = {}
+            for key in ('state', 'date', 'parish', 'diocese'):
+                raw = params.get('sac__%s__%s' % (st, key))
+                new = (raw.strip() if isinstance(raw, str) else '') or False
+                old = line[key] or False
+                if key == 'date' and old:
+                    old = fields.Date.to_string(old)
+                if new and new != old:
+                    entry[key] = new
+            if entry:
+                entry['sacrament_type'] = st
+                sac_changes.append(entry)
+        if sac_changes:
+            changes['sacraments'] = sac_changes
+        return changes
+
+    @http.route('/student/profile/edit', type='http', auth='user', website=True,
+                sitemap=False, methods=['GET'])
+    def profile_edit(self, student_id=None, **kwargs):
+        if not request.env.user.has_group('gsms_core.group_parent'):
+            return request.not_found()
+        student = self._get_current_student(student_id)
+        if not student:
+            return self._render_child_selector(_('Edit Info'))
+        return self._render_student_profile_edit(student)
+
+    @http.route('/student/profile/edit', type='http', auth='user', website=True,
+                sitemap=False, methods=['POST'], csrf=True)
+    def profile_edit_submit(self, student_id=None, note=None, **kwargs):
+        if not request.env.user.has_group('gsms_core.group_parent'):
+            return request.not_found()
+        student = self._get_current_student(student_id)
+        if not student:
+            return self._render_child_selector(_('Edit Info'))
+        changes = self._collect_changes(student, request.params)
+        if not changes:
+            return self._render_student_profile_edit(
+                student,
+                form_error=_('No changes detected. Please update at least one field.'),
+                note=note or '',
+            )
+        try:
+            request.env['gsms.student.edit.request'].create({
+                'student_id': student.id,
+                'requested_changes': changes,
+                'note': note or '',
+            })
+        except Exception as e:
+            # Giữ lại tab dang dở + thông báo lỗi validate từ model.
+            return self._render_student_profile_edit(
+                student, form_error='%s' % e, note=note or '',
+            )
+        return request.redirect('/student')
+
+    # ====================================================================
+    # Tài khoản — hub (giống Teacher) + trang Info sửa thông tin cá nhân.
+    # Không ghi gsms.student: user chỉ sửa hồ sơ của CHÍNH mình trên
+    # res.partner (với Parent chính là guardian) và lang/avatar trên
+    # res.users — pattern y hệt account_update Teacher.
     # ====================================================================
 
     @http.route('/student/account', type='http', auth='user', website=True,
@@ -107,30 +246,46 @@ class GsmsStudentPortal(GsmsPortalTermMixin, http.Controller):
     def account(self, **kwargs):
         if not self._is_student_parent():
             return request.not_found()
-        langs = request.env['res.lang'].search([('active', '=', True)])
         return request.render('gsms_portal.student_account', {
-            'langs': langs,
             'page_title': _('Account'),
             'active_nav': 'account',
         })
 
-    @http.route('/student/account', type='http', auth='user', website=True,
+    @http.route('/student/account/info', type='http', auth='user', website=True,
+                sitemap=False, methods=['GET'])
+    def account_info(self, **kwargs):
+        if not self._is_student_parent():
+            return request.not_found()
+        langs = request.env['res.lang'].search([('active', '=', True)])
+        return request.render('gsms_portal.student_account_info', {
+            'langs': langs,
+            'page_title': _('Info'),
+            'active_nav': 'account',
+        })
+
+    @http.route('/student/account/info', type='http', auth='user', website=True,
                 sitemap=False, methods=['POST'], csrf=True)
-    def account_update(self, lang=None, **kwargs):
+    def account_info_update(self, name=None, phone=None, email=None, lang=None, **kwargs):
         user = request.env.user
+        # Student/Parent chỉ cần write trên chính res.partner của user đang
+        # đăng nhập (Parent = guardian của mình) — sudo() vì portal user
+        # không có quyền write res.partner theo ACL (pattern Teacher).
+        partner = user.partner_id
+        partner.sudo().write({
+            'name': name or partner.name,
+            'phone': phone,
+            'email': email,
+        })
         lang_changed = bool(lang and lang != user.lang)
         if lang_changed:
-            # res.users tự sửa được giới hạn field; sudo() để ghi đúng
-            # ngôn ngữ/avatar của chính user đang đăng nhập (pattern đã
-            # dùng cho account_update Teacher).
             user.sudo().write({'lang': lang})
             self._apply_portal_lang(lang)
         avatar_file = request.httprequest.files.get('avatar')
         if avatar_file and avatar_file.filename:
             user.sudo().write({'image_1920': base64.b64encode(avatar_file.read())})
         if lang_changed:
-            return request.redirect(self._lang_prefixed_url('/student/account', lang))
-        return request.redirect('/student/account')
+            return request.redirect(self._lang_prefixed_url('/student/account/info', lang))
+        return request.redirect('/student/account/info')
 
     # ====================================================================
     # Lịch học & điểm danh
