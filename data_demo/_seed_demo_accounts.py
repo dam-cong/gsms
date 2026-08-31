@@ -10,7 +10,7 @@ hoặc seed tay; script này chỉ bổ sung phần còn thiếu của bộ demo
   cha_xu, truong_xu_doan.
   Portal (Website): 5 giáo lý viên chủ nhiệm, 2 học sinh, 2 phụ huynh.
 
-Mật khẩu demo dùng chung: demo12345 (admin giữ mặc định: admin).
+Mật khẩu demo dùng chung: 8888 (kể cả admin).
 Thông tin tài khoản đầy đủ ghi ở docs/account-demo.md.
 
 Idempotent: chạy lại được nhiều lần (tìm theo login, tạo mới nếu chưa có,
@@ -18,7 +18,7 @@ set lại mật khẩu cho đồng bộ nếu đã có).
 """
 company = env['res.company'].browse(1)
 
-DEMO_PASSWORD = 'demo12345'
+DEMO_PASSWORD = '8888'
 
 
 def get_group(xml_id):
@@ -113,7 +113,7 @@ for login, parent_name, student_names, relationship in parent_accounts:
 # Reset mật khẩu admin về mặc định để trùng với docs/account-demo.md
 admin = env['res.users'].search([('login', '=', 'admin')], limit=1)
 if admin:
-    admin.password = 'admin'
+    admin.password = DEMO_PASSWORD
 
 env.cr.commit()
 

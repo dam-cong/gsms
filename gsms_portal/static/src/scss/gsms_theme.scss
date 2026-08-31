@@ -1464,18 +1464,22 @@
 
 // ============================================================
 // Giai đoạn 10' — Chọn vai trò trước đăng nhập (/web/login)
-// Bước chọn vai trò hiện trong card login trước khi hiện form — 4 nút
-// vai trò xếp dọc, tái dùng .o_gsms_btn làm nền (không tạo style mới
+// Bước chọn vai trò hiện trong card login trước khi hiện form — 3 nút
+// vai trò xếp 2 dòng, tái dùng .o_gsms_btn làm nền (không tạo style mới
 // cho toàn bộ login page).
 // ============================================================
 
-// 4 nút vai trò xếp 2 cột (Admin−Teacher / Student−Parent) để giảm chiều
-// cao vùng chọn vai trò so với xếp dọc 4 hàng cũ — tái dùng .o_gsms_btn làm
-// nền, KHÔNG đụng .o_gsms_btn_stack (dùng chung cho chat G8).
+// 3 nút vai trò xếp 2 cột (Website / Mobile) dòng 1, nút Parent-Student
+// full-width chiếm trọn dòng 2 — tái dùng .o_gsms_btn làm nền, KHÔNG đụng
+// .o_gsms_btn_stack (dùng chung cho chat G8).
 .o_gsms_login_role_grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
+}
+
+.o_gsms_login_role_btn_wide {
+    grid-column: 1 / -1;
 }
 
 .o_gsms_login_role_btn {

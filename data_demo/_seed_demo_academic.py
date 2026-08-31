@@ -143,6 +143,12 @@ for klass in classes:
     for enrollment in klass.enrollment_ids:
         student = enrollment.student_id
         card = ReportCard.get_or_create(student.id, klass.id, year.id)
+        if card.state != 'draft':
+            # Idempotent: card đã xử lý ở lần chạy trước thì giữ nguyên
+            # (approved/submitted là trạng thái khoá không được ghi đè).
+            card._recompute_academic_rank()
+            i += 1
+            continue
         bucket = i % 5  # 0-1 approved, 2 submitted gần đây, 3 submitted lâu, 4 draft
         if bucket in (0, 1):
             submitted = now - timedelta(days=random.randint(8, 20))

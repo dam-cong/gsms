@@ -4,16 +4,47 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20260803\n"
+"Project-Id-Version: Odoo Server 19.0-20260817\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-24 15:52+0000\n"
-"PO-Revision-Date: 2026-08-24 15:52+0000\n"
+"POT-Creation-Date: 2026-08-31 06:53+0000\n"
+"PO-Revision-Date: 2026-08-31 06:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "%s cannot be empty."
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_kanban
+msgid "<i class=\"fa fa-check-square-o me-1\" title=\"Attendance\"/>"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_kanban
+msgid "<i class=\"fa fa-graduation-cap me-1\" title=\"Classes\"/>"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_kanban
+msgid "<i class=\"fa fa-user me-1\" title=\"Teachers\"/>"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_kanban
+msgid "<i class=\"fa fa-users me-1\" title=\"Guardians\"/>"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_kanban
+msgid "<i class=\"fa fa-users me-1\" title=\"Students\"/>"
+msgstr ""
 
 #. module: gsms_core
 #: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
@@ -46,8 +77,20 @@ msgid "<strong>Student:</strong>"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "A rejection reason (feedback) is required."
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.constraint,message:gsms_core.constraint_gsms_session_instance_session_date_uniq
 msgid "A session instance already exists for this session on this date."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "A student edit request cannot be modified after submission."
 msgstr ""
 
 #. module: gsms_core
@@ -77,6 +120,17 @@ msgstr ""
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_attendance__state__absent
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
 msgid "Absent"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_dashboard.py:0
+msgid "Absent %(count)s times"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_feedback__category__academic
+msgid "Academic"
 msgstr ""
 
 #. module: gsms_core
@@ -117,10 +171,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_needaction
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_needaction
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_needaction
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_needaction
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_needaction
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_needaction
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_needaction
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_needaction
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_needaction
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_needaction
 msgid "Action Needed"
 msgstr ""
@@ -138,6 +194,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__active
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__active
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__active
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__active
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__active
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__active
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__active
@@ -150,22 +207,30 @@ msgid "Active"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__activity_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__activity_ids
 msgid "Activities"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__activity_exception_decoration
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_exception_decoration
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__activity_state
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_state
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__activity_state
 msgid "Activity State"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__activity_type_icon
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_type_icon
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__activity_type_icon
 msgid "Activity Type Icon"
 msgstr ""
 
@@ -198,9 +263,23 @@ msgstr ""
 #. module: gsms_core
 #. odoo-python
 #: code:addons/gsms_core/models/gsms_report_card.py:0
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__state__approved
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_edit_request__state__approved
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_search
 msgid "Approved"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__approved_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__approval_date
+msgid "Approved On"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__approver_id
+msgid "Approver"
 msgstr ""
 
 #. module: gsms_core
@@ -220,6 +299,11 @@ msgid "Archived"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__assigned_user_id
+msgid "Assigned to"
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_class_teacher__role__assistant
 msgid "Assistant Teacher"
 msgstr ""
@@ -228,10 +312,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_attachment_count
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_attachment_count
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_attachment_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_attachment_count
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_attachment_count
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_attachment_count
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_attachment_count
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_attachment_count
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_attachment_count
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_attachment_count
 msgid "Attachment Count"
 msgstr ""
@@ -244,13 +330,21 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__attendance_ids
 #: model:ir.ui.menu,name:gsms_core.menu_galilee_attendance
 #: model:ir.ui.menu,name:gsms_core.menu_galilee_attendance_root
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_calendar
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_form
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_graph
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_pivot
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_tree
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_form
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_kanban
 msgid "Attendance"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
+msgid "Attendance %"
 msgstr ""
 
 #. module: gsms_core
@@ -287,11 +381,15 @@ msgid "Average Rank Threshold"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__average_score
 msgid "Average Score"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_sacrament__sacrament_type__baptism
 msgid "Baptism"
 msgstr ""
@@ -315,6 +413,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_session_instance__state__cancelled
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
 msgid "Cancelled"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__category
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_search
+msgid "Category"
 msgstr ""
 
 #. module: gsms_core
@@ -394,7 +498,19 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_academic_year_form
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_tree
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_kanban
 msgid "Classes"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_form
+msgid "Close"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_feedback__state__closed
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_search
+msgid "Closed"
 msgstr ""
 
 #. module: gsms_core
@@ -464,6 +580,8 @@ msgid "Configuration"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_sacrament__sacrament_type__confirmation
 msgid "Confirmation"
 msgstr ""
@@ -491,6 +609,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_dashboard__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_level__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__create_uid
@@ -498,6 +617,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__create_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__create_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__create_uid
@@ -514,6 +634,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_dashboard__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_level__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__create_date
@@ -521,6 +642,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__create_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__create_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__create_date
@@ -532,6 +654,7 @@ msgstr ""
 #. module: gsms_core
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
 msgid "Current Academic Year"
 msgstr ""
 
@@ -548,6 +671,8 @@ msgid "Dashboard"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__date
@@ -574,6 +699,11 @@ msgid "Date of Birth"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__description
+msgid "Description"
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_website_config__about_developer
 msgid "Developer"
 msgstr ""
@@ -584,6 +714,8 @@ msgid "Developer unit shown on the \"About Us\" portal page."
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__diocese
 msgid "Diocese"
 msgstr ""
@@ -601,6 +733,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_dashboard__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_level__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__display_name
@@ -608,6 +741,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__display_name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__display_name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__display_name
@@ -714,6 +848,8 @@ msgid "Enter notification title"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__academic_rank__excellent
 msgid "Excellent"
 msgstr ""
@@ -745,12 +881,36 @@ msgid "Father"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_feedback
+#: model:ir.model,name:gsms_core.model_gsms_feedback
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__feedback
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_feedback
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_list
+msgid "Feedback"
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__gender__female
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
 msgid "Female"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Field '%s' cannot be edited."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Field '%s' is not supported for edits."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_sacrament__sacrament_type__communion
 msgid "First Communion"
 msgstr ""
@@ -759,10 +919,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_follower_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_follower_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_follower_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_follower_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_follower_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_follower_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_follower_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_follower_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_follower_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_follower_ids
 msgid "Followers"
 msgstr ""
@@ -771,16 +933,20 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_partner_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_partner_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_partner_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_partner_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_partner_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_partner_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_partner_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_partner_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_partner_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_partner_ids
 msgid "Followers (Partners)"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__activity_type_icon
 #: model:ir.model.fields,help:gsms_core.field_gsms_report_card__activity_type_icon
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
@@ -887,6 +1053,7 @@ msgstr ""
 #: code:addons/gsms_core/models/gsms_student.py:0
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__guardian_ids
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_kanban
 msgid "Guardians"
 msgstr ""
 
@@ -894,10 +1061,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__has_message
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__has_message
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__has_message
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__has_message
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__has_message
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__has_message
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__has_message
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__has_message
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__has_message
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__has_message
 msgid "Has Message"
 msgstr ""
@@ -908,6 +1077,8 @@ msgid "Health Notes"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__conclusion__held_back
 msgid "Held Back"
 msgstr ""
@@ -930,6 +1101,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_dashboard__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_level__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__id
@@ -937,6 +1109,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__id
@@ -950,12 +1123,16 @@ msgid "ID"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__activity_exception_icon
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_exception_icon
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__activity_exception_icon
 msgid "Icon"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__activity_exception_icon
 #: model:ir.model.fields,help:gsms_core.field_gsms_report_card__activity_exception_icon
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr ""
 
@@ -963,10 +1140,12 @@ msgstr ""
 #: model:ir.model.fields,help:gsms_core.field_gsms_academic_year__message_needaction
 #: model:ir.model.fields,help:gsms_core.field_gsms_class__message_needaction
 #: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__message_needaction
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__message_needaction
 #: model:ir.model.fields,help:gsms_core.field_gsms_notification__message_needaction
 #: model:ir.model.fields,help:gsms_core.field_gsms_report_card__message_needaction
 #: model:ir.model.fields,help:gsms_core.field_gsms_session__message_needaction
 #: model:ir.model.fields,help:gsms_core.field_gsms_student__message_needaction
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__message_needaction
 #: model:ir.model.fields,help:gsms_core.field_gsms_teacher__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
@@ -978,6 +1157,8 @@ msgstr ""
 #: model:ir.model.fields,help:gsms_core.field_gsms_class__message_has_sms_error
 #: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__message_has_error
 #: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__message_has_sms_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__message_has_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__message_has_sms_error
 #: model:ir.model.fields,help:gsms_core.field_gsms_notification__message_has_error
 #: model:ir.model.fields,help:gsms_core.field_gsms_notification__message_has_sms_error
 #: model:ir.model.fields,help:gsms_core.field_gsms_report_card__message_has_error
@@ -986,6 +1167,8 @@ msgstr ""
 #: model:ir.model.fields,help:gsms_core.field_gsms_session__message_has_sms_error
 #: model:ir.model.fields,help:gsms_core.field_gsms_student__message_has_error
 #: model:ir.model.fields,help:gsms_core.field_gsms_student__message_has_sms_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__message_has_error
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__message_has_sms_error
 #: model:ir.model.fields,help:gsms_core.field_gsms_teacher__message_has_error
 #: model:ir.model.fields,help:gsms_core.field_gsms_teacher__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
@@ -996,6 +1179,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_form
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_search
 msgid "Important"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_feedback__state__in_progress
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_search
+msgid "In Progress"
 msgstr ""
 
 #. module: gsms_core
@@ -1022,13 +1211,45 @@ msgid ""
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid date for %s."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid sacrament type."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid sacraments data."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid state for %s."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid value for %s."
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_is_follower
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_is_follower
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_is_follower
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_is_follower
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_is_follower
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_is_follower
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_is_follower
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_is_follower
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_is_follower
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_is_follower
 msgid "Is Follower"
 msgstr ""
@@ -1046,6 +1267,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_dashboard__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_level__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__write_uid
@@ -1053,6 +1275,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__write_uid
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__write_uid
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__write_uid
@@ -1069,6 +1292,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_dashboard__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_level__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__write_date
@@ -1076,6 +1300,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__write_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__write_date
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__write_date
@@ -1152,10 +1377,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_has_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_has_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_has_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_has_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_has_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_has_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_has_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_has_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_has_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_has_error
 msgid "Message Delivery error"
 msgstr ""
@@ -1164,10 +1391,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_ids
 msgid "Messages"
 msgstr ""
@@ -1201,7 +1430,9 @@ msgid "Mother"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__my_activity_date_deadline
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__my_activity_date_deadline
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr ""
 
@@ -1212,9 +1443,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_level__name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__name
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__name
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__name
@@ -1230,24 +1463,44 @@ msgid ""
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_feedback__state__new
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__state__new
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
 msgid "New"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_feedback.py:0
+msgid "New feedback: %s"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__activity_date_deadline
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_date_deadline
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__activity_summary
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_summary
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__activity_summary
 msgid "Next Activity Summary"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__activity_type_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_type_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__activity_type_id
 msgid "Next Activity Type"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "No changes were submitted."
 msgstr ""
 
 #. module: gsms_core
@@ -1265,6 +1518,12 @@ msgid "No recipients found for this notification."
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "No valid changes were detected."
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_notification__notification_type__normal
 msgid "Normal"
 msgstr ""
@@ -1277,6 +1536,11 @@ msgstr ""
 #. module: gsms_core
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
 msgid "Not Enrolled"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__note
+msgid "Note"
 msgstr ""
 
 #. module: gsms_core
@@ -1306,10 +1570,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_needaction_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_needaction_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_needaction_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_needaction_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_needaction_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_needaction_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_needaction_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_needaction_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_needaction_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
@@ -1318,10 +1584,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_has_error_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_has_error_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_has_error_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_has_error_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_has_error_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_has_error_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_has_error_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_has_error_counter
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_has_error_counter
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
@@ -1330,10 +1598,12 @@ msgstr ""
 #: model:ir.model.fields,help:gsms_core.field_gsms_academic_year__message_needaction_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_class__message_needaction_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__message_needaction_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__message_needaction_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_notification__message_needaction_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_report_card__message_needaction_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_session__message_needaction_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_student__message_needaction_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__message_needaction_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_teacher__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
@@ -1342,10 +1612,12 @@ msgstr ""
 #: model:ir.model.fields,help:gsms_core.field_gsms_academic_year__message_has_error_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_class__message_has_error_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__message_has_error_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__message_has_error_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_notification__message_has_error_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_report_card__message_has_error_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_session__message_has_error_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_student__message_has_error_counter
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__message_has_error_counter
 #: model:ir.model.fields,help:gsms_core.field_gsms_teacher__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr ""
@@ -1359,8 +1631,40 @@ msgstr ""
 
 #. module: gsms_core
 #. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid ""
+"Only a class teacher or the Youth Group Leader can approve or reject student"
+" edit requests."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
 #: code:addons/gsms_core/models/gsms_report_card.py:0
 msgid "Only draft or rejected report cards can be submitted."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_feedback.py:0
+msgid "Only feedback in progress can be resolved."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_feedback.py:0
+msgid "Only new feedback can be started."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_feedback.py:0
+msgid "Only resolved feedback can be closed."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_feedback.py:0
+msgid "Only resolved or closed feedback can be reopened."
 msgstr ""
 
 #. module: gsms_core
@@ -1376,11 +1680,24 @@ msgid "Only submitted report cards can be rejected."
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Only submitted requests can be approved."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Only submitted requests can be rejected."
+msgstr ""
+
+#. module: gsms_core
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
 msgid "Origin Parish"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_feedback__category__other
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student__gender__other
 msgid "Other"
 msgstr ""
@@ -1404,6 +1721,8 @@ msgid "Parents"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__parish
 msgid "Parish"
 msgstr ""
@@ -1429,8 +1748,18 @@ msgid "Partners who have read this notification"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_feedback__category__pastoral
+msgid "Pastoral"
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__phone
 msgid "Phone"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__image_ids
+msgid "Photos"
 msgstr ""
 
 #. module: gsms_core
@@ -1459,78 +1788,14 @@ msgid "Present %"
 msgstr ""
 
 #. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "Report Cards Pending"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "Class Attendance Ranking"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "No attendance data this month"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "Students of Concern"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "MSHS"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "No students of concern."
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "Conduct Distribution"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "Previous month"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "Next month"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
-msgid "No attendance data today"
-msgstr ""
-
-#. module: gsms_core
 #. odoo-python
-#: code:addons/gsms_core/models/gsms_dashboard.py:0
-msgid "Absent %(count)s times"
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Profile edit request %s"
 msgstr ""
 
 #. module: gsms_core
-#. odoo-python
-#: code:addons/gsms_core/models/gsms_dashboard.py:0
-msgid "Weak conduct"
-msgstr ""
-
-#. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__conclusion__promoted
 msgid "Promoted"
 msgstr ""
@@ -1556,6 +1821,12 @@ msgid "Read Count"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Reason"
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__recipient_count
 msgid "Recipient Count"
 msgstr ""
@@ -1578,6 +1849,8 @@ msgid "Recompute Rank"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-javascript
+#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.js:0
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__conclusion__reconsider
 msgid "Reconsider"
 msgstr ""
@@ -1601,8 +1874,21 @@ msgstr ""
 #. odoo-python
 #: code:addons/gsms_core/models/gsms_report_card.py:0
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__state__rejected
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_edit_request__state__rejected
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_search
 msgid "Rejected"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__rejected_date
+msgid "Rejected On"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Rejected: %s"
 msgstr ""
 
 #. module: gsms_core
@@ -1610,6 +1896,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_res_users__relationship
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_partner_search
 msgid "Relationship"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_form
+msgid "Reopen"
 msgstr ""
 
 #. module: gsms_core
@@ -1644,8 +1935,37 @@ msgid "Report Cards to Approve"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__requested_by_id
+msgid "Requested By"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__requested_changes
+msgid "Requested Changes"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_form
+msgid "Resolve"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_feedback__state__resolved
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_search
+msgid "Resolved"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__activity_user_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__activity_user_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__activity_user_id
 msgid "Responsible User"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Review profile edit request: %s"
 msgstr ""
 
 #. module: gsms_core
@@ -1663,10 +1983,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__message_has_sms_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__message_has_sms_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__message_has_sms_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__message_has_sms_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__message_has_sms_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__message_has_sms_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__message_has_sms_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__message_has_sms_error
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__message_has_sms_error
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
@@ -1699,6 +2021,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class_teacher__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_conduct__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_level__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__company_id
@@ -1706,6 +2029,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__company_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_subject__company_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__company_id
@@ -1715,6 +2039,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_conduct_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_enrollment_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_level_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_search
@@ -1722,6 +2047,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_subject_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_search
@@ -1771,6 +2097,11 @@ msgid "Search Enrollments"
 msgstr ""
 
 #. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_search
+msgid "Search Feedback"
+msgstr ""
+
+#. module: gsms_core
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_grade_search
 msgid "Search Grades"
 msgstr ""
@@ -1803,6 +2134,11 @@ msgstr ""
 #. module: gsms_core
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_search
 msgid "Search Sessions"
+msgstr ""
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_search
+msgid "Search Student Edit Requests"
 msgstr ""
 
 #. module: gsms_core
@@ -1866,6 +2202,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:gsms_core.action_gsms_session_instance
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__session_instance_ids
 #: model:ir.ui.menu,name:gsms_core.menu_galilee_session_instances
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_calendar
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_tree
 msgid "Session Instances"
 msgstr ""
@@ -1890,6 +2227,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__session_ids
 #: model:ir.ui.menu,name:gsms_core.menu_galilee_sessions
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_calendar
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_tree
 msgid "Sessions"
 msgstr ""
@@ -1917,17 +2255,26 @@ msgid "Specific Group"
 msgstr ""
 
 #. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_form
+msgid "Start"
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__time_start
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__time_start
 msgid "Start Time"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_attendance__state
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__state
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__state
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__state
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__state
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__state
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__state
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__state
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__state
 msgid "State"
@@ -1935,16 +2282,20 @@ msgstr ""
 
 #. module: gsms_core
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_attendance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_feedback_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_notification_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_session_instance_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_search
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_search
 msgid "Status"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__activity_state
 #: model:ir.model.fields,help:gsms_core.field_gsms_report_card__activity_state
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -1959,6 +2310,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__student_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__student_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__student_id
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__student_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student_sacrament__student_id
 #: model:res.groups,name:gsms_core.group_student
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_form
@@ -1970,6 +2322,19 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_res_partner__student_count
 #: model:ir.model.fields,field_description:gsms_core.field_res_users__student_count
 msgid "Student Count"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_student_edit_request
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_form
+msgid "Student Edit Request"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_student_edit_request
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_student_edit_requests
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_list
+msgid "Student Edit Requests"
 msgstr ""
 
 #. module: gsms_core
@@ -2001,6 +2366,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_res_users__gsms_student_ids
 #: model:ir.ui.menu,name:gsms_core.menu_galilee_students
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_kanban
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_tree
 msgid "Students"
 msgstr ""
@@ -2012,6 +2378,7 @@ msgstr ""
 
 #. module: gsms_core
 #: model:ir.model,name:gsms_core.model_gsms_subject
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__subject
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_grade__subject_id
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__subject_id
 #: model_terms:ir.ui.view,arch_db:gsms_core.report_gsms_report_card_document
@@ -2034,8 +2401,20 @@ msgstr ""
 
 #. module: gsms_core
 #: model:ir.model.fields.selection,name:gsms_core.selection__gsms_report_card__state__submitted
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_student_edit_request__state__submitted
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_report_card_search
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_search
 msgid "Submitted"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__submitted_date
+msgid "Submitted On"
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__user_id
+msgid "Submitted by"
 msgstr ""
 
 #. module: gsms_core
@@ -2089,6 +2468,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__class_teacher_ids
 #: model:ir.ui.menu,name:gsms_core.menu_galilee_teachers
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_form
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_class_kanban
 #: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_teacher_tree
 msgid "Teachers"
 msgstr ""
@@ -2109,6 +2489,25 @@ msgstr ""
 #. odoo-python
 #: code:addons/gsms_core/models/gsms_notification.py:0
 msgid "Teachers can only send to students and parents of their own classes."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student.py:0
+msgid ""
+"Teachers can only update address, health notes, special circumstances and "
+"guardian links on a student profile."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/res_partner.py:0
+msgid "Teachers can only update the phone and email of a guardian."
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_feedback__category__technical
+msgid "Technical"
 msgstr ""
 
 #. module: gsms_core
@@ -2235,6 +2634,11 @@ msgid "Thursday"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__code
+msgid "Ticket No."
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__title
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session_instance__name
 msgid "Title"
@@ -2262,7 +2666,9 @@ msgid "Type"
 msgstr ""
 
 #. module: gsms_core
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__activity_exception_decoration
 #: model:ir.model.fields,help:gsms_core.field_gsms_report_card__activity_exception_decoration
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr ""
 
@@ -2275,6 +2681,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/gsms_core/models/gsms_notification.py:0
 msgid "Unread"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Use the Approve/Reject actions to change the request status."
 msgstr ""
 
 #. module: gsms_core
@@ -2319,6 +2731,12 @@ msgid "Weak"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_dashboard.py:0
+msgid "Weak conduct"
+msgstr ""
+
+#. module: gsms_core
 #: model:ir.actions.act_window,name:gsms_core.action_gsms_website_config
 #: model:ir.ui.menu,name:gsms_core.menu_galilee_website_config
 #: model_terms:ir.ui.view,arch_db:gsms_core.gsms_website_config_view_form
@@ -2334,10 +2752,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_academic_year__website_message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_class__website_message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_enrollment__website_message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_feedback__website_message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_notification__website_message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__website_message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_session__website_message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_student__website_message_ids
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__website_message_ids
 #: model:ir.model.fields,field_description:gsms_core.field_gsms_teacher__website_message_ids
 msgid "Website Messages"
 msgstr ""
@@ -2346,10 +2766,12 @@ msgstr ""
 #: model:ir.model.fields,help:gsms_core.field_gsms_academic_year__website_message_ids
 #: model:ir.model.fields,help:gsms_core.field_gsms_class__website_message_ids
 #: model:ir.model.fields,help:gsms_core.field_gsms_enrollment__website_message_ids
+#: model:ir.model.fields,help:gsms_core.field_gsms_feedback__website_message_ids
 #: model:ir.model.fields,help:gsms_core.field_gsms_notification__website_message_ids
 #: model:ir.model.fields,help:gsms_core.field_gsms_report_card__website_message_ids
 #: model:ir.model.fields,help:gsms_core.field_gsms_session__website_message_ids
 #: model:ir.model.fields,help:gsms_core.field_gsms_student__website_message_ids
+#: model:ir.model.fields,help:gsms_core.field_gsms_student_edit_request__website_message_ids
 #: model:ir.model.fields,help:gsms_core.field_gsms_teacher__website_message_ids
 msgid "Website communication history"
 msgstr ""
@@ -2386,6 +2808,29 @@ msgid "Without User Account"
 msgstr ""
 
 #. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "You can only request edits for your own children."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "You can only review requests for students in your own classes."
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Your request to update the profile of %s has been %s."
+msgstr ""
+
+#. module: gsms_core
+#: model:ir.model.fields.selection,name:gsms_core.selection__gsms_feedback__category__youth_group
+msgid "Youth Group Activities"
+msgstr ""
+
+#. module: gsms_core
 #: model:res.groups,name:gsms_core.group_truong_xu_doan
 msgid "Youth Group Leader"
 msgstr ""
@@ -2398,8 +2843,26 @@ msgstr ""
 
 #. module: gsms_core
 #. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "approved"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
 #: code:addons/gsms_core/models/gsms_class.py:0
 msgid "class_id"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "date"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "diocese"
 msgstr ""
 
 #. module: gsms_core
@@ -2410,6 +2873,18 @@ msgstr ""
 #: code:addons/gsms_core/models/gsms_teacher.py:0
 #: code:addons/gsms_core/models/res_partner.py:0
 msgid "id"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "parish"
+msgstr ""
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "rejected"
 msgstr ""
 
 #. module: gsms_core
@@ -2428,160 +2903,4 @@ msgstr ""
 #. odoo-python
 #: code:addons/gsms_core/models/gsms_student.py:0
 msgid "student_id"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "All Levels"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Attendance Trend (This Academic Year)"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "No attendance data yet"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Academic Rank Distribution"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "No report cards yet"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "No conduct records yet"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "vs last year"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Teachers Without Class Assignment"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Conclusion Distribution"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Average Score by Subject"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "No grades yet"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Report Cards Aging"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Under 3 days"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "3-7 days"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Over 7 days"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Avg. approval time"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "days"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Grade Entry Rate"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "classes complete"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Classes Without Homeroom Teacher"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Sacrament Progress"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Weak Academic Rank"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Attendance This Month"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "vs last month"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Export attendance report"
-msgstr ""
-
-#. module: gsms_core
-#. odoo-javascript
-#: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
-msgid "Export"
 msgstr ""

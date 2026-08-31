@@ -11,3 +11,4 @@ from . import test_giai_doan_5_dashboard
 from . import test_giai_doan_7_feedback
 from . import test_giai_doan_5_dashboard_admin
 from . import test_giai_doan_9_kanban_calendar
+from . import test_giai_doan_13_student_edit_request

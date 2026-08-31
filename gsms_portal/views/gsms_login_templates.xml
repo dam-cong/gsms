@@ -33,12 +33,13 @@
          Password, nút submit đổi màu qua CSS scoped .o_gsms_login_page
          (không đụng .o_gsms_btn_primary dùng chung toàn Portal).
 
-         Giai đoạn 10' (xem docs/giai-doan-10-portal-hoc-sinh-phu-huynh.
-         md mục 4.1): thêm bước CHỌN VAI TRÒ (4 nút) trước khi hiện form
-         đăng nhập. `role` lấy từ query param (qua thẻ chọn vai trò) hoặc
-         hidden input khi POST. Nếu chưa chọn role (not role) -> chỉ hiện
-         các nút vai trò, ẩn form; nếu đã chọn -> hiện form kèm lỗi
-         role_mismatch (nếu có). -->
+Giai đoạn 10' (xem docs/giai-doan-10-portal-hoc-sinh-phu-huynh.
+                 md mục 4.1): thêm bước CHỌN VAI TRÒ trước khi hiện form đăng
+                 nhập. Gom 3 option (Website / Mobile / Parent-Student), xếp 2
+                 dòng. `role` lấy từ query param (qua thẻ chọn vai trò) hoặc
+                 hidden input khi POST. Nếu chưa chọn role (not role) -> chỉ hiện
+                 các nút vai trò, ẩn form; nếu đã chọn -> hiện form kèm lỗi
+                 role_mismatch (nếu có). -->
     <template id="gsms_login_form" name="GSMS Login Form" inherit_id="web.login">
         <xpath expr="//form[@role='form']" position="before">
             <t t-set="role" t-value="request.params.get('role')"/>
@@ -47,21 +48,17 @@
                 <h1 class="o_gsms_login_title">Sign in to Galilee</h1>
                 <p class="o_gsms_login_subtitle">Choose your role to continue.</p>
                 <div class="mt-3 o_gsms_login_role_grid">
-                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=admin">
-                        <i class="fa fa-shield" aria-hidden="true"/>
-                        <span>Administrator</span>
+                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=website">
+                        <i class="fa fa-desktop" aria-hidden="true"/>
+                        <span>Website</span>
                     </a>
-                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=teacher">
-                        <i class="fa fa-graduation-cap" aria-hidden="true"/>
-                        <span>Teacher</span>
+                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=mobile">
+                        <i class="fa fa-mobile" aria-hidden="true"/>
+                        <span>Mobile</span>
                     </a>
-                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=student">
-                        <i class="fa fa-child" aria-hidden="true"/>
-                        <span>Student</span>
-                    </a>
-                    <a class="o_gsms_btn o_gsms_login_role_btn" href="/web/login?role=parent">
+                    <a class="o_gsms_btn o_gsms_login_role_btn o_gsms_login_role_btn_wide" href="/web/login?role=parent_student">
                         <i class="fa fa-users" aria-hidden="true"/>
-                        <span>Parent</span>
+                        <span>Parent / Student</span>
                     </a>
                 </div>
                 <p class="o_gsms_login_role_hint mt-3">Sign in with your existing account based on your role.</p>

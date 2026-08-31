@@ -1,4 +1,9 @@
 # -*- coding: utf-8 -*-
+"""Seed dữ liệu demo cơ bản (năm học/lớp/giáo lý viên/học sinh/ghi danh).
+
+Chạy qua `odoo shell` (dùng `env` có sẵn). Idempotent: mọi bản ghi tạo theo
+kiểu get-or-create (tìm theo tên/company), chạy lại nhiều lần được.
+"""
 company = env['res.company'].browse(1)
 
 year = env['gsms.academic.year'].search([('company_id', '=', company.id)], limit=1)
@@ -21,24 +26,23 @@ Student = env['gsms.student']
 Enrollment = env['gsms.enrollment']
 
 teacher_names = [
+    'Đàm Công Hiến',
     'Trần Thị Lan',
     'Nguyễn Văn Hùng',
     'Lê Thị Hồng',
     'Phạm Văn Khánh',
 ]
-existing_teacher = Teacher.search([('name', '=', 'Đàm Công Hiến')], limit=1)
-if not existing_teacher:
-    # Homeroom 'Đàm Công Hiến' của lớp Thêm Sức 1 — tự tạo nếu chưa có
-    existing_teacher = Teacher.create({
-        'name': 'Đàm Công Hiến',
-        'company_id': company.id,
-    })
+teachers = []
+for name in teacher_names:
+    teacher = Teacher.search([('name', '=', name), ('company_id', '=', company.id)], limit=1)
+    if not teacher:
+        teacher = Teacher.create({
+            'name': name,
+            'company_id': company.id,
+        })
+    teachers.append(teacher)
 
-new_teachers = Teacher.create([{
-    'name': name,
-    'company_id': company.id,
-} for name in teacher_names])
-teachers = [existing_teacher] + list(new_teachers)
+teacher_by_name = {t.name: t for t in teachers}
 
 class_defs = [
     ('Khai Tâm 1', 'Khai Tâm', 'Trần Thị Lan'),
@@ -48,20 +52,29 @@ class_defs = [
     ('Vào Đời 1', 'Vào Đời', 'Phạm Văn Khánh'),
 ]
 
-teacher_by_name = {t.name: t for t in teachers}
 classes = {}
 for name, level_name, homeroom_name in class_defs:
-    klass = Class.create({
-        'name': name,
-        'company_id': company.id,
-        'level_id': levels[level_name].id,
-        'academic_year_id': year.id,
-    })
-    ClassTeacher.create({
-        'class_id': klass.id,
-        'teacher_id': teacher_by_name[homeroom_name].id,
-        'role': 'homeroom',
-    })
+    klass = Class.search([
+        ('name', '=', name), ('academic_year_id', '=', year.id),
+    ], limit=1)
+    if not klass:
+        klass = Class.create({
+            'name': name,
+            'company_id': company.id,
+            'level_id': levels[level_name].id,
+            'academic_year_id': year.id,
+        })
+    homeroom = ClassTeacher.search([
+        ('class_id', '=', klass.id),
+        ('teacher_id', '=', teacher_by_name[homeroom_name].id),
+        ('role', '=', 'homeroom'),
+    ], limit=1)
+    if not homeroom:
+        ClassTeacher.create({
+            'class_id': klass.id,
+            'teacher_id': teacher_by_name[homeroom_name].id,
+            'role': 'homeroom',
+        })
     classes[name] = klass
 
 student_defs = [
@@ -97,13 +110,18 @@ student_defs = [
     ('Hồ Quốc Khánh', 'male', '2012-10-21'),
 ]
 
-students = Student.create([{
-    'name': name,
-    'company_id': company.id,
-    'gender': gender,
-    'date_of_birth': dob,
-    'state': 'active',
-} for name, gender, dob in student_defs])
+students_by_name = {}
+for name, gender, dob in student_defs:
+    student = Student.search([('name', '=', name), ('company_id', '=', company.id)], limit=1)
+    if not student:
+        student = Student.create({
+            'name': name,
+            'company_id': company.id,
+            'gender': gender,
+            'date_of_birth': dob,
+            'state': 'active',
+        })
+    students_by_name[name] = student
 
 class_student_map = [
     ('Khai Tâm 1', student_defs[0:5]),
@@ -113,12 +131,19 @@ class_student_map = [
     ('Vào Đời 1', student_defs[20:25]),
 ]
 
-students_by_name = {s.name: s for s in students}
 for class_name, names in class_student_map:
-    Enrollment.create([{
-        'class_id': classes[class_name].id,
-        'student_id': students_by_name[name[0]].id,
-    } for name in names])
+    klass = classes[class_name]
+    for name in [n[0] for n in names]:
+        student = students_by_name[name]
+        existing = Enrollment.search([
+            ('class_id', '=', klass.id), ('student_id', '=', student.id),
+        ], limit=1)
+        if existing:
+            continue
+        Enrollment.create({
+            'class_id': klass.id,
+            'student_id': student.id,
+        })
 
 env.cr.commit()
 

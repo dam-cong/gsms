@@ -71,11 +71,8 @@ VIEW_TERM_REPLACEMENTS = {
     'Version': 'Phiên bản',
     'Support Email': 'Email hỗ trợ',
     'Hotline': 'Đường dây nóng',
-    # get_trans_terms() trả về term với entity XML CHƯA decode (xác minh
-    # qua odoo shell 2026-08-28) — phải khớp đúng '&amp;' literal, không
-    # phải ký tự '&' thật, khác với các key khác trong dict này (không
-    # chứa dấu &).
-    'Feedback &amp; Suggestions': 'Góp ý & Phản ánh',
+    # Giai đoạn 7' — Feedback. Đã gom tên gọn còn "Feedback" (2026-08-31).
+    'Feedback': 'Phản ánh',
     'New Feedback': 'Góp ý mới',
     'Category': 'Phân loại',
     'Subject': 'Tiêu đề',
@@ -118,6 +115,9 @@ VIEW_TERM_REPLACEMENTS = {
     # Giai đoạn 10' — Portal Học sinh/Phụ huynh + bước chọn vai trò.
     'Sign in to Galilee': 'Đăng nhập Galilee',
     'Choose your role to continue.': 'Chọn vai trò của bạn để tiếp tục.',
+    # Gom 3 option chọn vai trò (2026-08-31): Website/Mobile giữ nguyên tiếng
+    # Anh, Parent / Student dịch sang 'Phụ huynh / Học sinh'.
+    'Parent / Student': 'Phụ huynh / Học sinh',
     'Administrator': 'Quản trị',
     'Teacher': 'Giáo lý viên',
     'Parent': 'Phụ huynh',

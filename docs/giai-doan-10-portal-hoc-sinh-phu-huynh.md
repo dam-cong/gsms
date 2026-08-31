@@ -2,6 +2,11 @@
 
 > **Trạng thái:** Đã triển khai (2026-08-29). Tài liệu này là **kế hoạch
 > triển khai chi tiết** để bàn giao cho dev khác thực hiện.
+>
+> **Cập nhật 2026-08-31:** bước chọn vai trò gom 4 nút → 3 option xếp 2
+> dòng: **Website** (Admin + Teacher → backend `/odoo`), **Mobile** (Admin
+> + Teacher → Portal `/gsms`), **Parent / Student** (Student + Parent →
+> `/student`). Các mục 1/2.4/4.1/4.2/7.1 bên dưới đã được chỉnh theo.
 
 Tài liệu tham khảo bắt buộc đọc trước khi code:
 [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) mục 3/7,
@@ -23,10 +28,11 @@ này** — `mobile-app.md` mục 6 ghi rõ giới hạn, mục 9 đã chốt k�
 dùng route riêng `/student/*` (không tái dùng `/gsms/*`).
 
 Bổ sung theo yêu cầu người dùng (đợt lên kế hoạch này): `/web/login`
-thêm bước chọn 1 trong 4 vai trò (Quản trị viên/Giáo lý viên/Học
-sinh/Phụ huynh) trước khi hiện form đăng nhập, để giảm nhầm lẫn lối vào
-— vẫn xác thực bằng tài khoản Odoo chuẩn, `role` chỉ là UX, **không**
-dùng để cấp quyền.
+thêm bước chọn vai trò trước khi hiện form đăng nhập, để giảm nhầm lẫn
+lối vào — vẫn xác thực bằng tài khoản Odoo chuẩn, `role` chỉ là UX,
+**không** dùng để cấp quyền. Từ 2026-08-31 gom thành 3 option xếp 2
+dòng (Website / Mobile / Parent-Student) thay cho 4 nút như kế hoạch
+gốc — xem mục 4.1.
 
 ## 2. Phạm vi đã chốt với người dùng
 
@@ -37,11 +43,11 @@ dùng để cấp quyền.
    `mobile-app.md` mục 9), không tái sử dụng `/gsms/*`.
 3. **Child switcher**: làm ngay từ đầu — Phụ huynh có thể có nhiều hơn
    1 con (`guardian_ids` là many2many), phải chọn được đang xem con nào.
-4. **Chọn vai trò trước khi đăng nhập** ở `/web/login`: 4 nút riêng biệt
-   (Quản trị viên, Giáo lý viên, Học sinh, Phụ huynh). Nếu tài khoản
-   đăng nhập thành công nhưng không thuộc đúng vai trò đã chọn → đăng
-   xuất, quay lại bước chọn vai trò kèm thông báo lỗi (không tự động
-   chuyển hướng sang vai trò thật của tài khoản).
+4. **Chọn vai trò trước khi đăng nhập** ở `/web/login`: **3 option xếp 2
+   dòng** (Website / Mobile / Parent-Student — gom từ 4 nút gốc, xem mục
+   4.1). Nếu tài khoản đăng nhập thành công nhưng không thuộc đúng vai
+   trò đã chọn → đăng xuất, quay lại bước chọn vai trò kèm thông báo lỗi
+   (không tự động chuyển hướng sang vai trò thật của tài khoản).
 
 ## 3. Model & Security — 0 thay đổi ở `gsms_core`
 
@@ -90,11 +96,16 @@ File này đã restyle `/web/login` ở Giai đoạn 6' (template
 
 - Đọc query param ngay đầu template: `t-set="role"
   t-value="request.params.get('role')"`.
-- Khối **chọn vai trò** (4 thẻ, tái dùng class `o_gsms_card`/
-  `o_gsms_btn` có sẵn trong `gsms_theme.scss` — không tạo style mới):
+- Khối **chọn vai trò** (3 thẻ, tái dùng class `o_gsms_card`/
+  `o_gsms_btn` có sẵn trong `gsms_theme.scss` — chỉ thêm rule
+  `o_gsms_login_role_btn_wide` cho thẻ thứ 3 full-width):
   hiện khi `t-if="not role"`, mỗi thẻ là `<a>` trỏ
-  `/web/login?role=admin|teacher|student|parent` (giữ nguyên các query
-  khác nếu có, vd `redirect`).
+  `/web/login?role=website|mobile|parent_student`, xếp 2 dòng
+  (`[Website][Mobile]` / `[Parent / Student]` full-width):
+  - `role=website` — Admin (super_admin/school_admin/cha_xu/truong_xu_doan)
+    **+ Teacher** → vào backend `/odoo` (không override redirect).
+  - `role=mobile` — Admin + Teacher → Portal `/gsms`.
+  - `role=parent_student` — Student + Parent → `/student`.
 - Khối **form đăng nhập hiện tại** (`o_gsms_login_head` + input
   group username/password đã có sẵn trong `gsms_login_form`): bọc
   `t-if="role"`, thêm:
@@ -120,15 +131,19 @@ from odoo.addons.web.controllers.home import Home
 from odoo.http import request
 
 _ROLE_GROUPS = {
-    'admin': (
+    'website': (
         'gsms_core.group_super_admin', 'gsms_core.group_school_admin',
         'gsms_core.group_cha_xu', 'gsms_core.group_truong_xu_doan',
+        'gsms_core.group_teacher',
     ),
-    'teacher': ('gsms_core.group_teacher',),
-    'student': ('gsms_core.group_student',),
-    'parent': ('gsms_core.group_parent',),
+    'mobile': (
+        'gsms_core.group_super_admin', 'gsms_core.group_school_admin',
+        'gsms_core.group_cha_xu', 'gsms_core.group_truong_xu_doan',
+        'gsms_core.group_teacher',
+    ),
+    'parent_student': ('gsms_core.group_student', 'gsms_core.group_parent'),
 }
-_ROLE_REDIRECT = {'teacher': '/gsms', 'student': '/student', 'parent': '/student'}
+_ROLE_REDIRECT = {'mobile': '/gsms', 'parent_student': '/student'}
 
 
 class GsmsLogin(Home):
@@ -154,8 +169,9 @@ trước khi override — code trên là thiết kế tham khảo, không phải
 (vd. có thể cần xử lý thêm case GET có `error` từ base để không đè mất
 thông báo lỗi sai mật khẩu gốc của Odoo).
 
-- **Admin** (`role=admin`): không override redirect — giữ hành vi mặc
-  định Odoo (Internal User vào thẳng backend).
+- **Website** (`role=website`): không override redirect — giữ hành vi mặc
+  định Odoo (Internal User vào thẳng backend), áp dụng cho cả Admin và
+  Teacher.
 - **`request.session.logout(keep_db=True)`**: xem lại API chính xác
   của `logout()` trong Odoo 19 lúc code (tham số có thể khác).
 
@@ -216,7 +232,8 @@ def _get_current_student(self, student_id=None):
 |---|---|---|---|
 | Trang chủ | `GET /student` | Card tổng quan học sinh đang chọn + lối vào 4 nhóm | `gsms.student` đang chọn |
 | Hồ sơ | `GET /student/profile` | mshs, ngày sinh, giới tính, nơi sinh, địa chỉ, `sacrament_ids`, danh sách `guardian_ids` (đọc-only) | `gsms.student` |
-| Tài khoản | `GET /student/account` | Hub: đổi ngôn ngữ/avatar (`res.users`, theo pattern `account_update` của Teacher nhưng **không** ghi vào `gsms.student`), link `/gsms/about`, `/gsms/legal` (tái dùng nguyên, role-agnostic), Đăng xuất | `res.users` |
+| Tài khoản | `GET /student/account` | Hub (giống `gsms_account_menu` của Teacher): avatar + tên + menu Info/About Us/Copyright/Feedback/Đăng xuất — **không** còn form sửa ngôn ngữ/avatar ở đây | `res.users` |
+| Tài khoản | `GET/POST /student/account/info` | Trang Info (cập nhật 2026-08-31, y hệt trang Info Teacher `gsms_account`): avatar, Language, Full Name, Phone, Email, Login (đọc-only), Save — sửa **hồ sơ của chính user đang đăng nhập** qua `res.partner` (với Parent chính là guardian, `sudo()`) + lang/avatar trên `res.users` theo pattern `account_update` của Teacher; **không ghi** `gsms.student`; POST đổi ngôn ngữ → redirect `/vi/student/account/info` | `res.partner`, `res.users` |
 | Lịch & điểm danh | `GET /student/schedule` | Lịch tuần các lớp học sinh đang enroll | `gsms.session` qua `enrollment_ids` |
 | Lịch & điểm danh | `GET /student/attendance` | Lịch sử điểm danh theo kỳ (chọn `term_id`, tái dùng logic `_get_class_term`/`_get_current_term` từ `gsms_website.py` — copy hoặc factor ra helper dùng chung nếu tiện) | `gsms.attendance` |
 | Điểm/hạnh kiểm/học bạ | `GET /student/grades` | Điểm theo môn/kỳ, đọc-only (giao diện tương tự bảng điểm Teacher nhưng bỏ input) | `gsms.grade` |
@@ -284,16 +301,16 @@ def _get_current_student(self, student_id=None):
 
 ### 7.1 Bước chọn vai trò
 
-- `GET /web/login` (không param) → thấy 4 thẻ, không thấy form.
-- `GET /web/login?role=student` → thấy form + link "Quay lại".
-- Đăng nhập đúng tài khoản Student với `role=student` → redirect
+- `GET /web/login` (không param) → thấy 3 thẻ (2 dòng), không thấy form.
+- `GET /web/login?role=parent_student` → thấy form + link "Quay lại".
+- Đăng nhập đúng tài khoản Student với `role=parent_student` → redirect
   `/student`.
-- Đăng nhập tài khoản Giáo lý viên nhưng chọn `role=student` → bị đăng
-  xuất, redirect `/web/login?role=student&error=role_mismatch`, thấy
-  thông báo lỗi.
-- Tài khoản Admin chọn `role=admin` → vào backend bình thường, không bị
-  ảnh hưởng bởi override (test không regression cho login Admin/Teacher
-  hiện có).
+- Đăng nhập tài khoản Giáo lý viên nhưng chọn `role=parent_student` → bị
+  đăng xuất, redirect `/web/login?role=parent_student&error=role_mismatch`,
+  thấy thông báo lỗi.
+- Tài khoản Admin/Teacher chọn `role=website` → vào backend `/odoo` bình
+  thường, không bị ảnh hưởng bởi override; chọn `role=mobile` → Portal
+  `/gsms` (test không regression cho login Admin/Teacher hiện có).
 
 ### 7.2 Portal Học sinh/Phụ huynh
 
@@ -375,7 +392,7 @@ docker rm -f gsms-odoo; docker compose -f docker/docker-compose.yml up -d gsms-o
   - HTTP smoke `/web/login`: hiện đúng role selector; SCSS bundle
     `web.assets_frontend` compile 200, có đủ class G10 mới.
   - **Kiểm tra bằng mắt qua HTTP thật** (4 loại account trên DB dev): đã
-    xác nhận redirect đúng đích cho cả 4 vai trò (student/parent→`/student`,
+    xác nhận redirect đúng đích (student/parent→`/student`,
     teacher→`/gsms`, admin→`/web`); sai vai trò → `role_mismatch` và bị
     chặn; student/parent chỉ thấy dữ liệu của mình/con (hồ sơ, lịch, điểm,
     học bạ), không lọt dữ liệu học sinh khác; student `404` khi vào
@@ -386,8 +403,10 @@ docker rm -f gsms-odoo; docker compose -f docker/docker-compose.yml up -d gsms-o
 - **Sai khác / ghi chú so với kế hoạch:**
   - Test G4 cũ `test_student_cannot_submit_new_notification` vốn lấy csrf
     token từ modal Quick Attendance trên `/gsms` — từ G10 modal này đã ẩn
-    với student/parent nên test lấy token từ `/student/account` thay thế
-    (giữ nguyên mục đích: student vẫn bị chặn POST tới
+    với student/parent nên test lấy token từ `/student/account/info` thay
+    thế (từ 2026-08-31 trang `/student/account` là hub không còn form POST
+    — nguồn token dời sang trang Info) (giữ nguyên mục đích: student vẫn bị
+    chặn POST tới
     `/gsms/notifications/new`). Không sửa model/route.
   - Template id dùng prefix `gsms_portal.` (không phải
     `gsms_student_portal.`) cho khớp tên module.
@@ -454,4 +473,51 @@ docker rm -f gsms-odoo; docker compose -f docker/docker-compose.yml up -d gsms-o
     `report_card()` (`academic_rank`, `gsms.conduct.state`,
     `conclusion`) — đã sửa cả 4. Verify: `/vi/student/schedule` hiện
     đúng "Thứ Tư"; test suite `0 failed, 0 error(s) of 321 tests`.
+  - **Follow-up gom bước chọn vai trò 4 nút → 3 option xếp 2 dòng
+    (2026-08-31):** theo yêu cầu người dùng, `/web/login` gom 4 nút
+    (Admin/Teacher/Student/Parent) thành 3 option: **Website** (Admin +
+    Teacher → backend `/odoo`), **Mobile** (Admin + Teacher → Portal
+    `/gsms`), **Parent / Student** (Student + Parent → `/student`) — thẻ
+    thứ 3 full-width chiếm trọn dòng 2. Sửa: `gsms_login.py`
+    (`_ROLE_GROUPS`/`_ROLE_REDIRECT`), `gsms_login_templates.xml`,
+    `gsms_theme.scss` (`.o_gsms_login_role_btn_wide`), `hooks.py`,
+    `i18n/vi.po`/`.pot`, 2 bộ test (redirect `parent_student` → `/student`,
+    `mobile` → `/gsms`, `website` → backend; mismatch khi Student chọn
+    `website`/`mobile`).
+    Verify (2026-08-31): test suite `gsms_portal`/`gsms_core` chạy
+    `0 failed, 0 error(s) of 333 tests`; HTTP thật `http://localhost:8021`
+    → `/web/login` hiện đủ 3 nút (thẻ `Parent / Student` full-width);
+    `arch_db` view `gsms_portal.gsms_login_form` xác nhận 3 link
+    `role=website|mobile|parent_student` + class `o_gsms_login_role_btn_wide`.
+    **Ghi chú môi trường (DB mới `gsms-dev` cần khi chạy test):** nếu tạo
+    DB mới thì `vi_VN` phải được bật đầy đủ 3 bước thì suite mới xanh —
+    (1) activate lang, (2) nạp bản dịch module qua
+    `models._update_translations(['vi_VN'])`, (3) thêm `vi_VN` vào
+    `website.language_ids` (m2m `website_lang_rel`) — nếu không, các test
+    i18n tiếng Việt (`test_vietnamese_translations_applied`,
+    `test_account_update_writes_teacher_profile_and_lang`) fail vì
+    `/vi/...` bị 404/luôn render `en_US`.
+  - **Follow-up trang Info Portal Student/Parent (2026-08-31):** theo yêu
+    cầu người dùng, thêm trang `GET/POST /student/account/info` (giống
+    trang Info Teacher `/gsms/account/info`) để Student/Parent sửa hồ sơ
+    của CHÍNH mình: avatar, Language, Full Name, Phone, Email, Login
+    (đọc-only), Save — ghi vào `res.partner` (`sudo()`, với Parent chính là
+    guardian) + lang/avatar trên `res.users` (pattern `account_update`
+    Teacher), **không** ghi `gsms.student`; đổi ngôn ngữ → redirect
+    `/vi/student/account/info`. Hub `/student/account` đổi thành menu thuần
+    giống `gsms_account_menu` (Info là nút chính + About Us/Copyright/
+    Feedback/Log out) — bỏ hẳn form ngôn ngữ/avatar khỏi hub. Label dùng
+    đúng msgid có sẵn (Info/Full Name/Phone/Email/Language/Login/Save) nên
+    không cần bản dịch mới. Controller:
+    `gsms_portal/controllers/gsms_student_portal.py`
+    (`account`, `account_info`, `account_info_update`); template mới:
+    `gsms_portal.student_account_info` (`gsms_student_portal_templates.xml`).
+    Test: `test_account_hub_shows_menu_without_lang_form`,
+    `test_account_info_shows_form_for_student_and_parent`,
+    `test_account_info_updates_partner_and_lang`,
+    `test_teacher_cannot_access_student_account_info` (file
+    `test_giai_doan_10_student_portal.py`); nguồn csrf trong
+    `test_giai_doan_4_notification_portal.py::test_student_cannot_submit_new_notification`
+    dời sang `/student/account/info`. Không cần migration (chỉ thêm route/
+    template).
 

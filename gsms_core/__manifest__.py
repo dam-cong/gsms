@@ -35,6 +35,7 @@ Initial scaffold of the GSMS core addon.
         'views/gsms_report_card_views.xml',
         'views/gsms_notification_views.xml',
         'views/gsms_feedback_views.xml',
+        'views/gsms_student_edit_request_views.xml',
         'views/gsms_menu_views.xml',
         'views/gsms_website_config_views.xml',
         'views/gsms_dashboard_views.xml',

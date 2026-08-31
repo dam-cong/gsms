@@ -32,6 +32,14 @@
         sequence="40"/>
 
     <menuitem
+        id="menu_galilee_student_edit_requests"
+        name="Student Edit Requests"
+        parent="menu_galilee_root"
+        action="action_gsms_student_edit_request"
+        groups="gsms_core.group_super_admin,gsms_core.group_school_admin,gsms_core.group_cha_xu,gsms_core.group_truong_xu_doan,gsms_core.group_teacher"
+        sequence="45"/>
+
+    <menuitem
         id="menu_galilee_attendance_root"
         name="Attendance"
         parent="menu_galilee_root"
@@ -102,7 +110,7 @@
 
     <menuitem
         id="menu_galilee_feedback"
-        name="Feedback &amp; Suggestions"
+        name="Feedback"
         parent="menu_galilee_root"
         action="action_gsms_feedback"
         sequence="80"/>

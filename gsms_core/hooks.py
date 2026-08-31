@@ -99,6 +99,7 @@ MODEL_NAME_FIXES = {
     'gsms.report.card': 'Học bạ',
     'gsms.notification': 'Thông báo',
     'gsms.feedback': 'Góp ý & Phản ánh',
+    'gsms.student.edit.request': 'Yêu cầu sửa hồ sơ',
 }
 
 MENU_NAME_FIXES = {
@@ -114,6 +115,7 @@ MENU_NAME_FIXES = {
     'menu_galilee_notifications': 'Thông báo',
     'menu_galilee_report_cards_pending': 'Học bạ cần duyệt',
     'menu_galilee_feedback': 'Góp ý & Phản ánh',
+    'menu_galilee_student_edit_requests': 'Yêu cầu sửa hồ sơ',
 }
 
 ACTION_WINDOW_NAME_FIXES = {
@@ -127,6 +129,7 @@ ACTION_WINDOW_NAME_FIXES = {
     'action_gsms_notification': 'Thông báo',
     'action_gsms_report_card_pending': 'Học bạ cần duyệt',
     'action_gsms_feedback': 'Góp ý & Phản ánh',
+    'action_gsms_student_edit_request': 'Yêu cầu sửa hồ sơ',
 }
 
 ACTION_REPORT_NAME_FIXES = {
@@ -178,6 +181,9 @@ SELECTION_FIXES = {
     ('gsms.feedback', 'state', 'in_progress'): 'Đang xử lý',
     ('gsms.feedback', 'state', 'resolved'): 'Đã giải quyết',
     ('gsms.feedback', 'state', 'closed'): 'Đã đóng',
+    ('gsms.student.edit.request', 'state', 'submitted'): 'Chờ duyệt',
+    ('gsms.student.edit.request', 'state', 'approved'): 'Đã duyệt',
+    ('gsms.student.edit.request', 'state', 'rejected'): 'Bị từ chối',
 }
 
 # Cụm nguồn -> tiếng Việt, áp dụng bằng cách thay thế chuỗi con lên TỪNG
@@ -234,6 +240,20 @@ VIEW_TERM_REPLACEMENTS = {
     'Reopen': 'Mở lại',
     'New': 'Mới',
 }
+
+# Riêng cho gsms.student.edit.request: "Submitted"/"Approved"/"Rejected"
+# CHỈ áp dụng cho view search của model này (list truyền riêng cho
+# _fix_view_terms bên dưới) — không gộp vào VIEW_TERM_REPLACEMENTS dùng
+# chung ở trên vì "Approved"/"Rejected" trùng khả năng xuất hiện ở view
+# khác (vd. gsms.report.card cũng có state approved/rejected nhưng nghĩa
+# tiếng Việt khác ngữ cảnh — "Đã duyệt"/"Bị từ chối" tình cờ trùng nghĩa
+# ở đây nhưng vẫn tách riêng cho an toàn/rõ ràng phạm vi).
+STUDENT_EDIT_REQUEST_VIEW_XMLIDS = ['view_gsms_student_edit_request_search']
+STUDENT_EDIT_REQUEST_VIEW_TERM_REPLACEMENTS = dict(VIEW_TERM_REPLACEMENTS, **{
+    'Submitted': 'Chờ duyệt',
+    'Approved': 'Đã duyệt',
+    'Rejected': 'Bị từ chối',
+})
 
 VIEW_XMLIDS = [
     'view_gsms_report_card_form', 'view_gsms_grade_search',
@@ -367,3 +387,7 @@ def post_init_fix_translations(env):
             sel.with_context(lang='vi_VN').write({'name': label})
 
     _fix_view_terms(env, 'gsms_core', VIEW_XMLIDS, VIEW_TERM_REPLACEMENTS)
+    _fix_view_terms(
+        env, 'gsms_core', STUDENT_EDIT_REQUEST_VIEW_XMLIDS,
+        STUDENT_EDIT_REQUEST_VIEW_TERM_REPLACEMENTS,
+    )

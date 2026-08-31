@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20260803\n"
+"Project-Id-Version: Odoo Server 19.0-20260817\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-29 09:58+0000\n"
-"PO-Revision-Date: 2026-08-29 09:58+0000\n"
+"POT-Creation-Date: 2026-08-31 06:53+0000\n"
+"PO-Revision-Date: 2026-08-31 06:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -29,13 +29,6 @@ msgid ""
 msgstr ""
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.layout
-msgid ""
-"<i class=\"fa fa-calendar\"/>\n"
-"                        <span>Schedule</span>"
-msgstr ""
-
-#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_detail
 msgid ""
 "<i class=\"fa fa-calendar\"/>\n"
@@ -48,17 +41,17 @@ msgid "<i class=\"fa fa-check-square-o\"/> Attendance"
 msgstr ""
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
-msgid ""
-"<i class=\"fa fa-child\" aria-hidden=\"true\"/>\n"
-"                        <span>Student</span>"
-msgstr ""
-
-#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.nav_item_messages_content
 msgid ""
 "<i class=\"fa fa-comments\"/>\n"
 "        <span>Messages</span>"
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid ""
+"<i class=\"fa fa-desktop\" aria-hidden=\"true\"/>\n"
+"                        <span>Website</span>"
 msgstr ""
 
 #. module: gsms_portal
@@ -73,13 +66,6 @@ msgstr ""
 msgid ""
 "<i class=\"fa fa-film\"/>\n"
 "                            <span>Add GIF</span>"
-msgstr ""
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
-msgid ""
-"<i class=\"fa fa-graduation-cap\" aria-hidden=\"true\"/>\n"
-"                        <span>Teacher</span>"
 msgstr ""
 
 #. module: gsms_portal
@@ -116,6 +102,13 @@ msgid "<i class=\"fa fa-list-ol\"/> Grades"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
+msgid ""
+"<i class=\"fa fa-mobile\" aria-hidden=\"true\"/>\n"
+"                        <span>Mobile</span>"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
 msgid ""
 "<i class=\"fa fa-paperclip\"/>\n"
@@ -144,13 +137,6 @@ msgid ""
 msgstr ""
 
 #. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
-msgid ""
-"<i class=\"fa fa-shield\" aria-hidden=\"true\"/>\n"
-"                        <span>Administrator</span>"
-msgstr ""
-
-#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
 msgid ""
 "<i class=\"fa fa-thumb-tack\"/>\n"
@@ -168,7 +154,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_login_form
 msgid ""
 "<i class=\"fa fa-users\" aria-hidden=\"true\"/>\n"
-"                        <span>Parent</span>"
+"                        <span>Parent / Student</span>"
 msgstr ""
 
 #. module: gsms_portal
@@ -212,7 +198,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_list
 msgid ""
 "<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
-"                <span>Feedback &amp; Suggestions</span>"
+"                <span>Feedback</span>"
 msgstr ""
 
 #. module: gsms_portal
@@ -234,6 +220,13 @@ msgstr ""
 msgid ""
 "<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
 "                <span>Report Cards</span>"
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid ""
+"<span class=\"o_gsms_breadcrumb_sep\">/</span>\n"
+"                <span>Student Edit Requests</span>"
 msgstr ""
 
 #. module: gsms_portal
@@ -303,13 +296,31 @@ msgid "<span class=\"o_gsms_field_label\">Health Notes</span>"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "<span class=\"o_gsms_field_label\">Note</span>"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
 msgid "<span class=\"o_gsms_field_label\">Place of Birth</span>"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "<span class=\"o_gsms_field_label\">Requested By</span>"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
 msgid "<span class=\"o_gsms_field_label\">Student ID</span>"
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+msgid ""
+"<span class=\"o_gsms_list_item_main\">\n"
+"                        <span class=\"o_gsms_list_item_title\">Pending approval</span>\n"
+"                    </span>"
 msgstr ""
 
 #. module: gsms_portal
@@ -325,34 +336,6 @@ msgstr ""
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
 msgid "<span class=\"o_gsms_stat_label\">Students</span>"
-msgstr ""
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
-msgid ""
-"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-calendar\"/></span>\n"
-"                    <span class=\"o_gsms_tile_label\">Schedule</span>"
-msgstr ""
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
-msgid ""
-"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-check-square-o\"/></span>\n"
-"                    <span class=\"o_gsms_tile_label\">Attendance</span>"
-msgstr ""
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
-msgid ""
-"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-file-text-o\"/></span>\n"
-"                    <span class=\"o_gsms_tile_label\">Report Card</span>"
-msgstr ""
-
-#. module: gsms_portal
-#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
-msgid ""
-"<span class=\"o_gsms_tile_icon\"><i class=\"fa fa-star\"/></span>\n"
-"                    <span class=\"o_gsms_tile_label\">Grades</span>"
 msgstr ""
 
 #. module: gsms_portal
@@ -400,6 +383,12 @@ msgstr ""
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_detail
 msgid "<span>at</span>"
+msgstr ""
+
+#. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_website.py:0
+msgid "A rejection reason is required."
 msgstr ""
 
 #. module: gsms_portal
@@ -453,6 +442,11 @@ msgid "Apply"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Approve"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_attachments
 msgid "Attachments"
 msgstr ""
@@ -462,6 +456,7 @@ msgstr ""
 #: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_attendance
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_attendance
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
 msgid "Attendance"
 msgstr ""
 
@@ -488,9 +483,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_attachments
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_pinned
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account_info
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_attendance
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_grades
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_report_card
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_schedule
 msgid "Back"
@@ -574,18 +571,25 @@ msgstr ""
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_students_of_concern
 msgid "Dashboard"
 msgstr ""
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
 msgid "Date"
 msgstr ""
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
 msgid "Description"
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Diocese"
 msgstr ""
 
 #. module: gsms_portal
@@ -604,7 +608,16 @@ msgid "Display Name"
 msgstr ""
 
 #. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Edit Info"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account_info
 msgid "Email"
 msgstr ""
 
@@ -653,11 +666,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_detail
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_list
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
-msgid "Feedback &amp; Suggestions"
+msgid "Feedback"
 msgstr ""
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account_info
 msgid "Full Name"
 msgstr ""
 
@@ -687,6 +701,7 @@ msgstr ""
 #: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_grades
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
 msgid "Grades"
 msgstr ""
 
@@ -711,14 +726,18 @@ msgid "ID"
 msgstr ""
 
 #. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account_menu
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account_info
 msgid "Info"
 msgstr ""
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
-#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account_info
 msgid "Language"
 msgstr ""
 
@@ -743,6 +762,7 @@ msgstr ""
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account_info
 msgid "Login"
 msgstr ""
 
@@ -846,6 +866,12 @@ msgid "No attendance records."
 msgstr ""
 
 #. module: gsms_portal
+#. odoo-python
+#: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+msgid "No changes detected. Please update at least one field."
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_classes
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
 #: model_terms:ir.ui.view,arch_db:gsms_portal.quick_attendance_form_fields
@@ -883,8 +909,19 @@ msgid "No one available to message yet."
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "No pending requests."
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_pinned
 msgid "No pinned messages yet."
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "No processed requests yet."
 msgstr ""
 
 #. module: gsms_portal
@@ -939,6 +976,11 @@ msgid "Not supported"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Note"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
 msgid "Notification Type"
 msgstr ""
@@ -967,8 +1009,18 @@ msgid "Parent"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Parish"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
 msgid "Pastoral"
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Pending Requests"
 msgstr ""
 
 #. module: gsms_portal
@@ -979,6 +1031,7 @@ msgstr ""
 
 #. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account_info
 msgid "Phone"
 msgstr ""
 
@@ -1050,6 +1103,11 @@ msgid "Present"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Processed Requests"
+msgstr ""
+
+#. module: gsms_portal
 #. odoo-python
 #: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile
@@ -1072,13 +1130,29 @@ msgid "React"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Reason"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_notification_new
 msgid "Recipients"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Reject"
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_student_edit_requests
+msgid "Rejection Reason"
+msgstr ""
+
+#. module: gsms_portal
 #. odoo-python
 #: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_report_card
 msgid "Report Card"
 msgstr ""
@@ -1089,14 +1163,24 @@ msgid "Report Cards"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Requests"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_reset_password_form
 msgid "Reset Password"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Sacraments"
+msgstr ""
+
+#. module: gsms_portal
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_account
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_message_thread
-#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_account_info
 msgid "Save"
 msgstr ""
 
@@ -1129,6 +1213,7 @@ msgstr ""
 #. module: gsms_portal
 #. odoo-python
 #: code:addons/gsms_portal/controllers/gsms_student_portal.py:0
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_home
 #: model_terms:ir.ui.view,arch_db:gsms_portal.student_schedule
 msgid "Schedule"
 msgstr ""
@@ -1180,11 +1265,21 @@ msgid "Sign up"
 msgstr ""
 
 #. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "State"
+msgstr ""
+
+#. module: gsms_portal
 #. odoo-python
 #: code:addons/gsms_portal/controllers/gsms_website.py:0
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_grades
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_students
 msgid "Student"
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_home
+msgid "Student Edit Requests"
 msgstr ""
 
 #. module: gsms_portal
@@ -1212,6 +1307,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_class_report_cards
 #: model_terms:ir.ui.view,arch_db:gsms_portal.gsms_feedback_new
 msgid "Submit"
+msgstr ""
+
+#. module: gsms_portal
+#: model_terms:ir.ui.view,arch_db:gsms_portal.student_profile_edit
+msgid "Submit Request"
 msgstr ""
 
 #. module: gsms_portal

@@ -2359,3 +2359,204 @@ msgstr "Xuất báo cáo điểm danh"
 #: code:addons/gsms_core/static/src/components/admin_dashboard/admin_dashboard.xml:0
 msgid "Export"
 msgstr "Xuất báo cáo"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "%s cannot be empty."
+msgstr "%s không được để trống."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "A rejection reason (feedback) is required."
+msgstr "Cần nhập lý do từ chối."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "A student edit request cannot be modified after submission."
+msgstr "Không thể sửa yêu cầu sau khi đã gửi."
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_report_card__approved_date
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__approval_date
+msgid "Approved On"
+msgstr "Ngày duyệt"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__approver_id
+msgid "Approver"
+msgstr "Người duyệt"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Field '%s' cannot be edited."
+msgstr "Không thể sửa trường '%s'."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Field '%s' is not supported for edits."
+msgstr "Trường '%s' không hỗ trợ chỉnh sửa."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid date for %s."
+msgstr "Ngày không hợp lệ cho %s."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid sacrament type."
+msgstr "Loại bí tích không hợp lệ."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid sacraments data."
+msgstr "Dữ liệu bí tích không hợp lệ."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid state for %s."
+msgstr "Trạng thái không hợp lệ cho %s."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Invalid value for %s."
+msgstr "Giá trị không hợp lệ cho %s."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "No changes were submitted."
+msgstr "Chưa có thay đổi nào được gửi."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "No valid changes were detected."
+msgstr "Không phát hiện thay đổi hợp lệ nào."
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__note
+msgid "Note"
+msgstr "Ghi chú"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid ""
+"Only a class teacher or the Youth Group Leader can approve or reject student"
+" edit requests."
+msgstr "Chỉ giáo lý viên chủ nhiệm hoặc Trưởng xứ đoàn mới được duyệt/từ chối yêu cầu sửa hồ sơ."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Only submitted requests can be approved."
+msgstr "Chỉ yêu cầu đang chờ mới được duyệt."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Only submitted requests can be rejected."
+msgstr "Chỉ yêu cầu đang chờ mới được từ chối."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Profile edit request %s"
+msgstr "Yêu cầu sửa hồ sơ %s"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__rejected_date
+msgid "Rejected On"
+msgstr "Ngày từ chối"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Rejected: %s"
+msgstr "Đã từ chối: %s"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__requested_by_id
+msgid "Requested By"
+msgstr "Người yêu cầu"
+
+#. module: gsms_core
+#: model:ir.model.fields,field_description:gsms_core.field_gsms_student_edit_request__requested_changes
+msgid "Requested Changes"
+msgstr "Thay đổi yêu cầu"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Review profile edit request: %s"
+msgstr "Duyệt yêu cầu sửa hồ sơ: %s"
+
+#. module: gsms_core
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_search
+msgid "Search Student Edit Requests"
+msgstr "Tìm kiếm Yêu cầu sửa hồ sơ"
+
+#. module: gsms_core
+#: model:ir.model,name:gsms_core.model_gsms_student_edit_request
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_form
+msgid "Student Edit Request"
+msgstr "Yêu cầu sửa hồ sơ"
+
+#. module: gsms_core
+#: model:ir.actions.act_window,name:gsms_core.action_gsms_student_edit_request
+#: model:ir.ui.menu,name:gsms_core.menu_galilee_student_edit_requests
+#: model_terms:ir.ui.view,arch_db:gsms_core.view_gsms_student_edit_request_list
+msgid "Student Edit Requests"
+msgstr "Yêu cầu sửa hồ sơ"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Use the Approve/Reject actions to change the request status."
+msgstr "Dùng thao tác Duyệt/Từ chối để đổi trạng thái yêu cầu."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "You can only request edits for your own children."
+msgstr "Bạn chỉ có thể đề xuất sửa hồ sơ cho con của mình."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "You can only review requests for students in your own classes."
+msgstr "Bạn chỉ được duyệt yêu cầu của học sinh trong lớp mình phụ trách."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "Your request to update the profile of %s has been %s."
+msgstr "Yêu cầu cập nhật hồ sơ của %s đã %s."
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "approved"
+msgstr "được duyệt"
+
+#. module: gsms_core
+#. odoo-python
+#: code:addons/gsms_core/models/gsms_student_edit_request.py:0
+msgid "rejected"
+msgstr "bị từ chối"
