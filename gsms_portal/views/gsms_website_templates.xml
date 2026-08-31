@@ -25,6 +25,15 @@
         <span>Notifications</span>
     </template>
 
+    <!-- Giai đoạn 11 — tab "Courses" chỉ dành cho Student/Parent (module
+         gsms_elearning, route /student/courses); Teacher soạn bài qua
+         link trong gsms_account_menu (/gsms/courses), không thêm tab
+         riêng để không làm chật thanh tab Teacher (đã có 5 mục). -->
+    <template id="gsms_portal.nav_item_courses_content" name="GSMS Nav Item - Courses">
+        <i class="fa fa-graduation-cap"/>
+        <span>Courses</span>
+    </template>
+
     <!-- Layout riêng cho toàn bộ trang /gsms/* theo theme X-Math tham
          khảo (docs/image/, xem docs/giai-doan-2-auth-portal-diem-danh.md
          mục 1.1) — kế thừa web.frontend_layout để có sẵn assets_frontend/
@@ -150,6 +159,10 @@
                         <t t-call="gsms_portal.nav_item_notifications_content"/>
                     </a>
                     <a t-if="is_student_parent"
+                       t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'courses' else ''}" href="/student/courses">
+                        <t t-call="gsms_portal.nav_item_courses_content"/>
+                    </a>
+                    <a t-if="is_student_parent"
                        t-attf-class="o_gsms_subnav_item#{' active' if active_nav == 'account' else ''}" href="/student/account">
                         <i class="fa fa-user"/>
                         <span>Account</span>
@@ -220,6 +233,10 @@
                        t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'account' else ''}" href="/gsms/account">
                         <i class="fa fa-user"/>
                         <span>Account</span>
+                    </a>
+                    <a t-if="is_student_parent"
+                       t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'courses' else ''}" href="/student/courses">
+                        <t t-call="gsms_portal.nav_item_courses_content"/>
                     </a>
                     <a t-if="is_student_parent"
                        t-attf-class="o_gsms_bottom_tabbar_item#{' active' if active_nav == 'account' else ''}" href="/student/account">
@@ -944,6 +961,14 @@
                     <a class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
                        href="/gsms/account/info">
                         Info<i class="fa fa-user" t-translation="off"/>
+                    </a>
+                    <!-- Giai đoạn 11 — soạn khóa học online (module
+                         gsms_elearning); đặt link ở đây thay vì thêm tab
+                         riêng để không làm chật thanh tab Teacher (đã có
+                         5 mục: Home/Messages/Classes/Notifications/Account). -->
+                    <a class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg"
+                       href="/gsms/courses">
+                        My Courses<i class="fa fa-graduation-cap" t-translation="off"/>
                     </a>
                     <!-- Giai đoạn 6' — "Về chúng tôi" + "Bản quyền": 2 trang
                          tĩnh, đặt giữa Info và Log out (Log out luôn cuối

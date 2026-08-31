@@ -1,8 +1,12 @@
 # Giai đoạn 11 — Khóa học Online theo Môn + Tích điểm/Xếp hạng
 
-> **Trạng thái:** Dự thảo — **chỉ phân tích & lên kế hoạch, chưa code**.
-> Toàn bộ câu hỏi mở đã được người dùng chốt (xem mục 9) — sẵn sàng để
-> triển khai thật theo mục 10 khi được yêu cầu.
+> **Trạng thái:** Đã triển khai (2026-08-30) — phần lõi (module mới
+> `gsms_elearning/`, an toàn trẻ em, khóa học/quiz/leaderboard). Mục 5
+> (kiến trúc) đã được **viết lại so với bản dự thảo ban đầu** sau khi
+> khảo sát trực tiếp source code Odoo phát hiện 2 vấn đề kỹ thuật chưa
+> lường trước — xem mục 5.0. Badge cơ bản (mục 8) **chưa làm — lùi lại**
+> theo đúng kế hoạch (không phải phần lõi). Chi tiết kết quả + verify ở
+> mục 10 (các bước đã hoàn thành)/11 (DoD).
 
 Tài liệu tham khảo bắt buộc: [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md),
 `CLAUDE.md` mục 3.1 (bảng tra Odoo base) và mục 9 (không đoán, phải
@@ -120,94 +124,159 @@ hạng theo Lớp/Xứ đoàn (gọi thẳng method có sẵn, không qua Challe
    không lọt Top 10 — cân bằng giữa động lực thi đua (thấy được top đầu)
    và không "mất tích" khỏi bảng xếp hạng của chính mình.
 
-## 5. Kiến trúc đề xuất
+## 5. Kiến trúc thật đã triển khai
+
+### 5.0 Vì sao khác bản dự thảo ban đầu
+
+Khi bắt tay code (2026-08-30), khảo sát trực tiếp source code Odoo
+(`website_slides`, `website_profile`, `gamification` — không đoán,
+CLAUDE.md mục 3.1/9) phát hiện **2 vấn đề kỹ thuật đổi hẳn hướng thiết
+kế** so với bản dự thảo ban đầu (mục 5.1-5.4 dưới đây đã được **ghi đè
+bằng kiến trúc thật đã code**, không còn giữ bản dự thảo cũ — xem lại
+lịch sử qua `git log`/`git blame` file này nếu cần đối chiếu):
+
+1. **`website_slides` bắt buộc kéo theo `website_profile`** (dependency
+   cứng) — module này có route PUBLIC (`/profile/user/<id>`,
+   `/profile/users`...) và cho self-service bật `website_published=True`
+   qua `/profile/user/save`, tức 1 học sinh có thể vô tình làm hồ sơ của
+   mình public không cần đăng nhập. **Đã chặn cứng 2 lớp** — xem mục 5.5.
+2. **Cơ chế "thêm `ir.rule` cho group_student/group_parent"** ở bản
+   dự thảo mục 5.2 **không khả thi**: `website_slides` có sẵn `ir.rule`
+   `rule_slide_channel_visibility_signed_in_user` gắn cho CẢ
+   `base.group_portal` LẪN `base.group_user` (mọi user GSMS). Do Odoo
+   kết hợp nhiều `ir.rule` cùng model theo **OR** giữa các group, rule
+   mới thêm chỉ có thể **mở rộng** quyền chứ không **thu hẹp** được rule
+   gốc — nếu dùng `visibility='connected'` như dự định, MỌI học sinh
+   MỌI giáo xứ sẽ đọc được khóa học đã duyệt, vi phạm cách ly đa tenant.
+   **Hướng đúng đã dùng**: ép cứng `visibility='members'` (không bao giờ
+   đổi) + kiểm soát hoàn toàn ở tầng controller (`sudo()` + domain tường
+   minh, không dựa vào `ir.rule` mới) — xem mục 5.2 mới.
+
+Do đổi hướng ở điểm 2, **module cũng đổi cấu trúc**: thay vì gộp vào
+`gsms_core`/`gsms_portal` như cân nhắc ban đầu, đã tạo **module thứ 3
+`gsms_elearning/`** (ngoại lệ nhỏ với "chỉ 2 module" ở CLAUDE.md mục 2)
+để cô lập toàn bộ dependency chain nặng của eLearning
+(`website_slides`→`website_profile`→`portal_rating`/`website_mail`/
+`html_editor`...) khỏi 2 module lõi.
 
 ### 5.1 Cấu trúc khóa học
 
-- 1 `slide.channel` (`_inherit`, thêm field `subject_id` m2o
-  `gsms.subject`) = 1 khóa học cho 1 **môn** của 1 **khối** (vì
-  `gsms.subject` đã có `level_id` sẵn — không cần thêm field khối
-  riêng). Nhiều lớp cùng khối dùng chung 1 khóa học.
-- `slide.slide` (bài học) dùng nguyên trạng: video, tài liệu, quiz, có
-  thể nhóm theo `is_category` (chương).
-- **Trạng thái duyệt** — tái dùng đúng pattern đã kiểm chứng ở
-  `gsms.report.card` (`giai-doan-3-diem-hoc-ba.md`): thêm field `state`
-  (`draft`/`submitted`/`approved`/`rejected`) qua `_inherit` trên
-  `slide.channel`, override `write()` chặn ghi trực tiếp `state`/
-  `website_published` ngoài các action có kiểm tra quyền (giống guard
-  `ALLOW_STATE_WRITE_KEY` đã có ở `gsms_report_card.py`). `action_submit()`
-  tạo `mail.activity` giao cho School Admin/Cha xứ (dùng
-  `mail.activity.mixin` sẵn có trên `slide.channel`? — **cần verify**:
-  agent khảo sát không xác nhận `slide.channel` có kế thừa
-  `mail.activity.mixin` hay không, chỉ thấy `rating.mixin` — nếu chưa
-  có, thêm qua `_inherit` là thao tác nhỏ, không phải model mới). Chỉ
-  `action_approve()` (giới hạn `has_group('gsms_core.group_school_admin')`
-  hoặc `group_cha_xu`) mới được set `website_published=True`.
+- `gsms_elearning/models/slide_channel.py` (`_inherit 'slide.channel'`):
+  `subject_id` (m2o `gsms.subject`, required), `company_id` (related
+  qua `subject_id.level_id.company_id`, store=True — mirror đúng pattern
+  `gsms.subject.company_id`; đã verify `slide.channel` gốc KHÔNG có sẵn
+  `company_id`). Nhiều lớp cùng khối dùng chung 1 khóa học.
+- `state` (`draft`/`submitted`/`approved`/`rejected`) — copy đúng
+  pattern `gsms.report.card`: context-key guard
+  `ALLOW_STATE_WRITE_KEY = 'gsms_elearning_allow_state_write'` trong
+  `write()`, `action_submit()`/`action_approve()`/`action_reject()`,
+  `has_group()` check tay trong `action_approve/reject` (School
+  Admin/Cha xứ). **Đã xác nhận `slide.channel` CÓ SẴN
+  `mail.activity.mixin`** (không cần thêm) — `action_submit()` gọi
+  `activity_schedule` qua `sudo()` cho approver, giống hệt
+  `gsms.report.card.action_submit()`.
+- **`_compute_can_publish` phải override thêm** — phát hiện khi code:
+  `website.published.multi.mixin` gốc chỉ cho `can_publish=True` với
+  chính `user_id` (Teacher) hoặc `group_website_slides_manager` (CRUD
+  toàn company, không muốn cấp cho approver vì phá cách ly đa tenant) —
+  `action_approve()` set `website_published=True` sẽ bị `AccessError`
+  nếu không mở rộng `_compute_can_publish` để công nhận
+  `group_school_admin`/`group_cha_xu` là approver hợp lệ.
+- `create()`/`write()` **ép cứng** `visibility='members'` + `enroll='invite'`
+  cùng lúc trong `vals` (không chỉ `visibility` — `_compute_enroll` phụ
+  thuộc `visibility` không kịp chạy trước khi Postgres kiểm tra CHECK
+  constraint `slide_channel_check_enroll` ngay trên câu INSERT đầu
+  tiên, đã verify qua lỗi `CheckViolation` thật lúc code).
+- `gsms_elearning/models/slide_slide.py` (`_inherit 'slide.slide'`):
+  không thêm field nghiệp vụ mới, chỉ tự thêm `rel=0` vào URL YouTube
+  lúc `create()`/`write()` (mục 5.6 — domain `youtube-nocookie.com` hoá
+  ra Odoo gốc **đã tự dùng sẵn**, không cần code).
 
-### 5.2 Phân quyền hiển thị theo Lớp/Môn — dùng `ir.rule`, không dùng group-sync
+### 5.2 Phân quyền — `sudo()` + domain tường minh, KHÔNG dùng `ir.rule` mới cho Student/Parent
 
-Thay vì cơ chế `enroll_group_ids` gốc (đòi hỏi tự đồng bộ `res.groups`
-theo từng lớp/khối, tạo gánh nặng vận hành khi lớp được tạo/archive mỗi
-năm học — đúng như agent khảo sát cảnh báo), đề xuất **thêm `ir.rule`**
-riêng cho `group_student`/`group_parent` trên `slide.channel`/`slide.slide`
-(giống 100% pattern đang dùng cho mọi model `gsms.*` khác trong dự án):
+Thay thế hoàn toàn hướng "thêm `ir.rule`" ở bản dự thảo (đã chứng minh
+không khả thi, xem mục 5.0). Dùng lại đúng pattern **"check trước,
+sudo() sau"** đã dùng xuyên suốt `gsms_portal/controllers/gsms_website.py`:
 
-- Student: domain `[('subject_id.level_id', 'in',
-  user.student_id.enrollment_ids.filtered('active').class_id.level_id.ids),
-  ('state', '=', 'approved')]`.
-- Parent: tương tự nhưng qua `user.partner_id.gsms_student_ids`.
+- Mọi `slide.channel` LUÔN có `visibility='members'` (ép ở model) →
+  base rule `rule_slide_channel_visibility_signed_in_user` chỉ cấp đọc
+  qua `is_member`/`is_member_invited` — ta toàn quyền kiểm soát ai là
+  member.
+- **Danh sách/chi tiết khóa học** (`gsms_elearning/controllers/
+  gsms_student_courses.py`, `_inherit` Python class
+  `GsmsStudentPortal` để tái dùng `_get_current_student()`/
+  `_is_student_parent()`/`_render_child_selector()`): query bằng
+  `sudo()` với domain tường minh `[('subject_id.level_id', 'in',
+  <levels từ enrollment active>), ('company_id', '=',
+  student.company_id.id), ('state', '=', 'approved')]` — domain này
+  MỚI là lớp bảo mật thật, không dựa vào `ir.rule`.
+- **Lazy-join**: Student mở khóa học lần đầu → `channel.sudo()
+  ._action_add_members(user.partner_id)` (method có sẵn) tạo
+  `slide.channel.partner` thật. **Parent không tự ghi danh hộ con**
+  (chỉ xem, không gọi `_action_add_members`).
+- **⚠️ Bẫy đã gặp khi code**: sau lazy-join, phải **re-fetch KHÔNG
+  sudo()** trước khi gọi `action_set_viewed()`/`_action_set_quiz_done()`
+  hay đọc `user_has_completed`/`is_member` để hiển thị tiến độ — các
+  field/method này tự đọc `self.env.user.partner_id`/`self.env.uid` để
+  biết "đang xem là ai"; nếu gọi trên recordset đang `sudo()`, chúng ghi
+  nhận nhầm tiến độ cho **OdooBot** (superuser) thay vì học sinh thật.
+  Parent (không phải member) tiếp tục dùng `sudo()` xuyên suốt — ir.rule
+  gốc chặn đọc non-sudo là đúng ý, không cố re-fetch cho Parent.
+- **Teacher soạn bài** (`/gsms/courses/*`, ACL + `ir.rule` chuẩn, không
+  cần sudo() để ĐỌC — chỉ cần sudo() khi CREATE, xem mục 5.1b): dùng
+  ACL/`ir.rule` thật (`rule_gsms_elearning_slide_channel_teacher`),
+  không qua route Student.
+- **Không thêm ACL cho `group_student`/`group_parent`** trên
+  `slide.channel`/`slide.slide` — `website_slides` đã tự cấp `read=1`
+  cho `base.group_portal`/`base.group_user` trong ACL gốc của nó, đủ
+  dùng kết hợp với domain tường minh ở trên.
 
-⚠️ **Rủi ro kỹ thuật cần verify bằng test trước khi tin tưởng** (không
-đoán): `website_slides` đã có sẵn `ir.rule` riêng cho
-`base.group_portal` (`rule_slide_channel_visibility_signed_in_user`,
-yêu cầu `is_member`/`is_member_invited`). Odoo kết hợp domain nhiều
-`ir.rule` theo group bằng **OR** (không phải AND) khi cùng model có
-nhiều rule gắn với các group khác nhau mà user đang có — về lý thuyết
-rule mới gắn `group_student`/`group_parent` sẽ **mở rộng** quyền đọc
-(OR với rule portal gốc), không bị rule gốc chặn lại. Đây là hành vi
-tiêu chuẩn của Odoo nhưng **bắt buộc có test HttpCase xác nhận thực tế**
-trước khi coi là xong (một Student không phải "member" của channel vẫn
-đọc được đúng khóa học thuộc khối của mình, và **không** đọc được khóa
-học khối khác) — vì đây là điểm có thể sai lệch nếu hiểu nhầm cơ chế
-kết hợp rule.
+### 5.1b Bẫy `create()` của `website_slides` — vì sao Teacher phải `sudo()` khi tạo khóa học/bài học
 
-- **Việc "ghi danh" (enrollment, để tiến độ/karma hoạt động)** vẫn cần
-  tạo bản ghi `slide.channel.partner` thật (không chỉ có quyền đọc) —
-  đề xuất: tự động tạo (`sudo()`) khi Student lần đầu vào xem 1 bài học
-  thuộc khóa học họ có quyền đọc (lazy-join), thay vì đồng bộ hàng loạt
-  theo lớp — đơn giản hơn, và khớp đúng lúc học sinh thực sự bắt đầu
-  học. Cần xác nhận method chính xác để tạo membership
-  (`_action_add_members` hay tương đương) lúc code, agent khảo sát chưa
-  xác nhận rõ tên method này.
+Phát hiện khi viết test: `website_slides.slide_channel.create()` GỐC tự
+thêm creator vào `channel_partner_ids` (field
+`groups='website_slides.group_website_slides_officer'`) nếu
+`vals.get('channel_partner_ids')` rỗng và user không phải superuser —
+Teacher GSMS không thuộc group officer đó nên `create()` trần luôn bị
+`AccessError`. **Route Portal của Teacher (`gsms_teacher_courses.py`)
+dùng `sudo()` để CREATE** (course/lesson/question) sau khi đã tự check
+`has_group('gsms_core.group_teacher')` + (với update) verify sở hữu qua
+search non-sudo trước — đúng pattern "check trước, sudo() sau". Method
+hành động state-machine (`action_submit()`) vẫn gọi KHÔNG sudo vì
+Teacher đã có đủ quyền ORM thật trên khóa học của chính mình.
 
-### 5.3 Bảng xếp hạng (Leaderboard)
+### 5.3 Bảng xếp hạng (Leaderboard) — `/student/leaderboard`
 
-Route Portal mới (nằm trong `/student/*` theo Giai đoạn 10), ví dụ
-`GET /student/leaderboard`:
+Đã verify: domain nhiều tầng quan hệ (`student_id.enrollment_ids...`)
+hoạt động bình thường với `_get_user_ids_ranked_by_karma`/
+`_get_tracking_karma_gain_position` vì 2 method này build SQL qua
+`env['res.users']._search(domain, bypass_access=True)` chuẩn của ORM —
+**không cần thêm field denormalize** trên `res.users` như lo ngại ở bản
+dự thảo.
 
-- Gọi `request.env['res.users'].sudo()._get_user_ids_ranked_by_karma(domain, from_date, to_date, limit=N)`.
-- **Theo Lớp**: `domain` lọc theo học sinh cùng lớp (khuyến nghị thêm 1
-  field mới **stored, related** trên `res.users` — ví dụ
-  `gsms_class_id` — để domain là 1 cột thật trên `res.users` thay vì
-  phải nối qua `student_id.enrollment_ids.class_id` nhiều tầng, vì
-  method này chạy SQL thô join thẳng bảng `res_users` — **cần verify
-  domain nhiều tầng quan hệ có hoạt động được với method này hay không
-  trước khi quyết định có cần thêm field related hay không**, tương tự
-  cách `gsms.attendance.is_present` đã làm — 1 field denormalize nhỏ
-  cho hiệu năng, có tiền lệ trong dự án).
-- **Theo Xứ đoàn**: `domain = [('company_id', '=', user.company_id.id)]`
-  — **không cần field mới**, `res.users.company_id` đã có sẵn (đa
-  tenant qua `res.company` là nguyên tắc lõi của dự án).
-- **Reset theo kỳ** (đã chốt mục 4.6): dùng tham số `from_date`/`to_date`
-  của chính method có sẵn — lọc theo `gsms.term` hiện tại (tái dùng
-  `_get_current_term()` đã có trong `gsms_website.py`) thay vì cộng dồn
-  karma vô thời hạn.
-- **Hiển thị** (đã chốt mục 4.9): tên thật + điểm, **Top 10** theo đúng
-  phạm vi domain (lớp/xứ đoàn) + **luôn kèm 1 dòng riêng hiển thị vị
-  trí/điểm hiện tại của chính học sinh đang xem** nếu không nằm trong
-  Top 10 (dùng `_get_karma_position(domain)`/`_get_tracking_karma_gain_position(domain, from_date, to_date)`
-  có sẵn — cùng nhóm method với `_get_user_ids_ranked_by_karma`, không
-  cần tự tính lại thứ hạng).
+- `request.env['res.users'].sudo()._get_user_ids_ranked_by_karma(domain, from_date, to_date, limit=10)`
+  cho Top 10 (xếp theo **karma GAIN trong khoảng ngày**, không phải
+  tổng karma trọn đời — đúng ý "reset theo kỳ").
+- Theo Lớp: `[('student_id.enrollment_ids.active','=',True),
+  ('student_id.enrollment_ids.class_id','in', classes.ids)]`; theo Xứ
+  đoàn: `[('company_id','=', student.company_id.id)]`; cả 2 luôn kèm
+  `('student_id','!=',False)` để loại Teacher/Admin khỏi bảng xếp hạng.
+- Reset theo Kỳ: `from_date`/`to_date` = `date_start`/`date_end` của
+  `gsms.term` hiện tại, tái dùng `_get_class_terms()`
+  (`GsmsPortalTermMixin`, không phải `_get_current_term()` như bản dự
+  thảo ghi nhầm — đây là bản hỗ trợ nhiều lớp).
+- Vị trí của chính học sinh: **chỉ dùng
+  `_get_tracking_karma_gain_position(domain, from_date, to_date)`**
+  (không dùng `_get_karma_position()` — method đó tính theo TỔNG karma
+  trọn đời, không nhận `from_date`/`to_date`, không khớp yêu cầu reset
+  theo kỳ). Parent xem leaderboard của con qua `res.users` tìm bằng
+  `student_id` (không phải chính tài khoản Parent).
+- **Bẫy đã gặp khi viết test**: ghi trực tiếp `res.users.karma` (thay vì
+  chỉ tạo `gamification.karma.tracking`) khiến `gamification`'s
+  `write()` override tự tạo THÊM 1 tracking record với
+  `tracking_date=hôm nay` — làm sai lệch test reset-theo-kỳ. Test/seed
+  dữ liệu karma cho tính năng này chỉ nên tạo thẳng
+  `gamification.karma.tracking`, không set `karma` trực tiếp.
 
 ### 5.4 Chấm điểm quiz — đã chốt dùng nguyên trạng cơ chế gốc
 
@@ -232,31 +301,73 @@ mô hình mới, dùng thẳng cơ chế gốc của `website_slides`**:
   không tự viết lại khi đã có cơ chế tương đương và người dùng chấp
   nhận đơn giản hoá).
 - Vẫn giữ khuyến nghị **hoán vị thứ tự đáp án hiển thị mỗi lần thử lại**
-  (bài học từ Khan Academy, mục 2) nếu framework quiz hiện có của
-  `website_slides` hỗ trợ tuỳ chọn này — xác nhận lúc code, không phải
-  yêu cầu bắt buộc.
+  (bài học từ Khan Academy, mục 2) — **chưa làm ở đợt này** (không phải
+  yêu cầu bắt buộc, để đánh giá sau nếu cần).
+- **Method thật đã dùng** (`gsms_elearning/controllers/
+  gsms_student_courses.py:quiz_submit`): validate đáp án đúng/sai qua
+  `question.answer_ids.filtered('is_correct')` hoàn toàn phía server,
+  rồi gọi đúng 2 method gốc theo thứ tự
+  `slide.action_set_viewed(quiz_attempts_inc=True)` →
+  `slide._action_set_quiz_done(completed=all_correct)` — **không tự
+  viết logic cộng điểm**.
+- **Bẫy đã gặp khi code**: `slide.slide` có field `website_published`
+  **riêng** (không tự theo `channel.website_published`) —
+  `_action_set_quiz_done()` chặn cứng nếu slide chưa published, nên
+  Teacher tạo bài học phải set `is_published=True` ngay từ lúc tạo
+  (an toàn vì domain hiển thị thật cho Student vẫn dựa vào
+  `channel.state == 'approved'`, không phải cờ này).
+
+### 5.5 An toàn trẻ em — chặn `website_profile` (đã triển khai, 2 lớp)
+
+1. `gsms_elearning/models/res_users.py`: override property
+   `SELF_WRITEABLE_FIELDS` loại bỏ `website_published` — không ai tự
+   bật public hồ sơ qua `/profile/user/save` được nữa.
+2. `gsms_elearning/controllers/website_profile_block.py`: Python
+   subclass `website_profile.controllers.main.WebsiteProfile`
+   (`_inherit` controller chuẩn của Odoo — decorator `@http.route()`
+   rỗng kế thừa route config gốc), override TOÀN BỘ route public
+   (`view_user_profile`, `get_user_profile_avatar`, `view_all_users_page`,
+   `view_ranks_badges`, `save_edited_profile`, `send_validation_email`,
+   `validate_email`, `validate_email_done`) → `request.not_found()`/
+   `UserError`. Verify bằng HttpCase: `/profile/users`,
+   `/profile/user/<id>`, `/profile/ranks_badges` đều trả **404** kể cả
+   khi đăng nhập.
+3. Badge (`gamification.badge`, `rule_auth='nobody'`): **chưa làm** —
+   lùi lại đúng kế hoạch mục 8 (không phải phần lõi).
+
+### 5.6 Video an toàn cho trẻ em (đã triển khai — đơn giản hơn dự kiến)
+
+Khảo sát source code phát hiện `website_slides._compute_embed_code()`
+**đã tự dùng domain `youtube-nocookie.com` mặc định** (không phải do ta
+code) — chỉ còn thiếu `rel=0` (tắt gợi ý video liên quan). Thay vì field
+`safe_embed_url` riêng như dự tính ban đầu, `gsms_elearning/models/
+slide_slide.py` chỉ cần tự thêm `rel=0` vào query string của `url` lúc
+`create()`/`write()` khi phát hiện URL YouTube — `embed_code` gốc tự
+forward nguyên query string nên không cần override thêm gì khác.
 
 ## 6. Bảo mật & quyền riêng tư trẻ em — checklist
 
 1. **Không có bề mặt public/anonymous nào** — mọi route dưới
-   `/student/*`, `auth='user'` (giống toàn bộ Portal hiện tại), không
-   cài đặt `website_profile`/`website_slides_forum` (theo cảnh báo của
-   agent khảo sát: 2 module này mặc định public-facing, không phù hợp
-   trẻ em).
+   `/student/*`, `auth='user'` (giống toàn bộ Portal hiện tại).
+   **Cập nhật khi code**: `website_slides` bắt buộc kéo theo
+   `website_profile` (dependency cứng, không thể "không cài đặt" như dự
+   thảo ban đầu) — đã xử lý bằng cách **chặn cứng toàn bộ route public**
+   của `website_profile` thay vì tránh cài nó, xem mục 5.5. Không cài
+   `website_slides_forum` (không phải dependency bắt buộc, không cần lo).
 2. **Tắt hoàn toàn tính năng rating/bình luận công khai** của
-   `slide.channel`/`slide.slide` (`rating.mixin`, `allow_comment`) —
-   đặt `allow_comment=False` mặc định, ẩn UI bình luận/đánh giá sao
-   trong template Portal tự viết (không dùng template gốc của
-   `website_slides`).
-3. **Không cho học sinh tự trao huy hiệu/điểm cho nhau** —
-   `gamification.badge.rule_auth='nobody'` cho mọi badge của tính năng
-   này (chỉ hệ thống tự cấp qua hoàn thành khóa học).
-4. **Media an toàn cho trẻ em**: đã chốt (mục 4.8) nhúng YouTube/Vimeo
-   ở chế độ **unlisted** — **bắt buộc** dùng domain
-   `youtube-nocookie.com` và tắt gợi ý video liên quan (`rel=0`) để
-   tránh trẻ bị dẫn sang nội dung không kiểm soát ngoài nền tảng. Đây
-   là điều kiện bắt buộc đi kèm quyết định dùng YouTube/Vimeo, không
-   phải tuỳ chọn.
+   `slide.channel`/`slide.slide` (`rating.mixin`, `allow_comment`) — đã
+   đạt được tự nhiên vì Portal Student/Parent dùng template tự viết
+   riêng của `gsms_elearning` (`gsms_elearning_templates.xml`), không
+   `t-call` bất kỳ template gốc nào của `website_slides` nên UI
+   rating/comment gốc không bao giờ render ra.
+3. **Không cho học sinh tự trao huy hiệu/điểm cho nhau** — **chưa làm**
+   (badge lùi lại theo mục 8, xem mục 5.5.3); không có badge nào được
+   tạo ở đợt này nên không có rủi ro tự trao đổi.
+4. **Media an toàn cho trẻ em**: nhúng YouTube ở chế độ **unlisted**
+   (Vimeo chưa hỗ trợ ở UI soạn bài đợt này — chỉ YouTube, xem mục 7).
+   Domain `youtube-nocookie.com` **là mặc định gốc của `website_slides`**
+   (không phải do ta code); `rel=0` do `gsms_elearning` tự thêm vào URL
+   lúc lưu — xem mục 5.6.
 5. **Audit trail đầy đủ**: mọi lần cộng điểm đều qua
    `gamification.karma.tracking` (đã có sẵn `reason`/`origin_ref`) —
    không tự viết cơ chế cộng điểm song song làm mất audit.
@@ -265,15 +376,17 @@ mô hình mới, dùng thẳng cơ chế gốc của `website_slides`**:
    xác nhận 2 company khác nhau không thấy dữ liệu của nhau (đúng
    nguyên tắc multi-tenant xuyên suốt dự án).
 7. **Chống gian lận cơ bản**:
-   - Chấm điểm/số lần sai xử lý **hoàn toàn phía server** (route
-     `type='jsonrpc'`), không tin dữ liệu điểm số gửi từ client.
+   - Chấm điểm/số lần sai xử lý **hoàn toàn phía server**
+     (`gsms_student_courses.py:quiz_submit`, route `type='http'` POST
+     form thường — không phải `jsonrpc` như dự thảo, nhất quán với style
+     form-POST của các route composer khác trong `gsms_elearning`),
+     không tin dữ liệu điểm số gửi từ client.
    - Không cho phép 1 request tự khai "đã đúng" mà không đối chiếu
-     `is_correct` thật của `slide.answer` trong DB.
-   - Giới hạn tốc độ gọi API quiz-submit (rate limit theo user/route,
-     tương tự khuyến nghị OWASP) để tránh script dò đáp án hàng loạt —
-     cụ thể hoá cơ chế lúc code (vd. đếm số request trong khoảng thời
-     gian ngắn qua `ir.config_parameter`/cache đơn giản, không cần
-     framework rate-limit ngoài).
+     `is_correct` thật của `slide.answer` trong DB — đã làm đúng như
+     vậy (`quiz_submit` chỉ nhận `answer_id` đã chọn).
+   - **Rate limit chống dò đáp án hàng loạt: chưa làm ở đợt này** — ghi
+     nhận là giới hạn còn tồn tại, cân nhắc bổ sung sau nếu phát hiện
+     lạm dụng thực tế (không phải phần lõi).
    - **Giới hạn đã biết, không giải quyết trong phạm vi này**: phụ
      huynh có thể đăng nhập bằng tài khoản của con để làm hộ quiz — đây
      là giới hạn cố hữu của mọi nền tảng học online tự học ở nhà (kể cả
@@ -281,30 +394,47 @@ mô hình mới, dùng thẳng cơ chế gốc của `website_slides`**:
      không thêm xác thực sinh trắc/giám sát — không đặt mục tiêu giải
      quyết ở giai đoạn này, chỉ ghi nhận.
 8. **RBAC**: dùng đúng `res.groups`/`ir.model.access.csv` hiện có —
-   Teacher: read/write/create trên khóa học của mình (chưa `approved`);
-   School Admin/Cha xứ: thêm quyền `action_approve`/`action_reject`
-   (code tay `has_group()`, đúng `CLAUDE.md` mục 3.2 — không qua ACL
-   CRUD chuẩn cho hành động đặc biệt); Student/Parent: chỉ đọc + ghi
-   đúng bản ghi tiến độ/quiz của chính mình (không ghi hộ người khác —
-   `ir.rule` chặn `write` trên `slide.channel.partner`/attempt model
-   của người khác).
+   Teacher: read/write/create trên khóa học của mình (chưa `approved`,
+   qua `ir.rule` mới `rule_gsms_elearning_slide_channel_teacher`/
+   `_slide_slide_teacher`); School Admin/Cha xứ/Trưởng xứ đoàn: đọc mọi
+   trạng thái trong company của mình (`rule_gsms_elearning_*_management`
+   — cần để duyệt cả khóa học chưa `approved`), thêm quyền
+   `action_approve`/`action_reject` (code tay `has_group()`, đúng
+   `CLAUDE.md` mục 3.2 — không qua ACL CRUD chuẩn cho hành động đặc
+   biệt); Student/Parent: **không có ACL/`ir.rule` riêng nào** —
+   `slide.channel.partner`/`slide.slide.partner` có ACL gốc `0/0/0/0`
+   cho mọi user thường (chỉ officer/manager của `website_slides` mới
+   CRUD trực tiếp được), nên việc "không ghi hộ người khác" đến từ 2
+   lớp: (a) route Portal luôn dùng `self.env.user`/`student` đã xác
+   thực qua session, không nhận `user_id` từ input; (b)
+   `action_set_viewed`/`_action_set_quiz_done` (method gốc) tự đọc
+   `self.env.user.partner_id`, không nhận partner từ tham số.
 
-## 7. UX theo từng vai trò (tóm tắt, chi tiết hoá lúc thiết kế template)
+## 7. UX theo từng vai trò (đã triển khai — video YouTube + tài liệu PDF + quiz)
 
-- **Giáo lý viên**: soạn khóa học trong Portal (đã chốt mục 4.5 — tự
-  viết trang soạn bài trong `gsms_portal`, không dùng giao diện Admin
-  eLearning gốc, nhất quán "mọi thứ qua Portal" đang có cho Teacher).
-  Nút "Gửi duyệt" thay vì "Công khai" trực tiếp.
-- **School Admin/Cha xứ**: nhận `mail.activity` "Khóa học chờ duyệt",
-  xem trước nội dung, Duyệt/Từ chối (kèm lý do, giống luồng
-  `gsms.report.card`).
-- **Học sinh**: vào `/student/courses` → danh sách khóa học đúng khối
-  của mình → học bài → làm quiz → thấy điểm/tiến độ → vào
-  `/student/leaderboard` xem xếp hạng lớp/xứ đoàn.
-- **Phụ huynh**: xem tiến độ/điểm của con (không làm quiz hộ về mặt
-  giao diện — nút làm bài chỉ hiện cho Student, Parent ở chế độ xem;
-  không ngăn được việc đăng nhập bằng tài khoản con như đã nêu ở mục
-  6.7).
+- **Giáo lý viên** (`/gsms/courses/*`, module `gsms_elearning`, link
+  vào từ `gsms_account_menu` "My Courses" — không dùng giao diện Admin
+  eLearning gốc, nhất quán "mọi thứ qua Portal" đang có cho Teacher):
+  tạo khóa học (chọn Môn), thêm bài học (Video YouTube/Tài liệu PDF
+  upload/Quiz), soạn câu hỏi quiz (1 đáp án đúng/4 lựa chọn), nút "Submit
+  for Approval" thay vì "Công khai" trực tiếp.
+- **School Admin/Cha xứ**: duyệt qua **Admin backend gốc** (không phải
+  Portal) — inherit view Admin của `slide.channel`
+  (`views/slide_channel_views.xml`) thêm statusbar + nút
+  Approve/Reject; nhận `mail.activity` "Review course" giống luồng
+  `gsms.report.card`.
+- **Học sinh** (`/student/courses/*` + tab "Courses" mới trên nav):
+  danh sách khóa học đúng khối+công ty của mình (đã duyệt) → tự động
+  ghi danh khi mở khóa học lần đầu → xem video/tài liệu (tự đánh dấu đã
+  xem khi mở trang) → làm quiz (chấm ngay, hiện đúng/sai) → thấy điểm
+  qua `/student/leaderboard` (link trong trang danh sách khóa học, xếp
+  hạng Lớp/Xứ đoàn).
+- **Phụ huynh**: xem được khóa học/bài học của con (không tự ghi danh
+  hộ, không có form nộp quiz) — **giới hạn đã biết**: chưa hiện được
+  tick "con đã hoàn thành bài nào" (cần tra theo `partner_id` của con,
+  ngoài phạm vi tối thiểu đợt này) và tải tài liệu PDF có thể bị chặn
+  do Parent không phải `channel` member; không ngăn được việc đăng nhập
+  bằng tài khoản con như đã nêu ở mục 6.7.
 
 ## 8. Phạm vi KHÔNG làm trong đợt này (đã chốt)
 
@@ -312,8 +442,10 @@ mô hình mới, dùng thẳng cơ chế gốc của `website_slides`**:
   toàn hệ thống, không công bằng giữa các giáo xứ quy mô khác nhau).
 - Không tạo model `gsms.slide.question.attempt` (đã chốt mục 4.4 —
   dùng nguyên trạng cơ chế thưởng theo số lần thử của `website_slides`).
-- Không cài `website_slides_forum`/`website_profile` (public-facing,
-  không phù hợp trẻ em).
+- Không cài `website_slides_forum` (không phải dependency bắt buộc).
+  **`website_profile` không tránh cài được** (dependency cứng của
+  `website_slides`) — đã chặn cứng toàn bộ route public của nó thay vì
+  tránh cài, xem mục 5.5.
 - Không làm streak (chuỗi ngày học liên tục) đợt đầu — dễ gây áp lực
   nếu làm sai cách (mục 2), để đánh giá riêng nếu người dùng thực sự
   muốn sau khi có dữ liệu sử dụng thật.
@@ -329,48 +461,74 @@ xem lại đầy đủ ở mục 4 (item 4-9). Tóm tắt nhanh:
 1. **Chấm điểm quiz**: đơn giản hoá, dùng nguyên trạng cơ chế gốc
    `website_slides` (thưởng theo số lần thử của cả bài quiz) — **không**
    tạo model mới `gsms.slide.question.attempt`.
-2. **UI soạn khóa học**: tự viết trong Portal (`gsms_portal`).
+2. **UI soạn khóa học**: tự viết trong Portal — thực tế nằm ở module
+   mới `gsms_elearning` (không phải `gsms_portal`, xem mục 5.0 lý do
+   tách module).
 3. **Chu kỳ reset bảng xếp hạng**: theo Kỳ học (`gsms.term`).
 4. **Rank/Level**: bỏ qua, chỉ giữ điểm số + thứ tự xếp hạng.
-5. **Lưu trữ video**: nhúng YouTube/Vimeo unlisted + `youtube-nocookie.com`.
+5. **Lưu trữ video**: nhúng YouTube unlisted + `youtube-nocookie.com`
+   (Vimeo chưa hỗ trợ ở UI soạn bài đợt này — chỉ thêm khi có nhu cầu
+   thật, không phải quyết định đổi ý).
 6. **Hiển thị leaderboard**: Top 10 + luôn hiển thị vị trí/điểm hiện tại
    của chính học sinh.
 
 Không còn câu hỏi mở nào chặn việc bắt đầu triển khai thật (mục 10).
 
-## 10. Kế hoạch triển khai — các bước theo thứ tự
+## 10. Kế hoạch triển khai — đã hoàn thành (thứ tự thật đã làm)
 
-1. Cài `website_slides` làm dependency của `gsms_core` hoặc 1 module
-   con mới (vd. `gsms_elearning/`) — quyết định lúc code có tách module
-   riêng hay gộp vào `gsms_core`/`gsms_portal` theo đúng ranh giới kiến
-   trúc hiện có (data/Admin vs Portal UI). Không cần
-   `website_slides_survey` (đã chốt không dùng `survey.survey`).
-2. `_inherit slide.channel`: thêm `subject_id`, `state` + workflow
-   duyệt (mục 5.1).
-3. `ir.rule` mới cho `group_student`/`group_parent` trên
-   `slide.channel`/`slide.slide` (mục 5.2) — viết test xác nhận cơ chế
-   OR domain trước khi làm tiếp các bước sau.
-4. Cơ chế ghi danh tự động (lazy-join) khi Student/Parent xem bài học
-   lần đầu.
-5. Cấu hình điểm thưởng quiz theo mục 5.4 (chỉnh giá trị field có sẵn
-   nếu cần khác mặc định) — không cần code chấm điểm riêng.
-6. Route `/student/courses`, `/student/courses/<id>`, bài học, quiz —
-   nằm trong `gsms_portal` theo đúng route `/student/*` của Giai đoạn 10.
-7. Route `/student/leaderboard` (mục 5.3).
-8. Khoá các bề mặt public không phù hợp (mục 6.1/6.2), đảm bảo video
-   nhúng đúng cấu hình `youtube-nocookie`/`rel=0` (mục 6.4).
-9. Test + verify bằng mắt theo `CLAUDE.md` mục 6/7 (đặc biệt: 2 company
-   khác nhau không lộ dữ liệu nhau — mục 6.6).
+1. [x] Module mới `gsms_elearning/` (`depends: gsms_core, gsms_portal,
+   website_slides`) — cài tự động kéo theo `website_profile`/
+   `gamification`, không lỗi.
+2. [x] Chặn an toàn trẻ em (`website_profile`, mục 5.5) — làm ngay sau
+   khi cài, trước khi có route Student nào.
+3. [x] `_inherit slide.channel`/`slide.slide`: `subject_id`, `state` +
+   workflow duyệt, ép `visibility='members'` (mục 5.1), + `ir.rule`
+   Teacher/Management (mục 5.2, KHÔNG phải "ir.rule cho
+   group_student/group_parent" như dự thảo — hướng đó không khả thi,
+   xem mục 5.0).
+4. [x] Route + UI Teacher soạn bài (`/gsms/courses/*`, `gsms_elearning`
+   — không phải `gsms_portal`).
+5. [x] Route + UI Student/Parent xem khóa học + lazy-join + quiz
+   (`/student/courses/*`) — verify cách ly đa tenant bằng test.
+6. [x] Route + UI leaderboard (`/student/leaderboard`, mục 5.3).
+7. [x] Video an toàn (`rel=0`, mục 5.6). Badge cơ bản: **chưa làm —
+   lùi lại** (không phải phần lõi, mục 8).
+8. [x] Chạy toàn bộ test suite dự án — không regression ở
+   `gsms_core`/`gsms_portal` hiện có.
+9. [x] Cập nhật tài liệu này (mục 5 viết lại theo kiến trúc thật, trạng
+   thái đổi thành "Đã triển khai").
 
-## 11. Tiêu chí hoàn thành (DoD) — áp dụng khi triển khai thật
+## 11. Tiêu chí hoàn thành (DoD)
 
-- Giáo lý viên tạo được khóa học, School Admin/Cha xứ duyệt được, Học
-  sinh chỉ thấy khóa học đã duyệt đúng khối của mình.
-- Điểm cộng đúng cho cả hoàn thành bài học và quiz, có audit trail qua
-  `gamification.karma.tracking`.
-- Bảng xếp hạng đúng phạm vi Lớp/Xứ đoàn, không lộ chéo company.
-- Không có bề mặt public/anonymous nào lộ dữ liệu trẻ em ra internet.
-- Test HttpCase xác nhận rule OR-domain hoạt động đúng (mục 5.2), test
-  chống ghi hộ (mục 6.8), test đa tenant (mục 6.6).
-- Cập nhật trạng thái tài liệu thành "Đã triển khai" sau khi verify
-  xong, đúng `CLAUDE.md` mục 6.
+- [x] Giáo lý viên tạo được khóa học (`/gsms/courses/new`), thêm bài
+  học (Video/Tài liệu/Quiz), nộp duyệt.
+- [x] School Admin/Cha xứ duyệt được qua Admin backend (statusbar +
+  Approve/Reject trên form `slide.channel`).
+- [x] Học sinh chỉ thấy khóa học đã duyệt đúng khối+company của mình
+  (`test_student_does_not_see_unapproved_course`,
+  `test_student_cannot_access_other_company_course`).
+- [x] Điểm cộng đúng cho quiz qua `action_set_viewed`/
+  `_action_set_quiz_done` gốc, có audit trail qua
+  `gamification.karma.tracking` (không tự viết cơ chế cộng điểm song
+  song).
+- [x] Bảng xếp hạng đúng phạm vi Lớp/Xứ đoàn, reset theo Kỳ, không lộ
+  chéo company (`test_leaderboard_class_scope_excludes_other_company`,
+  `test_leaderboard_company_scope_excludes_other_company`,
+  `test_leaderboard_resets_by_term_excludes_old_karma`).
+- [x] Không có bề mặt public/anonymous nào lộ dữ liệu trẻ em —
+  `/profile/*` trả 404 kể cả khi đăng nhập
+  (`test_website_profile_routes_blocked`).
+- [x] Test HttpCase xác nhận `sudo()`+domain tường minh cách ly đúng
+  (thay cho "test OR-domain" ở dự thảo — cơ chế đó không được dùng),
+  test đa tenant, test lazy-join.
+- [x] Toàn bộ test suite dự án: **0 failed, 0 error(s) of 359 tests**
+  (`gsms_core` 255, `gsms_portal` 154, `gsms_elearning` 28+context —
+  chạy `-u gsms_core,gsms_portal,gsms_elearning --test-enable`,
+  2026-08-30).
+- [x] Cập nhật trạng thái tài liệu thành "Đã triển khai".
+- [ ] Verify bằng mắt trên trình duyệt thật (Teacher soạn 1 khóa học,
+  Admin duyệt, Student học/làm quiz, xem leaderboard) — **chưa làm**,
+  cần người dùng tự xác nhận (bài học từ bug `res.partner` ở Giai đoạn
+  12: HttpCase không mô phỏng đủ mọi tương tác JS/UI thật).
+- [ ] Badge cơ bản (`rule_auth='nobody'`) — lùi lại, không phải điều
+  kiện hoàn thành phần lõi.

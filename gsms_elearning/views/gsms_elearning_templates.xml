@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             TEACHER — /gsms/courses/*
+             ============================================================ -->
+
+        <template id="teacher_courses_list" name="GSMS eLearning - Teacher Courses">
+            <t t-call="gsms_portal.layout">
+                <t t-set="page_title" t-value="page_title"/>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--back">
+                        <a href="/gsms/account" class="o_gsms_back_btn" aria-label="Back">
+                            <i class="fa fa-arrow-left"/>
+                        </a>
+                        <h1 class="o_gsms_card_title">My Courses</h1>
+                    </div>
+                </div>
+                <div class="o_gsms_card">
+                    <a href="/gsms/courses/new" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg">
+                        New Course<i class="fa fa-plus" t-translation="off"/>
+                    </a>
+                </div>
+                <div class="o_gsms_card">
+                    <div t-if="not courses" class="o_gsms_empty">You have not created any course yet.</div>
+                    <div t-if="courses" class="o_gsms_list_group">
+                        <a t-foreach="courses" t-as="course" t-attf-href="/gsms/courses/#{course.id}" class="o_gsms_list_item">
+                            <span class="o_gsms_list_item_main">
+                                <span class="o_gsms_list_item_title" t-esc="course.name"/>
+                                <span class="o_gsms_list_item_sub" t-esc="course.subject_id.name"/>
+                            </span>
+                            <span t-attf-class="o_gsms_badge o_gsms_badge--#{course.state}" t-esc="course.state"/>
+                        </a>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <template id="teacher_course_new" name="GSMS eLearning - New Course">
+            <t t-call="gsms_portal.layout">
+                <t t-set="page_title" t-value="page_title"/>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--back">
+                        <a href="/gsms/courses" class="o_gsms_back_btn" aria-label="Back">
+                            <i class="fa fa-arrow-left"/>
+                        </a>
+                        <h1 class="o_gsms_card_title">New Course</h1>
+                    </div>
+                    <form id="gsms_course_new_form" method="post" action="/gsms/courses/new" class="o_gsms_form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="o_gsms_form_group">
+                            <label for="gsms_course_name">Course Name</label>
+                            <input type="text" id="gsms_course_name" name="name" class="o_gsms_form_input" required="required"/>
+                        </div>
+                        <div class="o_gsms_form_group">
+                            <label for="gsms_course_subject">Subject</label>
+                            <select id="gsms_course_subject" name="subject_id" class="o_gsms_form_input" required="required">
+                                <option t-foreach="subjects" t-as="subject" t-att-value="subject.id" t-esc="subject.name"/>
+                            </select>
+                        </div>
+                    </form>
+                    <div class="o_gsms_btn_row">
+                        <button type="submit" form="gsms_course_new_form" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg">Create</button>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <template id="teacher_course_detail" name="GSMS eLearning - Teacher Course Detail">
+            <t t-call="gsms_portal.layout">
+                <t t-set="page_title" t-value="page_title"/>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--back">
+                        <a href="/gsms/courses" class="o_gsms_back_btn" aria-label="Back">
+                            <i class="fa fa-arrow-left"/>
+                        </a>
+                        <h1 class="o_gsms_card_title" t-esc="channel.name"/>
+                        <span t-attf-class="o_gsms_badge o_gsms_badge--#{channel.state}" t-esc="channel.state"/>
+                    </div>
+                    <p t-esc="channel.subject_id.name"/>
+                    <form t-if="channel.state in ('draft', 'rejected')" method="post"
+                          t-attf-action="/gsms/courses/#{channel.id}/submit">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg">
+                            Submit for Approval
+                        </button>
+                    </form>
+                </div>
+                <div class="o_gsms_card">
+                    <a t-attf-href="/gsms/courses/#{channel.id}/lessons/new"
+                       class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg">
+                        Add Lesson<i class="fa fa-plus" t-translation="off"/>
+                    </a>
+                </div>
+                <div class="o_gsms_card">
+                    <div t-if="not lessons" class="o_gsms_empty">No lessons yet.</div>
+                    <div t-if="lessons" class="o_gsms_list_group">
+                        <a t-foreach="lessons" t-as="lesson"
+                           t-attf-href="/gsms/courses/#{channel.id}/lessons/#{lesson.id}" class="o_gsms_list_item">
+                            <span class="o_gsms_list_item_main">
+                                <span class="o_gsms_list_item_title" t-esc="lesson.name"/>
+                                <span class="o_gsms_list_item_sub" t-esc="lesson.slide_category"/>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <template id="teacher_lesson_new" name="GSMS eLearning - New Lesson">
+            <t t-call="gsms_portal.layout">
+                <t t-set="page_title" t-value="page_title"/>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--back">
+                        <a t-attf-href="/gsms/courses/#{channel.id}" class="o_gsms_back_btn" aria-label="Back">
+                            <i class="fa fa-arrow-left"/>
+                        </a>
+                        <h1 class="o_gsms_card_title">New Lesson</h1>
+                    </div>
+                    <form id="gsms_lesson_new_form" method="post" t-attf-action="/gsms/courses/#{channel.id}/lessons/new"
+                          enctype="multipart/form-data" class="o_gsms_form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="o_gsms_form_group">
+                            <label for="gsms_lesson_name">Lesson Title</label>
+                            <input type="text" id="gsms_lesson_name" name="name" class="o_gsms_form_input" required="required"/>
+                        </div>
+                        <div class="o_gsms_form_group">
+                            <label for="gsms_lesson_category">Type</label>
+                            <select id="gsms_lesson_category" name="slide_category" class="o_gsms_form_input" required="required">
+                                <option value="video">Video (YouTube)</option>
+                                <option value="document">Document (PDF upload)</option>
+                                <option value="quiz">Quiz</option>
+                            </select>
+                        </div>
+                        <div class="o_gsms_form_group">
+                            <label for="gsms_lesson_youtube">YouTube URL (only for Video)</label>
+                            <input type="text" id="gsms_lesson_youtube" name="youtube_url" class="o_gsms_form_input"
+                                   placeholder="https://www.youtube.com/watch?v=..."/>
+                        </div>
+                        <div class="o_gsms_form_group">
+                            <label for="gsms_lesson_document">File (only for Document)</label>
+                            <input type="file" id="gsms_lesson_document" name="document_file" class="o_gsms_form_input" accept="application/pdf"/>
+                        </div>
+                    </form>
+                    <div class="o_gsms_btn_row">
+                        <button type="submit" form="gsms_lesson_new_form" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg">Create</button>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <template id="teacher_lesson_detail" name="GSMS eLearning - Teacher Lesson Detail">
+            <t t-call="gsms_portal.layout">
+                <t t-set="page_title" t-value="page_title"/>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--back">
+                        <a t-attf-href="/gsms/courses/#{channel.id}" class="o_gsms_back_btn" aria-label="Back">
+                            <i class="fa fa-arrow-left"/>
+                        </a>
+                        <h1 class="o_gsms_card_title" t-esc="slide.name"/>
+                    </div>
+                </div>
+
+                <t t-if="slide.slide_category == 'quiz'">
+                    <div class="o_gsms_card">
+                        <div t-if="not slide.question_ids" class="o_gsms_empty">No questions yet.</div>
+                        <div t-if="slide.question_ids" class="o_gsms_list_group">
+                            <t t-foreach="slide.question_ids" t-as="question">
+                                <div class="o_gsms_list_item">
+                                    <span class="o_gsms_list_item_main">
+                                        <span class="o_gsms_list_item_title" t-esc="question.question"/>
+                                        <span class="o_gsms_list_item_sub">
+                                            <t t-foreach="question.answer_ids" t-as="answer">
+                                                <t t-esc="answer.text_value"/><t t-if="answer.is_correct"> (correct)</t><t t-if="not answer_last">, </t>
+                                            </t>
+                                        </span>
+                                    </span>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="o_gsms_card">
+                        <h2 class="o_gsms_card_title">Add Question</h2>
+                        <form id="gsms_question_new_form" method="post"
+                              t-attf-action="/gsms/courses/#{channel.id}/lessons/#{slide.id}/questions/new"
+                              class="o_gsms_form">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="o_gsms_form_group">
+                                <label for="gsms_q_text">Question</label>
+                                <input type="text" id="gsms_q_text" name="question" class="o_gsms_form_input" required="required"/>
+                            </div>
+                            <t t-foreach="[1, 2, 3, 4]" t-as="i">
+                                <div class="o_gsms_form_group">
+                                    <label t-attf-for="gsms_q_answer_#{i}">
+                                        Answer <t t-esc="i"/> <t t-if="i &lt;= 2">(required)</t>
+                                    </label>
+                                    <input type="text" t-attf-id="gsms_q_answer_#{i}" t-attf-name="answer_#{i}" class="o_gsms_form_input"/>
+                                    <label>
+                                        <input type="radio" name="correct_answer" t-att-value="i"/> This is the correct answer
+                                    </label>
+                                </div>
+                            </t>
+                        </form>
+                        <div class="o_gsms_btn_row">
+                            <button type="submit" form="gsms_question_new_form" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg">Add Question</button>
+                        </div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="o_gsms_card">
+                        <p t-if="slide.slide_category == 'video'" t-esc="slide.url"/>
+                        <p t-if="slide.slide_category == 'document'">Document uploaded.</p>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+        <!-- ============================================================
+             STUDENT/PARENT — /student/courses/*
+             ============================================================ -->
+
+        <template id="student_courses_list" name="GSMS eLearning - Student Courses">
+            <t t-call="gsms_portal.layout">
+                <t t-set="page_title" t-value="page_title"/>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--back">
+                        <a href="/student" class="o_gsms_back_btn" aria-label="Back">
+                            <i class="fa fa-arrow-left"/>
+                        </a>
+                        <h1 class="o_gsms_card_title">Courses</h1>
+                    </div>
+                </div>
+                <div class="o_gsms_card">
+                    <a href="/student/leaderboard" class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_icon_end o_gsms_btn_lg">
+                        Leaderboard<i class="fa fa-trophy" t-translation="off"/>
+                    </a>
+                </div>
+                <div class="o_gsms_card">
+                    <div t-if="not courses" class="o_gsms_empty">No courses available for your level yet.</div>
+                    <div t-if="courses" class="o_gsms_list_group">
+                        <a t-foreach="courses" t-as="course" t-attf-href="/student/courses/#{course.id}" class="o_gsms_list_item">
+                            <span class="o_gsms_list_item_main">
+                                <span class="o_gsms_list_item_title" t-esc="course.name"/>
+                                <span class="o_gsms_list_item_sub" t-esc="course.subject_id.name"/>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <template id="student_course_detail" name="GSMS eLearning - Student Course Detail">
+            <t t-call="gsms_portal.layout">
+                <t t-set="page_title" t-value="page_title"/>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--back">
+                        <a href="/student/courses" class="o_gsms_back_btn" aria-label="Back">
+                            <i class="fa fa-arrow-left"/>
+                        </a>
+                        <h1 class="o_gsms_card_title" t-esc="channel.name"/>
+                    </div>
+                    <p t-esc="channel.subject_id.name"/>
+                </div>
+                <div class="o_gsms_card">
+                    <div t-if="not lessons" class="o_gsms_empty">No lessons yet.</div>
+                    <div t-if="lessons" class="o_gsms_list_group">
+                        <a t-foreach="lessons" t-as="lesson"
+                           t-attf-href="/student/courses/#{channel.id}/lessons/#{lesson.id}" class="o_gsms_list_item">
+                            <span class="o_gsms_list_item_main">
+                                <span class="o_gsms_list_item_title" t-esc="lesson.name"/>
+                                <span class="o_gsms_list_item_sub" t-esc="lesson.slide_category"/>
+                            </span>
+                            <span t-if="is_student and lesson.user_has_completed" class="o_gsms_badge o_gsms_badge--approved">
+                                <i class="fa fa-check" t-translation="off"/>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <template id="student_lesson_detail" name="GSMS eLearning - Student Lesson Detail">
+            <t t-call="gsms_portal.layout">
+                <t t-set="page_title" t-value="page_title"/>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--back">
+                        <a t-attf-href="/student/courses/#{channel.id}" class="o_gsms_back_btn" aria-label="Back">
+                            <i class="fa fa-arrow-left"/>
+                        </a>
+                        <h1 class="o_gsms_card_title" t-esc="slide.name"/>
+                    </div>
+                </div>
+
+                <div t-if="slide.slide_category == 'video'" class="o_gsms_card">
+                    <div class="o_gsms_video_embed" t-field="slide.embed_code"/>
+                </div>
+
+                <div t-if="slide.slide_category == 'document'" class="o_gsms_card">
+                    <a t-attf-href="/web/content/slide.slide/#{slide.id}/binary_content?download=1"
+                       class="o_gsms_btn o_gsms_btn_secondary o_gsms_btn_block o_gsms_btn_lg">
+                        Download document
+                    </a>
+                </div>
+
+                <t t-if="slide.slide_category == 'quiz'">
+                    <div t-if="quiz_result" t-attf-class="o_gsms_card o_gsms_quiz_result o_gsms_quiz_result--#{quiz_result}">
+                        <p t-if="quiz_result == 'correct'">All answers correct! Points added.</p>
+                        <p t-if="quiz_result == 'incorrect'">Some answers were incorrect — you can try again.</p>
+                    </div>
+                    <form t-if="is_student" method="post" t-attf-action="/student/courses/#{channel.id}/lessons/#{slide.id}/quiz/submit"
+                          class="o_gsms_form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <t t-foreach="slide.question_ids" t-as="question">
+                            <div class="o_gsms_card">
+                                <p class="o_gsms_card_title" t-esc="question.question"/>
+                                <t t-foreach="question.answer_ids" t-as="answer">
+                                    <label class="o_gsms_form_group">
+                                        <input type="radio" t-attf-name="question_#{question.id}" t-att-value="answer.id"/>
+                                        <t t-esc="answer.text_value"/>
+                                    </label>
+                                </t>
+                            </div>
+                        </t>
+                        <div class="o_gsms_btn_row">
+                            <button type="submit" class="o_gsms_btn o_gsms_btn_primary o_gsms_btn_block o_gsms_btn_lg">Submit Quiz</button>
+                        </div>
+                    </form>
+                    <div t-if="not is_student" class="o_gsms_card">
+                        <p class="o_gsms_empty">Quiz preview — only the student can submit answers.</p>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+        <template id="student_leaderboard" name="GSMS eLearning - Leaderboard">
+            <t t-call="gsms_portal.layout">
+                <t t-set="page_title" t-value="page_title"/>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_card_header o_gsms_card_header--back">
+                        <a href="/student/courses" class="o_gsms_back_btn" aria-label="Back">
+                            <i class="fa fa-arrow-left"/>
+                        </a>
+                        <h1 class="o_gsms_card_title">Leaderboard</h1>
+                    </div>
+                    <p t-if="term" t-esc="term.name"/>
+                </div>
+                <div class="o_gsms_card">
+                    <div class="o_gsms_btn_row">
+                        <a t-attf-href="/student/leaderboard?scope=class"
+                           t-attf-class="o_gsms_btn o_gsms_btn_block #{'o_gsms_btn_primary' if scope == 'class' else 'o_gsms_btn_secondary'}">
+                            My Class
+                        </a>
+                        <a t-attf-href="/student/leaderboard?scope=company"
+                           t-attf-class="o_gsms_btn o_gsms_btn_block #{'o_gsms_btn_primary' if scope == 'company' else 'o_gsms_btn_secondary'}">
+                            My Parish
+                        </a>
+                    </div>
+                </div>
+                <div class="o_gsms_card">
+                    <div t-if="not rows" class="o_gsms_empty">No ranking yet for this period.</div>
+                    <div t-if="rows" class="o_gsms_list_group">
+                        <t t-foreach="rows" t-as="row">
+                            <div t-attf-class="o_gsms_list_item #{'o_gsms_leaderboard_self' if row['user'].id == student_user_id else ''}">
+                                <span class="o_gsms_list_item_main">
+                                    <span class="o_gsms_list_item_title">
+                                        <t t-esc="row['position']"/>. <t t-esc="row['user'].name"/>
+                                    </span>
+                                </span>
+                                <span class="o_gsms_list_item_value" t-esc="row['karma_gain']"/>
+                            </div>
+                        </t>
+                    </div>
+                    <div t-if="own_position" class="o_gsms_list_item o_gsms_leaderboard_self">
+                        <span class="o_gsms_list_item_main">
+                            <span class="o_gsms_list_item_title">
+                                <t t-esc="own_position['karma_position']"/>. <t t-esc="student.name"/> (You)
+                            </span>
+                        </span>
+                        <span class="o_gsms_list_item_value" t-esc="own_position['karma_gain_total']"/>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+    </data>
+</odoo>

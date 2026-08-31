@@ -477,11 +477,21 @@
         </record>
 
         <!-- ==================== res.partner (guardian, teacher scope) ==================== -->
+        <!-- Chỉ giới hạn WRITE (perm_read=0): teacher chỉ được sửa chính
+             partner của mình hoặc guardian của lớp mình phụ trách. KHÔNG
+             giới hạn READ — Internal User (chatter/theo dõi/@mention cần
+             đọc res.partner khác trong company, các role quản lý khác
+             như Cha xứ/Trưởng xứ đoàn cũng không bị giới hạn đọc) — xem
+             bug 2026-08-30 ở docs/giai-doan-12-teacher-backend-access.md
+             mục 2.4b (giới hạn cả read làm vỡ chatter chuẩn của Odoo). -->
         <record id="rule_gsms_partner_teacher_guardian" model="ir.rule">
-            <field name="name">Partner: teacher edits guardians of own classes only</field>
+            <field name="name">Partner: teacher writes own partner + guardians of own classes only</field>
             <field name="model_id" ref="base.model_res_partner"/>
             <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
-            <field name="domain_force">[('gsms_student_ids.enrollment_ids.class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+            <field name="domain_force">['|', ('id', '=', user.partner_id.id), ('gsms_student_ids.enrollment_ids.class_id.class_teacher_ids.teacher_id.user_id', '=', user.id)]</field>
+            <field name="perm_read">0</field>
+            <field name="perm_create">0</field>
+            <field name="perm_unlink">0</field>
         </record>
 
     </data>

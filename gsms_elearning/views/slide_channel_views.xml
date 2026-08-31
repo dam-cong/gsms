@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_slide_channel_form_gsms_elearning" model="ir.ui.view">
+            <field name="name">slide.channel.view.form.gsms.elearning</field>
+            <field name="model">slide.channel</field>
+            <field name="inherit_id" ref="website_slides.view_slide_channel_form"/>
+            <field name="arch" type="xml">
+                <header position="inside">
+                    <button name="action_submit" string="Submit" type="object"
+                            class="oe_highlight"
+                            invisible="state not in ('draft', 'rejected')"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="oe_highlight"
+                            groups="gsms_core.group_school_admin,gsms_core.group_cha_xu"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            groups="gsms_core.group_school_admin,gsms_core.group_cha_xu"
+                            invisible="state != 'submitted'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <group name="course" position="inside">
+                    <field name="subject_id"/>
+                </group>
+                <field name="visibility" position="attributes">
+                    <attribute name="readonly">1</attribute>
+                </field>
+                <field name="enroll" position="attributes">
+                    <attribute name="readonly">1</attribute>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>

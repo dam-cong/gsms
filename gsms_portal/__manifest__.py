@@ -1,6 +1,6 @@
 {
     'name': 'Galilee GSMS Portal API',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Education',
     'summary': 'Website UI for the GSMS Teacher Portal (attendance, grades, report cards)',
     'description': """

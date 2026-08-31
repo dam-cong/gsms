@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Base rule của website_slides (rule_slide_channel_visibility_
+             signed_in_user) chỉ cho đọc channel khi website_published=True
+             VÀ (is_member/is_member_invited) — nghĩa là nếu không có rule
+             nào khác, Teacher sẽ KHÔNG đọc được cả khóa học draft của
+             chính mình, School Admin/Cha xứ cũng KHÔNG đọc được khóa học
+             ở trạng thái "chờ duyệt" (chưa website_published) để duyệt.
+             2 rule dưới đây bổ sung đúng phạm vi cần thiết, kết hợp OR
+             với rule gốc (Odoo kết hợp nhiều ir.rule cùng model theo OR
+             giữa các group) — an toàn vì domain vẫn giới hạn theo
+             company_id/user_id, không mở public/connected/link (visibility
+             luôn bị ép về 'members' ở model, xem slide_channel.py).
+             Student/Parent KHÔNG có rule nào ở đây — mọi truy cập của họ
+             đi qua route Portal sudo()+domain tường minh, không dựa vào
+             ir.rule tự nhiên (xem
+             docs/giai-doan-11-elearning-gamification.md). -->
+
+        <!-- ==================== slide.channel ==================== -->
+        <record id="rule_gsms_elearning_slide_channel_management" model="ir.rule">
+            <field name="name">Course: management roles see own company (any state)</field>
+            <field name="model_id" ref="website_slides.model_slide_channel"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids)]</field>
+            <field name="perm_unlink">0</field>
+        </record>
+        <record id="rule_gsms_elearning_slide_channel_teacher" model="ir.rule">
+            <field name="name">Course: teacher manages own courses only</field>
+            <field name="model_id" ref="website_slides.model_slide_channel"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="perm_unlink">0</field>
+        </record>
+
+        <!-- ==================== slide.slide ==================== -->
+        <record id="rule_gsms_elearning_slide_slide_management" model="ir.rule">
+            <field name="name">Lesson: management roles see own company (any state)</field>
+            <field name="model_id" ref="website_slides.model_slide_slide"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_school_admin')), (4, ref('gsms_core.group_cha_xu')), (4, ref('gsms_core.group_truong_xu_doan'))]"/>
+            <field name="domain_force">[('channel_id.company_id', 'in', user.company_ids)]</field>
+            <field name="perm_unlink">0</field>
+        </record>
+        <record id="rule_gsms_elearning_slide_slide_teacher" model="ir.rule">
+            <field name="name">Lesson: teacher manages own courses' lessons only</field>
+            <field name="model_id" ref="website_slides.model_slide_slide"/>
+            <field name="groups" eval="[(4, ref('gsms_core.group_teacher'))]"/>
+            <field name="domain_force">[('channel_id.user_id', '=', user.id)]</field>
+            <field name="perm_unlink">0</field>
+        </record>
+    </data>
+</odoo>

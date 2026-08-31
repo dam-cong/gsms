@@ -147,6 +147,33 @@ này nằm ngoài phạm vi sửa code của `gsms_core`/`gsms_portal`.
   `<field name="mode">primary</field>` (biến view thành 1 view gốc độc
   lập, không merge patch vào view cha) + `priority` thấp hơn view mặc
   định để Odoo ưu tiên chọn đúng view này cho user thuộc `group_teacher`.
+- **Bug phát hiện 2026-08-30 khi đăng nhập thật (đã sửa)**: `ir.rule`
+  `rule_gsms_partner_teacher_guardian` (mục 2.4) mặc định (không khai
+  `perm_read`/`perm_write`/...) áp domain "guardian lớp mình" lên **cả
+  READ lẫn WRITE**. Hậu quả: mở form `gsms.student` bất kỳ (chatter/
+  "Người theo dõi" cần đọc `res.partner` của tác giả message/follower —
+  vd. OdooBot, School Admin đã tạo record — không chỉ guardian/chính
+  Teacher) bị chặn ngay bởi `AccessError` trên `res.partner`. Bộ test
+  HttpCase ở mục 3 không bắt được vì chỉ `GET /web`/các route portal
+  kiểm tra status code, không mở form `gsms.student` thật kèm chatter
+  như trình duyệt thật. **Lần sửa đầu (thêm OR `user.partner_id`) chưa
+  đúng gốc** — chỉ giải quyết được self, vẫn chặn đọc partner của người
+  khác (vẫn lỗi khi mở form có chatter). **Sửa đúng**: rule này chỉ nên
+  giới hạn **WRITE**, không giới hạn **READ** — thêm
+  `<field name="perm_read">0</field>` (+ `perm_create`/`perm_unlink` =0
+  cho rõ ý, dù ACL đã chặn create/unlink) vào rule, giữ domain
+  `['|', ('id', '=', user.partner_id.id), ('gsms_student_ids...user_id', '=', user.id)]`
+  chỉ áp cho write — Teacher (Internal User) đọc `res.partner` tự do
+  trong company giống các role quản lý khác (Cha xứ/Trưởng xứ đoàn vốn
+  không có rule giới hạn đọc trên model này), còn ghi vẫn chỉ giới hạn
+  ở chính mình + guardian lớp mình. Verify bằng `odoo shell` (đọc được
+  partner của chính mình VÀ của người khác/admin; ghi vào partner không
+  liên quan vẫn bị chặn) + sửa test trong `test_giai_doan_1_core.py`:
+  giữ `test_teacher_can_read_own_partner`, đổi
+  `test_teacher_cannot_read_unrelated_partner` thành
+  `test_teacher_can_read_unrelated_partner` (đọc được, đúng hành vi
+  mới) và thêm `test_teacher_cannot_write_unrelated_partner`. Đã chạy
+  lại toàn suite: `0 failed, 0 error(s) of 335 tests`.
 - **Tên field đổi trong Odoo 19**: `ir.ui.view`/`ir.ui.menu` dùng
   `group_ids` (không phải `groups`/`groups_id` như style cũ hay đoán
   theo tên XML attribute `groups=`) — chỉ menuitem mới có xử lý đặc biệt
@@ -184,6 +211,10 @@ Suggestions" và "Log out". Chuỗi nguồn tiếng Anh + bản dịch
     (phone+email cho phép/field khác chặn/guardian lớp khác chặn),
     regression role quản lý vẫn full quyền, menu Teachers/Configuration/
     Parents bị ẩn còn Enrollments vẫn mở.
+  - Bổ sung 2026-08-30 (fix bug rule `res.partner` giới hạn nhầm cả
+    READ — xem mục 2.4b): `test_teacher_can_read_own_partner`,
+    `test_teacher_can_read_unrelated_partner`,
+    `test_teacher_cannot_write_unrelated_partner`.
 - `gsms_portal/tests/test_gsms_website.py`:
   - Sửa `test_teacher_login_redirects_to_my_not_backend` → tách thành
     `test_teacher_role_login_still_redirects_to_gsms_portal` (hành vi
@@ -196,20 +227,22 @@ Suggestions" và "Log out". Chuỗi nguồn tiếng Anh + bản dịch
 ## 4. DoD
 
 - [x] Toàn bộ test cũ + mới pass qua `--test-enable`: **0 failed, 0
-      error(s) of 332 tests** (`gsms_core` 252, `gsms_portal` 154 — có
+      error(s) of 335 tests** (`gsms_core` 255, `gsms_portal` 154 — có
       trùng lặp giữa 2 bộ đếm module do tag chung, tổng thực tế in ra
-      332).
+      335; cập nhật 2026-08-30 sau khi thêm 3 test regression ở mục 3).
 - [x] Xác nhận trên chính DB dev thật (không chỉ test): tài khoản
       Teacher có sẵn (`giaovien`) sau khi `-u gsms_core,gsms_portal` có
       `res.users.share = false` (Internal User thật, không còn Portal)
       — verify qua SQL trực tiếp, không suy đoán.
-- [ ] Đăng nhập thử bằng trình duyệt thật với tài khoản Teacher (cần
-      mật khẩu — chưa có, không tự đổi mật khẩu tài khoản có sẵn) để
-      xác nhận trực quan: đúng menu được phép, sửa được field trên
-      `gsms.student`/guardian, nút "Open Management Interface" hiển thị
-      đúng chỗ. Đã verify tương đương qua HttpCase (đăng nhập giả lập)
-      trong test suite — cần người dùng tự xác nhận thêm bằng mắt khi
-      có mật khẩu.
+- [x] Đăng nhập thử bằng trình duyệt thật với tài khoản Teacher
+      (`giaovien`, 2026-08-30) — phát hiện bug `AccessError` trên
+      `res.partner` khi mở form `gsms.student` (chatter cần đọc partner
+      ngoài phạm vi guardian/chính Teacher), do HttpCase ở mục 3 không
+      mở form thật kèm chatter như trình duyệt (xem mục 2.4b). Đã sửa
+      `ir_rule.xml` (giới hạn WRITE, không giới hạn READ), verify lại
+      qua `odoo shell` + test suite. Còn lại: người dùng tự xác nhận
+      thêm bằng mắt đúng menu/field/nút "Open Management Interface"
+      hiển thị đúng chỗ, và mở lại form học sinh không còn báo lỗi.
 - [x] Rà soát app khác đã cài trên instance: chỉ 3 module
       `application=True` — `gsms_core` (Galilee), `mail` (Discuss),
       `website`. Discuss/Website là app chuẩn mọi Internal User (kể cả

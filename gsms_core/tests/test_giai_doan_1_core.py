@@ -388,6 +388,27 @@ class TestGiaiDoan1Rbac(TransactionCase, GsmsTestMixin):
         with self.assertRaises(AccessError):
             other_guardian.with_user(self.teacher_user).write({'phone': '0911111111'})
 
+    def test_teacher_can_read_own_partner(self):
+        """ir.rule res.partner chỉ giới hạn WRITE (perm_read=0) — nếu lỡ
+        giới hạn cả READ, backend Odoo Web Client sẽ báo AccessError khi
+        mở bất kỳ record nào có chatter (cần đọc res.partner của người
+        theo dõi/tác giả message, không chỉ chính Teacher)."""
+        own_partner = self.teacher_user.partner_id
+        own_partner.with_user(self.teacher_user).read(['name'])
+
+    def test_teacher_can_read_unrelated_partner(self):
+        """READ res.partner không bị giới hạn theo lớp — teacher là
+        Internal User, cần đọc partner bất kỳ trong company để chatter/
+        theo dõi/@mention hoạt động bình thường (giống các role quản lý
+        khác vốn không bị giới hạn đọc trên model này)."""
+        unrelated = self.env['res.partner'].create({'name': 'Người lạ'})
+        unrelated.with_user(self.teacher_user).read(['name'])
+
+    def test_teacher_cannot_write_unrelated_partner(self):
+        unrelated = self.env['res.partner'].create({'name': 'Người lạ'})
+        with self.assertRaises(AccessError):
+            unrelated.with_user(self.teacher_user).write({'phone': '0922222222'})
+
     def test_teacher_facing_admin_menus_are_restricted(self):
         """Teachers/Configuration/Parents không dành cho Teacher (danh sách
         toàn trường/dữ liệu danh mục); Enrollments vẫn mở cho mọi internal

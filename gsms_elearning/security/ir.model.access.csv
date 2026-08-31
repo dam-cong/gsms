@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_slide_channel_gsms_teacher,slide.channel.gsms_teacher,website_slides.model_slide_channel,gsms_core.group_teacher,1,1,1,0
+access_slide_slide_gsms_teacher,slide.slide.gsms_teacher,website_slides.model_slide_slide,gsms_core.group_teacher,1,1,1,0
+access_slide_question_gsms_teacher,slide.question.gsms_teacher,website_slides.model_slide_question,gsms_core.group_teacher,1,1,1,1
+access_slide_answer_gsms_teacher,slide.answer.gsms_teacher,website_slides.model_slide_answer,gsms_core.group_teacher,1,1,1,1
+access_slide_channel_gsms_school_admin,slide.channel.gsms_school_admin,website_slides.model_slide_channel,gsms_core.group_school_admin,1,1,0,0
+access_slide_channel_gsms_cha_xu,slide.channel.gsms_cha_xu,website_slides.model_slide_channel,gsms_core.group_cha_xu,1,1,0,0
+access_slide_channel_gsms_truong_xu_doan,slide.channel.gsms_truong_xu_doan,website_slides.model_slide_channel,gsms_core.group_truong_xu_doan,1,1,0,0
+access_slide_slide_gsms_school_admin,slide.slide.gsms_school_admin,website_slides.model_slide_slide,gsms_core.group_school_admin,1,1,0,0
+access_slide_slide_gsms_cha_xu,slide.slide.gsms_cha_xu,website_slides.model_slide_slide,gsms_core.group_cha_xu,1,1,0,0
+access_slide_slide_gsms_truong_xu_doan,slide.slide.gsms_truong_xu_doan,website_slides.model_slide_slide,gsms_core.group_truong_xu_doan,1,1,0,0
